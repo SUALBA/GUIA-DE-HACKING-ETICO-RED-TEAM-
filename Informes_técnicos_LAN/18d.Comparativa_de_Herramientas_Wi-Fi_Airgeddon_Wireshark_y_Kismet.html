@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Comparativa de Herramientas Wi-Fi: Airgeddon, Wireshark y Kismet</title>
+  <style>
+    body {
+      background-color: #0d1117;
+      color: #e6edf3;
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+    h1 {
+      color: #58a6ff;
+      text-align: center;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+    th, td {
+      border: 1px solid #30363d;
+      padding: 12px;
+      text-align: left;
+    }
+    th {
+      background-color: #161b22;
+      color: #79c0ff;
+    }
+    tr:nth-child(even) {
+      background-color: #1c2128;
+    }
+    tr:hover {
+      background-color: #21262d;
+    }
+  </style>
+</head>
+<body>
+  <h1>Comparativa: Airgeddon vs Wireshark vs Kismet</h1>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Característica</th>
+        <th>Airgeddon</th>
+        <th>Wireshark</th>
+        <th>Kismet</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Tipo de herramienta</td>
+        <td>Script bash con menús para auditorías Wi-Fi</td>
+        <td>Analizador de protocolos en tiempo real / pcap</td>
+        <td>Detector pasivo de redes y recolector de tramas</td>
+      </tr>
+      <tr>
+        <td>Interfaz</td>
+        <td>Terminal con menús interactivos</td>
+        <td>Interfaz gráfica avanzada</td>
+        <td>Interfaz web local (http://localhost:2501)</td>
+      </tr>
+      <tr>
+        <td>Modo de operación</td>
+        <td>Automatiza herramientas (aircrack-ng, airodump...)</td>
+        <td>Manual; se analiza tráfico capturado</td>
+        <td>Pasivo, captura tramas sin interferencia</td>
+      </tr>
+      <tr>
+        <td>Uso principal</td>
+        <td>Auditorías legales, tests de robustez, escaneo guiado</td>
+        <td>Inspección profunda de paquetes (WPA handshake, ARP, etc.)</td>
+        <td>Detección de redes, monitoreo de dispositivos y canal</td>
+      </tr>
+      <tr>
+        <td>Captura de handshakes</td>
+        <td>Sí, automáticamente</td>
+        <td>No directamente (requiere pcap con handshake)</td>
+        <td>Sí, si el cliente está presente</td>
+      </tr>
+      <tr>
+        <td>Detección de clientes conectados</td>
+        <td>Sí (airmon-ng / airodump)</td>
+        <td>Manual (filtrado por MAC)</td>
+        <td>Sí, con detalles como potencia, canal, tiempo de conexión</td>
+      </tr>
+      <tr>
+        <td>Exportación de datos</td>
+        <td>.cap, .csv</td>
+        <td>.pcap, .pcapng, .txt</td>
+        <td>.pcapng, .kismet.netxml, .csv</td>
+      </tr>
+      <tr>
+        <td>Ideal para...</td>
+        <td>Pruebas guiadas y educativas</td>
+        <td>Análisis detallado de protocolos y fallos de red</td>
+        <td>Mapeo pasivo de redes y vigilancia de tráfico</td>
+      </tr>
+      <tr>
+        <td>Legalidad</td>
+        <td>Sólo con autorización o en redes propias</td>
+        <td>Legal si se analiza tráfico propio o capturas propias</td>
+        <td>Totalmente pasivo; legal si no se invade privacidad</td>
+        
+      </tr>
+    </tbody>
+  </table>
+             <p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+
+</body>
+</html>

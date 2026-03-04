@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Tema 6: Listas, Tuplas y Diccionarios en Python</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; margin: 40px; background-color: #ffffff; color: #1c1c1c; line-height: 1.8; }
+    h1, h2, h3 { color: #003153; }
+    code { background: #f0f0f0; padding: 2px 5px; border-radius: 4px; font-family: monospace; }
+    pre { background: #f9f9f9; padding: 15px; border-left: 4px solid #0077b6; border-radius: 4px; overflow-x: auto; }
+    section { margin-bottom: 50px; }
+    .cybersec { background-color: #e0f7fa; padding: 15px; border-left: 5px solid #0288d1; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <h1>Tema 6: Listas, Tuplas y Diccionarios en Python</h1>
+
+  <section>
+    <h2>1. Listas</h2>
+    <p>Una lista es una colección ordenada y modificable de elementos. Se define entre corchetes <code>[]</code>.</p>
+    <pre><code>ips = ["192.168.1.1", "10.0.0.1", "172.16.0.1"]
+print(ips[1])  # 10.0.0.1
+ips.append("8.8.8.8")
+ips.remove("10.0.0.1")</code></pre>
+
+    <div class="cybersec">
+      <strong>🔐 Uso en ciberseguridad:</strong> para manejar listas de objetivos, IPs bloqueadas, credenciales, resultados de escaneos, etc.
+    </div>
+  </section>
+
+  <section>
+    <h2>2. Tuplas</h2>
+    <p>Una tupla es una colección ordenada e inmutable. Se define con paréntesis <code>()</code>.</p>
+    <pre><code>credencial = ("admin", "s3guro")
+print(credencial[0])  # admin</code></pre>
+    <p>No se puede modificar después de creada. Ideal para datos que no deben cambiar.</p>
+
+    <div class="cybersec">
+      <strong>🔐 Uso en ciberseguridad:</strong> guardar credenciales fijas, configuraciones o registros que no deben modificarse accidentalmente.
+    </div>
+  </section>
+
+  <section>
+    <h2>3. Diccionarios</h2>
+    <p>Un diccionario almacena datos en pares clave-valor. Se define con llaves <code>{}</code>.</p>
+    <pre><code>usuario = {
+  "nombre": "admin",
+  "intentos": 5,
+  "bloqueado": False
+}
+print(usuario["intentos"])</code></pre>
+    <p>Muy útiles para representar estructuras complejas o configuraciones.</p>
+
+    <div class="cybersec">
+      <strong>🔐 Uso en ciberseguridad:</strong> representar usuarios, logs, eventos, respuestas de escaneos, estructuras JSON, etc.</div>
+  </section>
+
+  <section>
+    <h2>4. Comparativa rápida</h2>
+    <table border="1" cellpadding="8">
+      <tr><th>Estructura</th><th>Mutable</th><th>Indexada</th><th>Clave-valor</th></tr>
+      <tr><td>Lista</td><td>Sí</td><td>Sí</td><td>No</td></tr>
+      <tr><td>Tupla</td><td>No</td><td>Sí</td><td>No</td></tr>
+      <tr><td>Diccionario</td><td>Sí</td><td>No</td><td>Sí</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>5. Conclusión</h2>
+    <p>Estas estructuras son fundamentales para el trabajo con datos en Python. Su correcto uso permite crear scripts más limpios, eficientes y adaptables, algo esencial en entornos de ciberseguridad donde el manejo de grandes volúmenes de datos es habitual.</p>
+  </section>
+ <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+</body>
+</html>

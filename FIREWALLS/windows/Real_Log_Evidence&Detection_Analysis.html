@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Red Team Lab – Real Log Evidence & Detection Analysis</title>
+
+<style>
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background-color: #0b0f19;
+    color: #e5e7eb;
+    margin: 0;
+    padding: 0;
+    line-height: 1.7;
+}
+
+header {
+    background: linear-gradient(90deg, #111827, #1f2937);
+    padding: 40px;
+    text-align: center;
+    border-bottom: 2px solid #374151;
+}
+
+header h1 {
+    margin: 0;
+    color: #22d3ee;
+    font-size: 2.2em;
+}
+
+header p {
+    color: #9ca3af;
+}
+
+section {
+    padding: 40px 10%;
+    border-bottom: 1px solid #1f2937;
+}
+
+h2 {
+    color: #22d3ee;
+}
+
+h3 {
+    color: #fbbf24;
+}
+
+pre {
+    background-color: #1f2937;
+    padding: 15px;
+    border-radius: 8px;
+    overflow-x: auto;
+    color: #fbbf24;
+}
+
+.analysis {
+    background-color: #111827;
+    padding: 20px;
+    border-left: 5px solid #22d3ee;
+    margin-top: 20px;
+    border-radius: 6px;
+}
+
+.warning {
+    background-color: #7f1d1d;
+    padding: 20px;
+    border-radius: 8px;
+    margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Red Team Lab</h1>
+<p>Real Log Evidence & Detection Analysis</p>
+</header>
+
+<section>
+<h2>1️⃣ SSH Brute Force – Linux Log Evidence</h2>
+
+<h3>Fragmento realista de /var/log/auth.log</h3>
+
+<pre>
+Jul 18 14:22:01 server sshd[2145]: Failed password for invalid user admin from 192.168.1.50 port 53214 ssh2
+Jul 18 14:22:03 server sshd[2147]: Failed password for root from 192.168.1.50 port 53216 ssh2
+Jul 18 14:22:05 server sshd[2150]: Failed password for root from 192.168.1.50 port 53218 ssh2
+Jul 18 14:22:08 server sshd[2153]: Failed password for root from 192.168.1.50 port 53222 ssh2
+</pre>
+
+<div class="analysis">
+<strong>Análisis Red Team:</strong><br>
+• Múltiples intentos fallidos en segundos.<br>
+• Misma IP origen.<br>
+• Cambio de usuario (admin → root).<br>
+<br>
+<strong>Lo que debería detectar Blue Team:</strong><br>
+✔ Patrón de fuerza bruta.<br>
+✔ Activación de fail2ban o IDS.<br>
+✔ Generación de alerta en SIEM.
+</div>
+
+</section>
+
+<section>
+<h2>2️⃣ Escaneo de Puertos – Evidencia en Firewall</h2>
+
+<h3>Log ejemplo en pfSense / Firewall</h3>
+
+<pre>
+Jul 18 14:30:12 firewall filterlog: 1000000103,em0,match,block,in,4,0x0,,64,0,0,none,6,tcp,60,
+192.168.1.50,192.168.1.10,49832,22,0,S,123456789,,64240,,
+Jul 18 14:30:12 firewall filterlog: 1000000103,em0,match,block,in,4,0x0,,64,0,0,none,6,tcp,60,
+192.168.1.50,192.168.1.10,49833,80,0,S,123456790,,64240,,
+</pre>
+
+<div class="analysis">
+<strong>Análisis Red Team:</strong><br>
+• Múltiples SYN a distintos puertos.<br>
+• Intervalos muy cortos.<br>
+<br>
+<strong>Indicador típico de:</strong><br>
+Escaneo de puertos tipo Nmap.<br>
+<br>
+<strong>Blue Team debería:</strong><br>
+✔ Detectar patrón de reconocimiento.<br>
+✔ Correlacionar con intentos posteriores.
+</div>
+
+</section>
+
+<section>
+<h2>3️⃣ Ejecución de Binario – Windows Event Log</h2>
+
+<h3>Event ID 4688 – Nuevo Proceso</h3>
+
+<pre>
+Log Name: Security
+Source: Microsoft-Windows-Security-Auditing
+Event ID: 4688
+A new process has been created.
+
+New Process Name: C:\Users\labuser\Downloads\testtool.exe
+Creator Process Name: C:\Windows\explorer.exe
+Account Name: labuser
+</pre>
+
+<div class="analysis">
+<strong>Análisis Red Team:</strong><br>
+• Ejecución manual desde carpeta Downloads.<br>
+• Proceso lanzado desde explorer.exe.<br>
+<br>
+<strong>Riesgo:</strong><br>
+Si el binario fuera malicioso, este sería el punto de detección inicial.<br>
+<br>
+<strong>Blue Team debería:</strong><br>
+✔ Monitorizar ejecuciones en rutas sospechosas.<br>
+✔ Correlacionar con conexión de red saliente.
+</div>
+
+</section>
+
+<section>
+<h2>4️⃣ Correlación Completa del Escenario</h2>
+
+<pre>
+1. Escaneo de puertos detectado en firewall.
+2. Intentos de autenticación fallidos en Linux.
+3. Login exitoso posterior.
+4. Ejecución de proceso en Windows.
+</pre>
+
+<div class="analysis">
+Un analista profesional no ve eventos aislados.
+Ve una cadena de ataque.
+Reconocimiento → Acceso → Ejecución → Persistencia.
+</div>
+
+</section>
+
+<section>
+<h2>5️⃣ Conclusión Profesional</h2>
+<p>
+Un Red Team ético debe analizar qué rastro genera cada acción.
+La calidad de una prueba no se mide por "entrar",
+sino por evaluar la capacidad de detección del entorno.
+</p>
+</section>
+
+<section>
+<div class="warning">
+Este documento describe escenarios exclusivamente para entornos de laboratorio o auditorías autorizadas.
+Cualquier uso fuera de un marco legal es responsabilidad exclusiva del usuario.
+</div>
+</section>
+
+<footer style="text-align:center; padding:20px; background:#111827; color:#9ca3af;">
+Red Team Lab Documentation – Ethical Hacking Context
+<p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+</footer>
+
+</body>
+</html>

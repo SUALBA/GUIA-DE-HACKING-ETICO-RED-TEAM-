@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Windows Command Handbook – 100 Comandos Explicados</title>
+<style>
+body{
+    font-family: 'Segoe UI', sans-serif;
+    background:#0f172a;
+    color:#e2e8f0;
+    padding:40px;
+}
+h1{
+    color:#38bdf8;
+}
+h2{
+    color:#22c55e;
+    margin-top:50px;
+}
+.card{
+    background:#1e293b;
+    padding:18px;
+    margin-bottom:15px;
+    border-radius:10px;
+    box-shadow:0 0 8px rgba(0,0,0,0.4);
+}
+.command{
+    color:#facc15;
+    font-weight:bold;
+    font-size:16px;
+}
+.example{
+    color:#38bdf8;
+}
+.purpose{
+    color:#94a3b8;
+    font-size:14px;
+}
+</style>
+</head>
+<body>
+
+<h1>🖥 Windows Command Handbook – 100 Comandos para Principiantes</h1>
+
+<h2>📁 1. Archivos y Navegación</h2>
+
+<script>
+const commands = [
+["dir","Muestra archivos y carpetas.","dir C:\\Users","Ver contenido del sistema."],
+["cd","Cambia de directorio.","cd C:\\Windows","Moverse por el sistema."],
+["cls","Limpia pantalla.","cls","Ordenar consola."],
+["mkdir","Crea carpeta.","mkdir pruebas","Crear entorno de pruebas."],
+["rmdir","Elimina carpeta.","rmdir pruebas","Borrar carpeta."],
+["del","Elimina archivo.","del test.txt","Eliminar archivo sospechoso."],
+["copy","Copia archivo.","copy a.txt C:\\Backup","Hacer copia de seguridad."],
+["move","Mueve archivo.","move a.txt C:\\Temp","Reorganizar archivos."],
+["type","Muestra contenido texto.","type log.txt","Leer logs rápidos."],
+["tree","Muestra estructura.","tree C:\\ /f","Ver estructura completa."],
+["attrib","Modifica atributos.","attrib +h secreto.txt","Ver archivos ocultos."],
+["Get-ChildItem","Lista archivos en PowerShell.","Get-ChildItem C:\\Users","Enumeración avanzada."],
+["Set-Location","Cambiar carpeta en PowerShell.","Set-Location C:\\Windows","Moverse en PS."],
+["New-Item","Crear archivo/carpeta.","New-Item test.txt","Crear fichero rápido."],
+["Remove-Item","Eliminar archivo PS.","Remove-Item test.txt","Eliminar archivo."],
+["Get-Content","Leer archivo en PS.","Get-Content log.txt","Leer logs."],
+["Set-Content","Escribir archivo.","Set-Content nota.txt 'hola'","Crear archivo con texto."],
+["Test-Path","Comprueba si existe.","Test-Path C:\\Temp","Verificar existencia."],
+["robocopy","Copia avanzada.","robocopy C:\\Data D:\\Backup /MIR","Backup profesional."],
+["xcopy","Copia avanzada antigua.","xcopy C:\\Docs D:\\Backup /E","Copiar carpetas."]
+];
+
+const network = [
+["ipconfig","Muestra IP local.","ipconfig /all","Ver configuración red."],
+["ping","Comprueba conectividad.","ping 8.8.8.8","Test conexión."],
+["tracert","Muestra ruta red.","tracert google.com","Diagnóstico red."],
+["netstat","Muestra conexiones activas.","netstat -ano","Detectar conexiones sospechosas."],
+["nslookup","Resuelve dominio a IP.","nslookup openai.com","Comprobar DNS."],
+["arp","Tabla ARP.","arp -a","Ver dispositivos red local."],
+["route print","Tabla rutas.","route print","Ver rutas red."],
+["hostname","Nombre del equipo.","hostname","Identificar máquina."],
+["getmac","Ver MAC.","getmac","Identificar tarjeta red."],
+["Test-Connection","Ping en PowerShell.","Test-Connection 8.8.8.8","Test avanzado."]
+];
+
+const users = [
+["net user","Lista usuarios.","net user","Enumeración básica."],
+["net localgroup administrators","Lista admins.","net localgroup administrators","Ver cuentas críticas."],
+["whoami","Usuario actual.","whoami","Ver identidad."],
+["whoami /priv","Ver privilegios.","whoami /priv","Comprobar permisos."],
+["icacls","Ver permisos archivo.","icacls archivo.txt","Revisar ACL."],
+["takeown","Tomar propiedad.","takeown /f archivo.txt","Recuperar control."],
+["Get-LocalUser","Lista usuarios PS.","Get-LocalUser","Enumerar usuarios."],
+["Add-LocalGroupMember","Añadir usuario grupo.","Add-LocalGroupMember","Gestión grupos."],
+["Get-Acl","Ver permisos PS.","Get-Acl archivo.txt","Auditoría permisos."],
+["runas","Ejecutar como otro usuario.","runas /user:admin cmd","Escalar privilegios."]
+];
+
+const process = [
+["tasklist","Lista procesos.","tasklist","Ver procesos activos."],
+["taskkill","Mata proceso.","taskkill /PID 1234 /F","Cerrar proceso malicioso."],
+["Get-Process","Procesos PS.","Get-Process","Ver procesos detallados."],
+["Stop-Process","Detener proceso PS.","Stop-Process -Id 1234","Cerrar proceso."],
+["Get-Service","Lista servicios.","Get-Service","Ver servicios activos."],
+["Restart-Service","Reinicia servicio.","Restart-Service Spooler","Solucionar fallos."],
+["sc query","Consulta servicios.","sc query","Ver estado servicios."],
+["wmic process list","Lista procesos WMIC.","wmic process list brief","Info procesos."],
+["schtasks","Ver tareas programadas.","schtasks","Detectar persistencia."],
+["shutdown","Apagar/reiniciar.","shutdown /r /t 0","Reiniciar equipo."]
+];
+
+const security = [
+["systeminfo","Info del sistema.","systeminfo","Ver versión Windows."],
+["sfc /scannow","Repara sistema.","sfc /scannow","Comprobar integridad."],
+["chkdsk","Verifica disco.","chkdsk C:","Revisar disco."],
+["gpupdate /force","Actualizar políticas.","gpupdate /force","Aplicar GPO."],
+["Get-WinEvent","Ver logs PS.","Get-WinEvent -LogName Security","Investigación eventos."],
+["wevtutil","Consultar logs.","wevtutil qe Security","Ver eventos."],
+["reg query","Consultar registro.","reg query HKLM\\Software","Auditoría config."],
+["Set-ExecutionPolicy","Configurar política PS.","Set-ExecutionPolicy RemoteSigned","Permitir scripts."],
+["Get-ExecutionPolicy","Ver política.","Get-ExecutionPolicy","Revisar seguridad PS."],
+["auditpol","Ver auditoría.","auditpol /get /category:*","Config auditoría."]
+];
+
+const advanced = [
+["net share","Ver recursos compartidos.","net share","Detectar shares."],
+["net use","Conectar recurso red.","net use \\\\192.168.1.10\\share","Montar recurso."],
+["driverquery","Lista drivers.","driverquery","Ver controladores."],
+["powercfg","Gestión energía.","powercfg /energy","Analizar energía."],
+["diskpart","Gestionar discos.","diskpart","Admin discos."],
+["fsutil","Info sistema archivos.","fsutil fsinfo drives","Ver unidades."],
+["bcdedit","Config arranque.","bcdedit","Revisar boot."],
+["query user","Usuarios conectados.","query user","Ver sesiones."],
+["logoff","Cerrar sesión.","logoff","Cerrar usuario."],
+["Get-History","Historial PS.","Get-History","Ver comandos usados."]
+];
+
+function render(section){
+    section.forEach(cmd=>{
+        document.write(`
+        <div class="card">
+            <div class="command">${cmd[0]}</div>
+            <p>📖 ${cmd[1]}</p>
+            <p class="example">💻 Ejemplo: ${cmd[2]}</p>
+            <p class="purpose">🎯 ${cmd[3]}</p>
+        </div>
+        `);
+    });
+}
+
+render(commands);
+document.write("<h2>🌐 2. Red</h2>");
+render(network);
+document.write("<h2>👤 3. Usuarios</h2>");
+render(users);
+document.write("<h2>⚙ 4. Procesos</h2>");
+render(process);
+document.write("<h2>🛡 5. Seguridad</h2>");
+render(security);
+document.write("<h2>🧠 6. Administración Avanzada</h2>");
+render(advanced);
+</script>
+<p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+
+</body>
+</html>

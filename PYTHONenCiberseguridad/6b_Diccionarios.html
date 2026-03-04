@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Tema 2 - Diccionarios en Python</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 40px;
+      background-color: #fbfbfb;
+      color: #222;
+      line-height: 1.6;
+    }
+    h1, h2, h3 {
+      color: #004080;
+    }
+    pre {
+      background-color: #eee;
+      padding: 10px;
+      border-left: 4px solid #004080;
+      overflow-x: auto;
+    }
+    code {
+      background-color: #e1e1e1;
+      padding: 2px 4px;
+    }
+    .concepto {
+      background-color: #f2f9ff;
+      padding: 10px;
+      border-left: 5px solid #3399cc;
+      margin: 20px 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>Tema 2: Diccionarios en Python</h1>
+
+  <p>Un <strong>diccionario</strong> en Python es una estructura de datos que almacena pares clave-valor. Es una herramienta esencial para organizar información, especialmente útil en tareas de automatización, análisis de datos y ciberseguridad, donde muchas veces se necesita acceder rápidamente a datos por identificadores.</p>
+
+  <h2>¿Cómo se crea un diccionario?</h2>
+  <div class="concepto">
+    Se definen entre llaves <code>{}</code> y cada elemento tiene una clave única y un valor asociado.
+  </div>
+
+  <h3>Ejemplo básico:</h3>
+  <pre><code>usuario = {
+  "usuario": "admin",
+  "contraseña": "1234",
+  "rol": "root"
+}
+print(usuario["rol"])  # Muestra "root"</code></pre>
+
+  <h2>Acceso a valores y modificación</h2>
+  <pre><code>print(usuario["usuario"])      # Acceso a valor
+usuario["contraseña"] = "abcd"  # Modificación
+usuario["activo"] = True        # Añadir nueva clave</code></pre>
+
+  <h2>Iterar un diccionario</h2>
+  <h3>Recorrer claves:</h3>
+  <pre><code>for clave in usuario:
+    print(clave)</code></pre>
+
+  <h3>Recorrer claves y valores:</h3>
+  <pre><code>for clave, valor in usuario.items():
+    print(clave, ":", valor)</code></pre>
+
+  <h2>Métodos útiles de los diccionarios</h2>
+  <ul>
+    <li><code>.keys()</code> → Devuelve todas las claves</li>
+    <li><code>.values()</code> → Devuelve todos los valores</li>
+    <li><code>.items()</code> → Devuelve tuplas clave-valor</li>
+    <li><code>.get(clave)</code> → Accede a una clave de forma segura (sin error si no existe)</li>
+    <li><code>.pop(clave)</code> → Elimina una clave y devuelve su valor</li>
+    <li><code>.update({})</code> → Actualiza el diccionario</li>
+  </ul>
+
+  <h2>Diccionarios anidados</h2>
+  <p>Se pueden guardar diccionarios dentro de otros, útil para representar estructuras más complejas:</p>
+  <pre><code>usuarios = {
+  "juan": {"rol": "admin", "activo": True},
+  "maria": {"rol": "user", "activo": False}
+}
+print(usuarios["juan"]["rol"])  # admin</code></pre>
+
+  <h2>Aplicaciones en Ciberseguridad</h2>
+  <ul>
+    <li>Representar información de usuarios, puertos, vulnerabilidades.</li>
+    <li>Guardar logs de escaneo en estructuras clave-valor.</li>
+    <li>Mapear resultados con herramientas como Nmap, Hydra, etc.</li>
+    <li>Automatizar respuestas ante eventos mediante reglas definidas en diccionarios.</li>
+  </ul>
+
+  <h3>Ejemplo práctico:</h3>
+  <pre><code># Diccionario con puertos y servicios
+puertos_servicios = {
+    21: "ftp",
+    22: "ssh",
+    80: "http",
+    443: "https"
+}
+
+for puerto, servicio in puertos_servicios.items():
+    print(f"Puerto {puerto}: {servicio}")</code></pre>
+
+  <p>Este ejemplo permite imprimir de forma organizada los servicios detectados en un escaneo de puertos.</p>
+
+  <h2>Resumen</h2>
+  <ul>
+    <li>Los diccionarios son estructuras clave-valor rápidas y flexibles.</li>
+    <li>Permiten representar objetos complejos con facilidad.</li>
+    <li>Su uso es fundamental para automatizar tareas y organizar información en ciberseguridad.</li>
+  </ul>
+   <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+</body>
+</html>

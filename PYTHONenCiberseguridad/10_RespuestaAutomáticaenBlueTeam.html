@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Respuesta Automática con Python en Blue Team</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; margin: 40px; background-color: #f9f9f9; color: #212121; line-height: 1.75; }
+    h1, h2, h3 { color: #0d47a1; }
+    code { background: #eeeeee; padding: 2px 6px; border-radius: 4px; font-family: monospace; }
+    pre { background: #eeeeee; padding: 12px; border-left: 4px solid #0d47a1; overflow-x: auto; border-radius: 5px; }
+    .highlight { background-color: #e3f2fd; border-left: 5px solid #0d47a1; padding: 15px; border-radius: 5px; margin-top: 20px; }
+    section { margin-bottom: 50px; }
+  </style>
+</head>
+<body>
+  <h1>Respuesta Automática con Python en Blue Team</h1>
+  <p>En entornos defensivos (Blue Team), automatizar respuestas ante incidentes es clave para una reacción rápida y eficaz. Python permite actuar de forma inmediata frente a amenazas detectadas, mitigando ataques sin intervención humana directa.</p>
+
+  <section>
+    <h2>1. ¿Qué es la respuesta automática?</h2>
+    <ul>
+      <li>Automatización de acciones ante eventos sospechosos</li>
+      <li>Reducción del tiempo de respuesta (MTTR)</li>
+      <li>Prevención activa de escaladas o propagación</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>2. Casos comunes de respuesta automática</h2>
+    <ul>
+      <li>Bloqueo de IPs maliciosas (firewall/DNS)</li>
+      <li>Desconexión de hosts comprometidos</li>
+      <li>Eliminación de procesos maliciosos</li>
+      <li>Notificación inmediata al equipo de seguridad</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>3. Ejemplo 1: Bloqueo automático de IP</h2>
+    <pre><code>import os
+
+ip = "192.168.100.66"
+os.system(f"iptables -A INPUT -s {ip} -j DROP")</code></pre>
+    <div class="highlight">🚫 Este script puede integrarse con alertas SIEM para bloquear amenazas automáticamente.</div>
+  </section>
+
+  <section>
+    <h2>4. Ejemplo 2: Matar procesos maliciosos</h2>
+    <pre><code>import psutil
+
+for proc in psutil.process_iter(['pid', 'name']):
+    if "mimikatz" in proc.info['name'].lower():
+        psutil.Process(proc.info['pid']).terminate()
+        print(f"Proceso {proc.info['name']} terminado")</code></pre>
+    <div class="highlight">🛡️ Detecta y termina automáticamente procesos peligrosos.</div>
+  </section>
+
+  <section>
+    <h2>5. Ejemplo 3: Aislamiento de host</h2>
+    <pre><code>import subprocess
+
+# Script para desactivar interfaz de red
+subprocess.run("ifconfig eth0 down", shell=True)</code></pre>
+    <p>Se puede lanzar al detectar ransomware para evitar propagación en red.</p>
+  </section>
+
+  <section>
+    <h2>6. Ejemplo 4: Envío de alerta automática</h2>
+    <pre><code>import smtplib
+from email.mime.text import MIMEText
+
+mensaje = MIMEText("⚠️ Actividad sospechosa detectada en el host 10.0.0.13")
+mensaje['Subject'] = 'Alerta de Seguridad'
+mensaje['From'] = 'soc@empresa.com'
+mensaje['To'] = 'analista@empresa.com'
+
+with smtplib.SMTP('smtp.empresa.com') as server:
+    server.send_message(mensaje)</code></pre>
+    <div class="highlight">📧 Se puede vincular a scripts de correlación para notificaciones en tiempo real.</div>
+  </section>
+
+  <section>
+    <h2>7. Aplicaciones prácticas</h2>
+    <ul>
+      <li>SIEM que lanza scripts Python al detectar reglas críticas</li>
+      <li>Respuestas orquestadas con SOAR</li>
+      <li>Defensas proactivas ante detección de IOC</li>
+      <li>Mitigación automática de exfiltración o malware</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>8. Conclusión</h2>
+    <p>Automatizar respuestas con Python da al Blue Team una ventaja crítica. Se mejora la eficiencia, se reducen riesgos y se gana tiempo ante incidentes. Dominar estos scripts es esencial para una defensa moderna y reactiva.</p>
+  </section>
+   <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+</body>
+</html>

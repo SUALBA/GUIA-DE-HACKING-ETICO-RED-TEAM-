@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🔐 Certificados SSL/TLS en Ciberseguridad Ética</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #ffffff;
+      color: #1b1b1b;
+      padding: 20px;
+      max-width: 1000px;
+      margin: auto;
+    }
+    h1, h2, h3 {
+      color: #003366;
+    }
+    pre, code {
+      background-color: #f0f0f0;
+      padding: 8px;
+      border-radius: 5px;
+      display: block;
+      margin-bottom: 20px;
+    }
+    ul {
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>🔐 Seguridad en Comunicaciones Internas: Certificados SSL/TLS</h1>
+
+<h2>📜 ¿Qué es un certificado SSL?</h2>
+<p>Un certificado SSL/TLS es un archivo digital que permite cifrar las comunicaciones entre un cliente y un servidor mediante HTTPS u otros protocolos seguros (IMAPS, SMTPS...). También puede servir para autenticar al servidor o al cliente.</p>
+
+<h2>🔍 ¿Cómo encontrar certificados SSL expuestos?</h2>
+<p>Durante auditorías, los certificados pueden detectarse de varias formas:</p>
+<ul>
+  <li>Escaneo con Nmap:</li>
+  <pre><code>nmap -p 443,8443 --script ssl-cert,ssl-enum-ciphers IP</code></pre>
+  <li>Uso de herramientas como <code>testssl.sh</code> o <code>sslyze</code></li>
+  <li>Petición manual con <code>openssl s_client</code>:</li>
+  <pre><code>openssl s_client -connect IP:443</code></pre>
+</ul>
+
+<h2>📥 ¿Qué información contiene un certificado?</h2>
+<ul>
+  <li>Nombre común (CN) y organización</li>
+  <li>Fecha de emisión y expiración</li>
+  <li>Algoritmo de cifrado y clave pública</li>
+  <li>Emisor (CA) y número de serie</li>
+</ul>
+
+<h2>⚠️ Riesgos de certificados mal configurados</h2>
+<ul>
+  <li>Certificados <strong>autofirmados</strong> sin validez externa</li>
+  <li>Errores de expiración o algoritmos débiles (MD5, SHA1)</li>
+  <li>Claves RSA demasiado cortas (512 o 1024 bits)</li>
+  <li>Fuga accidental del certificado privado</li>
+</ul>
+
+<h2>🔓 ¿Qué se puede hacer con un certificado público?</h2>
+<p>Un certificado <strong>público</strong> en sí no supone un peligro inmediato, pero puede utilizarse en auditorías para:</p>
+<ul>
+  <li>Reconocimiento de infraestructura: dominio, entidad, validez</li>
+  <li>Verificación de errores: revocación, fechas o algoritmos inseguros</li>
+  <li>Reconstrucción del esquema de red si hay múltiples subdominios o nombres alternativos</li>
+</ul>
+
+<h3>Si también se encuentra la clave privada:</h3>
+<ul>
+  <li>Posibilidad de <strong>suplantar el servidor</strong> (ataques MITM)</li>
+  <li>Descifrado de tráfico si se dispone de capturas</li>
+  <li>Acceso a autenticación basada en certificado si se usa como cliente</li>
+</ul>
+
+<h2>🔁 Ejemplo de reutilización en pruebas éticas</h2>
+<p>Supón que obtienes un certificado y clave privada expuestos. Puedes:</p>
+<ol>
+  <li>Montar un servidor con <code>nginx</code> o <code>Apache</code> usando ese certificado para suplantación en entorno simulado.</li>
+  <li>Probar autenticación mutua si el servicio requiere certificado cliente.</li>
+  <li>Analizar tráfico capturado con Wireshark si posees el archivo <code>.key</code> privado.</li>
+</ol>
+
+<h2>📌 Buenas prácticas (Blue Team)</h2>
+<ul>
+  <li>Usar siempre certificados válidos emitidos por CA confiables.</li>
+  <li>Evitar compartir el certificado privado.</li>
+  <li>Rotar certificados periódicamente.</li>
+  <li>Monitorear puertos que usen TLS y verificar sus configuraciones.</li>
+</ul>
+    <p> <strong>© 2025 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. </strong>
+
+</body>
+</html>

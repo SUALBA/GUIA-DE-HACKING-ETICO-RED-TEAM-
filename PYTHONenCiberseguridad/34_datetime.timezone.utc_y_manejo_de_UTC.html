@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Tema 10 - datetime.timezone.utc y manejo de UTC</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 40px;
+      background-color: #ffffff;
+      color: #222;
+      line-height: 1.6;
+    }
+    h1, h2, h3 {
+      color: #003366;
+    }
+    pre {
+      background-color: #f0f0f0;
+      padding: 10px;
+      border-left: 4px solid #007acc;
+      overflow-x: auto;
+    }
+    code {
+      background-color: #e1e1e1;
+      padding: 2px 4px;
+    }
+    .nota {
+      background-color: #e8f4ff;
+      padding: 10px;
+      border-left: 4px solid #005a9c;
+      margin: 20px 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>Tema 10: Uso de <code>datetime.timezone.utc</code> en Python</h1>
+
+  <p>UTC (Tiempo Universal Coordinado) es un estándar global para registrar fechas y horas sin depender de la zona horaria local. En ciberseguridad, es esencial trabajar en UTC para:</p>
+
+  <ul>
+    <li>Unificar logs entre diferentes servidores y países.</li>
+    <li>Correlar eventos distribuidos en distintas zonas horarias.</li>
+    <li>Evitar ambigüedades al interpretar la hora de un incidente.</li>
+  </ul>
+
+  <h2>Importación correcta</h2>
+  <pre><code>from datetime import datetime, timezone</code></pre>
+
+  <h2>Obtener la hora actual en UTC</h2>
+  <pre><code>from datetime import datetime, timezone
+
+utc_now = datetime.now(timezone.utc)
+print("Hora UTC actual:", utc_now)</code></pre>
+
+  <h2>Formato legible</h2>
+  <pre><code>print("Formato legible:", utc_now.strftime("%Y-%m-%d %H:%M:%S UTC"))</code></pre>
+
+  <h2>Evitar errores comunes</h2>
+  <p>No se debe hacer esto:</p>
+  <pre><code># INCORRECTO:
+# datetime.utcnow().replace(tzinfo=timezone.utc)</code></pre>
+  <p>Este enfoque no garantiza que la zona horaria sea reconocida correctamente en todos los entornos.</p>
+
+  <h2>Convertir una hora local a UTC</h2>
+  <pre><code>from datetime import datetime, timezone, timedelta
+
+# Hora local con zona horaria +1 (por ejemplo, España en invierno)
+hora_local = datetime(2026, 1, 28, 14, 0, tzinfo=timezone(timedelta(hours=1)))
+hora_utc = hora_local.astimezone(timezone.utc)
+print("Hora en UTC:", hora_utc)</code></pre>
+
+  <div class="nota">
+    <strong>Importante:</strong> siempre utiliza <code>timezone.utc</code> para representar horas en formato universal y evitar conflictos entre zonas horarias.
+  </div>
+
+  <h2>Aplicación en ciberseguridad</h2>
+  <ul>
+    <li>Guardar los <strong>logs del SIEM</strong> en UTC para poder correlacionarlos entre regiones.</li>
+    <li>Al generar <strong>informes forenses</strong>, es clave indicar UTC para validar cronologías.</li>
+    <li>Scripts que interactúan con APIs deben usar UTC para cumplir con estándares y sincronización.</li>
+  </ul>
+
+  <h2>Resumen</h2>
+  <ul>
+    <li><code>timezone.utc</code> permite generar fechas y horas estandarizadas globalmente.</li>
+    <li>Evita errores al convertir entre zonas horarias.</li>
+    <li>Fundamental en tareas de correlación y trazabilidad en ciberseguridad.</li>
+  </ul>
+   <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Fundamentos de Seguridad en Windows - Red Team</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background-color: #f4f6f8;
+            color: #222;
+            line-height: 1.6;
+        }
+        h1, h2, h3 {
+            color: #0b3d91;
+        }
+        section {
+            margin-bottom: 40px;
+            padding: 20px;
+            background: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.05);
+        }
+        code {
+            background: #eee;
+            padding: 3px 6px;
+            border-radius: 4px;
+        }
+        ul {
+            margin-left: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Fundamentos de Seguridad en Windows (Red Team)</h1>
+
+<section>
+<h2>1. Modelo de Seguridad en Windows</h2>
+<p>La seguridad en Windows se basa en cuatro pilares fundamentales:</p>
+<ul>
+    <li><strong>Identidad:</strong> Usuario local o usuario de dominio.</li>
+    <li><strong>Autenticación:</strong> Verificación de credenciales (password o hash).</li>
+    <li><strong>Autorización:</strong> Determinación de permisos según privilegios.</li>
+    <li><strong>Privilegios:</strong> Nivel de acceso (Usuario, Administrador, SYSTEM).</li>
+</ul>
+</section>
+
+<section>
+<h2>2. Autenticación y Hashes</h2>
+<p>Windows no almacena contraseñas en texto plano. Almacena hashes.</p>
+
+<h3>NTLM</h3>
+<ul>
+    <li>Determinista (misma contraseña → mismo hash).</li>
+    <li>No utiliza salt.</li>
+    <li>Vulnerable a ataques offline si se obtiene el hash.</li>
+</ul>
+
+<h3>Concepto Clave</h3>
+<p>Un hash es una transformación matemática de una contraseña. No se descifra, se intenta reproducir.</p>
+</section>
+
+<section>
+<h2>3. Ataques Offline vs Online</h2>
+
+<h3>Ataque Online</h3>
+<ul>
+    <li>Intentos de login contra el servicio.</li>
+    <li>Puede provocar bloqueo de cuenta.</li>
+</ul>
+
+<h3>Ataque Offline</h3>
+<ul>
+    <li>Se obtiene el hash.</li>
+    <li>Se prueba contra diccionarios o fuerza bruta.</li>
+    <li>No interactúa con el servidor.</li>
+</ul>
+</section>
+
+<section>
+<h2>4. John the Ripper y Cracking de Hashes</h2>
+<p>Herramienta utilizada para romper hashes offline mediante:</p>
+<ul>
+    <li>Ataques de diccionario.</li>
+    <li>Reglas de modificación.</li>
+    <li>Fuerza bruta incremental.</li>
+</ul>
+
+<p>Proceso conceptual:</p>
+<code>
+palabra → generar hash → comparar con hash objetivo
+</code>
+</section>
+
+<section>
+<h2>5. Salt y Seguridad Moderna</h2>
+
+<h3>¿Qué es un Salt?</h3>
+<p>Valor aleatorio añadido a la contraseña antes de generar el hash.</p>
+
+<h3>Sin Salt</h3>
+<ul>
+    <li>Misma contraseña → mismo hash global.</li>
+    <li>Permite bases de datos de hashes crackeados.</li>
+</ul>
+
+<h3>Con Salt</h3>
+<ul>
+    <li>Misma contraseña → hashes diferentes.</li>
+    <li>Evita rainbow tables universales.</li>
+</ul>
+</section>
+
+<section>
+<h2>6. Birthday Paradox y Colisiones</h2>
+
+<p>Para un hash de N bits:</p>
+<ul>
+    <li>Espacio total: <code>2^N</code></li>
+    <li>Colisión probable: <code>2^(N/2)</code></li>
+</ul>
+
+<p>Ejemplo:</p>
+<ul>
+    <li>Hash 64 bits → colisión en ~2³² intentos.</li>
+    <li>Hash 256 bits → colisión en ~2¹²⁸ intentos.</li>
+</ul>
+</section>
+
+<section>
+<h2>7. Debilidad Matemática en MD5</h2>
+<ul>
+    <li>No solo problema de probabilidad.</li>
+    <li>Existen colisiones estructurales explotables.</li>
+    <li>Permite generación controlada de colisiones.</li>
+</ul>
+
+<p>Conclusión: MD5 no es seguro para integridad ni contraseñas.</p>
+</section>
+
+<section>
+<h2>8. Algoritmos Modernos para Contraseñas</h2>
+<ul>
+    <li><strong>bcrypt:</strong> Lento, usa salt, resistente a GPU.</li>
+    <li><strong>scrypt:</strong> Diseñado para ser costoso en memoria.</li>
+    <li><strong>Argon2:</strong> Estándar moderno recomendado.</li>
+</ul>
+</section>
+
+<section>
+<h2>9. Servicios Comunes en Entornos Windows</h2>
+<ul>
+    <li><strong>RDP (3389):</strong> Escritorio remoto.</li>
+    <li><strong>SMB (445):</strong> Compartición de archivos.</li>
+    <li><strong>WinRM:</strong> Administración remota.</li>
+    <li><strong>LDAP / Active Directory:</strong> Gestión centralizada de identidad.</li>
+</ul>
+</section>
+
+<section>
+<h2>10. Conclusión Estratégica</h2>
+<p>En entornos reales:</p>
+<ul>
+    <li>La criptografía moderna suele ser sólida.</li>
+    <li>Las configuraciones débiles y errores humanos son el principal riesgo.</li>
+    <li>El Red Team busca fallos de implementación más que romper matemáticas puras.</li>
+</ul>
+</section>
+<p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+
+</body>
+</html>

@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>1.1 Conectividad y resolución de nombres en el lab</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#0f1a2d;
+      --text:#e8eefc;
+      --muted:#a9b7d6;
+      --accent:#7dd3fc;
+      --accent2:#a78bfa;
+      --border:rgba(255,255,255,.10);
+      --codebg:#081024;
+      --ok:#34d399;
+      --warn:#fbbf24;
+      --bad:#fb7185;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
+      background: radial-gradient(1200px 800px at 20% 0%, rgba(125,211,252,.12), transparent 60%),
+                  radial-gradient(900px 600px at 90% 20%, rgba(167,139,250,.10), transparent 60%),
+                  var(--bg);
+      color:var(--text);
+      line-height:1.55;
+    }
+    .container{max-width:980px; margin:0 auto; padding:28px 18px 70px;}
+    header{
+      padding:22px 18px;
+      background: linear-gradient(135deg, rgba(125,211,252,.12), rgba(167,139,250,.10));
+      border:1px solid var(--border);
+      border-radius:18px;
+      box-shadow: 0 12px 26px rgba(0,0,0,.25);
+    }
+    h1{margin:0 0 6px; font-size:1.75rem; letter-spacing:.2px;}
+    .subtitle{margin:0; color:var(--muted); font-size:1rem;}
+    .tagrow{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;}
+    .tag{
+      border:1px solid var(--border);
+      background: rgba(15,26,45,.55);
+      padding:6px 10px;
+      border-radius:999px;
+      color:var(--muted);
+      font-size:.85rem;
+    }
+
+    section{
+      margin-top:18px;
+      padding:18px;
+      background: rgba(15,26,45,.65);
+      border:1px solid var(--border);
+      border-radius:16px;
+    }
+    h2{margin:0 0 10px; font-size:1.25rem;}
+    h3{margin:16px 0 8px; font-size:1.05rem;}
+    p{margin:10px 0; color:var(--text);}
+    ul{margin:10px 0 10px 20px; color:var(--text);}
+    li{margin:6px 0;}
+    .muted{color:var(--muted)}
+    .callout{
+      border-left:4px solid var(--accent);
+      background: rgba(8,16,36,.65);
+      padding:12px 12px 12px 14px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      margin:12px 0;
+    }
+    .callout.warn{border-left-color: var(--warn);}
+    .callout.ok{border-left-color: var(--ok);}
+    .callout.bad{border-left-color: var(--bad);}
+
+    pre{
+      margin:12px 0;
+      background: var(--codebg);
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:12px 14px;
+      overflow:auto;
+    }
+    code{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;}
+    .grid{display:grid; gap:12px;}
+    @media(min-width:840px){ .grid.two{grid-template-columns: 1fr 1fr;} }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      margin-top:10px;
+      overflow:hidden;
+      border-radius:14px;
+      border:1px solid var(--border);
+    }
+    th, td{
+      padding:10px 12px;
+      border-bottom:1px solid var(--border);
+      vertical-align:top;
+    }
+    th{
+      text-align:left;
+      background: rgba(8,16,36,.75);
+      color: var(--muted);
+      font-weight:600;
+    }
+    tr:last-child td{border-bottom:none;}
+    .kbd{
+      display:inline-block;
+      padding:2px 7px;
+      border-radius:8px;
+      border:1px solid var(--border);
+      background: rgba(8,16,36,.8);
+      color: var(--text);
+      font-size:.9em;
+    }
+    footer{
+      margin-top:18px;
+      color:var(--muted);
+      font-size:.9rem;
+      text-align:center;
+    }
+    .hr{
+      height:1px; background: var(--border); margin:14px 0;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <h1>1.1 Conectividad y resolución de nombres en el lab</h1>
+      <p class="subtitle">Validación de red y de resolución de nombres antes de enumeración y análisis de servicios.</p>
+      <div class="tagrow">
+        <span class="tag">Reconocimiento inicial</span>
+        <span class="tag">Laboratorio / Virtualización</span>
+        <span class="tag">Linux / Kali</span>
+        <span class="tag">ICMP • NSS • /etc/hosts</span>
+      </div>
+    </header>
+
+    <section id="objetivo">
+      <h2>Objetivo</h2>
+      <p>
+        Antes de cualquier enumeración o análisis de servicios, es imprescindible validar dos aspectos:
+      </p>
+      <ul>
+        <li><strong>Conectividad IP real</strong> hacia el objetivo (¿el host está accesible en red?).</li>
+        <li><strong>Resolución de nombres coherente</strong> (¿los nombres que usaremos apuntan al host correcto?).</li>
+      </ul>
+      <p class="muted">
+        Esta fase reduce falsos diagnósticos posteriores (p. ej., “la web no responde” cuando el problema real era DNS/hosts o conectividad).
+      </p>
+    </section>
+
+    <section id="ping-ip">
+      <h2>1) Verificación de conectividad con <code>ping</code> a una IP</h2>
+
+      <h3>Comando básico</h3>
+      <pre><code>ping -c 4 192.168.0.48</code></pre>
+
+      <h3>Qué valida</h3>
+      <ul>
+        <li>Que existe un camino de red entre origen y destino.</li>
+        <li>Que el destino responde a <strong>ICMP Echo Reply</strong> (si ICMP no está filtrado).</li>
+        <li>Que la latencia es compatible con un entorno LAN/lab.</li>
+      </ul>
+
+      <h3>Cómo interpretar la salida</h3>
+      <p>En cada línea del tipo:</p>
+      <pre><code>64 bytes from 192.168.0.48: icmp_seq=1 ttl=63 time=5.94 ms</code></pre>
+      <p>Interpretación:</p>
+      <ul>
+        <li><strong>64 bytes</strong>: tamaño del payload ICMP (por defecto).</li>
+        <li><strong>icmp_seq</strong>: número de secuencia (útil para detectar pérdidas o reordenamiento).</li>
+        <li><strong>ttl</strong>: “Time To Live” (se interpreta como heurística, ver sección 3).</li>
+        <li><strong>time</strong>: latencia <em>round-trip</em> (ida y vuelta), en milisegundos.</li>
+      </ul>
+
+      <p>Resumen final típico:</p>
+      <ul>
+        <li><strong>packets transmitted/received</strong>: cuántos enviaste y cuántos recibiste.</li>
+        <li><strong>packet loss</strong>: pérdida (0% ideal en LAN).</li>
+        <li><strong>rtt min/avg/max/mdev</strong>: estadísticas de latencia y variabilidad (jitter).</li>
+      </ul>
+
+      <div class="callout warn">
+        <strong>Nota importante:</strong> que un host no responda a <code>ping</code> <em>no implica</em> que esté “caído”.
+        Puede tener ICMP bloqueado o limitado (<em>rate-limited</em>). En ese caso se valida por TCP (p. ej., con <code>curl</code> a un puerto web),
+        pero <code>ping</code> es el primer chequeo rápido.
+      </div>
+
+      <h3>Buenas prácticas en un lab</h3>
+      <ul>
+        <li>Limitar el número de paquetes con <code>-c</code> para reducir ruido.</li>
+        <li>Evitar resolución inversa y ver solo IP (salida “limpia”):</li>
+      </ul>
+      <pre><code>ping -n -c 4 192.168.0.48</code></pre>
+    </section>
+
+    <section id="ping-nombre">
+      <h2>2) Resolución de nombre a IP (<code>ping bwapp.vicente</code>)</h2>
+
+      <p>Cuando ejecutas:</p>
+      <pre><code>ping -c 4 bwapp.vicente</code></pre>
+
+      <p>
+        El sistema realiza un proceso de <strong>resolución de nombres</strong> (Name Service Switch / NSS) para convertir
+        <code>bwapp.vicente</code> en una IP.
+      </p>
+
+      <div class="grid two">
+        <div class="callout">
+          <strong>Orden de resolución (concepto):</strong>
+          <ul>
+            <li><code>/etc/nsswitch.conf</code> define el orden (ej. primero <code>files</code>, luego <code>dns</code>).</li>
+            <li><code>/etc/hosts</code> aplica si <code>files</code> tiene prioridad.</li>
+            <li>DNS aplica si <code>dns</code> participa en el orden.</li>
+          </ul>
+        </div>
+        <div class="callout ok">
+          <strong>Qué valida este paso:</strong>
+          <ul>
+            <li>Que el nombre <code>bwapp.vicente</code> resuelve a una IP (idealmente la correcta).</li>
+            <li>Que el host a esa IP responde (si ICMP está permitido).</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>Salida “limpia” sin reverse lookup</h3>
+      <p>
+        <code>ping</code> puede mostrar nombres “bonitos” por lookup inverso. Para evitarlo:
+      </p>
+      <pre><code>ping -n -c 4 bwapp.vicente</code></pre>
+    </section>
+
+    <section id="ttl-latencias">
+      <h2>3) Interpretación básica de <code>ttl</code> y latencias en entorno LAN</h2>
+
+      <h3>TTL (Time To Live)</h3>
+      <ul>
+        <li>El TTL es un contador que se decrementa en cada salto (router).</li>
+        <li>Sirve para evitar bucles infinitos en redes.</li>
+      </ul>
+
+      <div class="callout warn">
+        <strong>Heurística, no prueba:</strong> el TTL puede sugerir familias de sistemas operativos, pero no es un fingerprint definitivo.
+        NAT, firewalls, balanceadores, routers y la virtualización pueden alterar valores.
+      </div>
+
+      <h3>Lectura práctica (lab)</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>TTL observado (aprox.)</th>
+            <th>Interpretación típica (heurística)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>~64</code></td>
+            <td>Común en sistemas Linux/Unix</td>
+          </tr>
+          <tr>
+            <td><code>~128</code></td>
+            <td>Común en sistemas Windows</td>
+          </tr>
+          <tr>
+            <td><code>~255</code></td>
+            <td>Frecuente en dispositivos de red</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p>
+        En tu caso, ver <strong><code>ttl=63</code></strong> suele encajar con un TTL inicial cercano a 64 con un decremento adicional,
+        pero debe tratarse como una <strong>pista</strong>, no como una conclusión.
+      </p>
+
+      <h3>Latencias (time=… ms) en LAN</h3>
+      <ul>
+        <li>En entornos VirtualBox/LAN: 1–5 ms suele ser normal.</li>
+        <li>5–15 ms puede seguir siendo normal si hay carga, Wi-Fi, o virtualización.</li>
+        <li>Lo crítico es <strong>0% pérdida</strong> y <strong>consistencia</strong> (mdev/jitter bajos).</li>
+      </ul>
+
+      <h3>Causas típicas de jitter/latencia en labs</h3>
+      <ul>
+        <li>CPU saturada en host/VM.</li>
+        <li>Modo de red virtual (NAT / Host-only / Bridge).</li>
+        <li>Wi-Fi o congestión local.</li>
+        <li>Power saving del host.</li>
+      </ul>
+    </section>
+
+    <section id="hostname-reverse">
+      <h2>4) Hostname real / reverse DNS vs el nombre que tú usas</h2>
+
+      <p>
+        En laboratorios es muy común mezclar conceptos. Para evitar confusiones:
+      </p>
+
+      <h3>Nombre que tú usas (alias local)</h3>
+      <p>
+        Si defines <code>bwapp.vicente</code>, <code>bwapp.je</code> o <code>app.bwapp</code> en <code>/etc/hosts</code>,
+        estás creando <strong>alias locales</strong> en tu Kali. Esto <strong>no</strong> cambia el hostname real del objetivo ni su DNS.
+      </p>
+
+      <h3>Hostname real del objetivo</h3>
+      <p>
+        Es el nombre configurado en el propio sistema (p. ej. <code>hostname</code> o <code>uname -n</code> en Linux).
+        Puede no coincidir con el nombre en DNS ni con tus alias locales.
+      </p>
+
+      <h3>Reverse DNS (registro PTR)</h3>
+      <p>
+        Es el nombre que se obtiene al resolver una IP “al revés” (consulta PTR). En labs puede no existir o puede ser distinto del nombre principal.
+      </p>
+
+      <div class="callout">
+        <strong>Consecuencia práctica:</strong> puedes hacer <code>ping bwapp.vicente</code> y que el output muestre “from bwapp.je”
+        por cómo tu sistema resuelve/muestra nombres (prioridades de NSS y/o lookup inverso). No es un error: refleja la diferencia entre
+        <em>alias</em> y <em>reverse/hostname</em>.
+      </div>
+    </section>
+
+    <section id="etc-hosts">
+      <h2>5) Edición de <code>/etc/hosts</code> para crear alias locales</h2>
+
+      <p>
+        En labs sin DNS, controlar la resolución local es una práctica estándar para trabajar con nombres consistentes
+        (y, más adelante, probar virtual hosts por cabecera <code>Host:</code>).
+      </p>
+
+      <h3>Edición</h3>
+      <pre><code>sudo nano /etc/hosts</code></pre>
+
+      <h3>Ejemplo recomendado (una sola línea con varios alias)</h3>
+      <pre><code>192.168.0.48  bwapp.je  bwapp.vicente  app.bwapp</code></pre>
+
+      <h3>Buenas prácticas</h3>
+      <ul>
+        <li>Mantener una sola entrada por IP con alias claros.</li>
+        <li>Evitar duplicados/conflictos (dos líneas distintas para el mismo nombre pueden confundir).</li>
+        <li>Documentar el motivo en el dossier: “lab sin DNS / control local de nombres”.</li>
+      </ul>
+    </section>
+
+    <section id="getent">
+      <h2>6) Comprobación de resolución local con <code>getent hosts</code></h2>
+
+      <p>
+        <code>getent</code> consulta la resolución a través de NSS, reflejando lo que el sistema realmente usará
+        (incluyendo <code>/etc/hosts</code> y DNS según <code>/etc/nsswitch.conf</code>).
+      </p>
+
+      <h3>Validación directa</h3>
+      <pre><code>getent hosts bwapp.vicente
+getent hosts bwapp.je
+getent hosts app.bwapp</code></pre>
+
+      <p class="muted">
+        Salida esperada (conceptualmente): cada nombre debe devolver la IP correcta asociada.
+      </p>
+
+      <div class="callout ok">
+        <strong>Por qué <code>getent</code> es preferible a “solo ping”:</strong>
+        <ul>
+          <li><code>ping</code> puede “embellecer” nombres por lookup inverso.</li>
+          <li><code>getent hosts</code> muestra el mapeo tal como lo resuelve el sistema.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="evidencias">
+      <h2>Evidencias recomendadas para el dossier</h2>
+      <p>
+        Para una documentación profesional, se recomienda incluir capturas o transcripción de:
+      </p>
+      <ol>
+        <li><code>ping -c 4 192.168.0.48</code> (pérdida y <em>rtt</em>).</li>
+        <li><code>getent hosts bwapp.vicente</code> (mapeo nombre → IP).</li>
+        <li>Fragmento relevante de <code>/etc/hosts</code> (sin datos sensibles).</li>
+        <li>Nota de interpretación: TTL como <strong>heurística</strong> y latencia como indicador de salud de la ruta.</li>
+      </ol>
+      <div class="hr"></div>
+      <p class="muted">
+        Consejo: si el lab evoluciona (cambio de IP, nuevo alias, etc.), actualiza esta sección para mantener coherencia
+        en el resto del dossier.
+      </p>
+    </section>
+
+    <section id="checklist">
+      <h2>Checklist rápido (reutilizable en cualquier lab)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Ítem</th>
+            <th>Acción / Evidencia</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>IP del objetivo confirmada</td>
+            <td><code>ping -c 4 &lt;IP&gt;</code> o validación por servicio si ICMP está bloqueado</td>
+          </tr>
+          <tr>
+            <td>Alias definidos y sin duplicados</td>
+            <td>Entrada clara en <code>/etc/hosts</code> (una línea por IP preferible)</td>
+          </tr>
+          <tr>
+            <td>Resolución correcta</td>
+            <td><code>getent hosts &lt;nombre&gt;</code> → devuelve la IP esperada</td>
+          </tr>
+          <tr>
+            <td>Salud de la ruta</td>
+            <td>0% pérdida + latencia estable (mdev/jitter bajo)</td>
+          </tr>
+          <tr>
+            <td>Interpretación TTL</td>
+            <td>Tratado como <strong>heurística</strong>, no como prueba de SO</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout">
+        <strong>Tip operativo:</strong> si necesitas evitar confusiones en pantallazos, usa <code>ping -n</code> para ver IPs sin nombres
+        y apóyate en <code>getent</code> para demostrar resolución.
+      </div>
+    </section>
+
+    <footer>
+     
+      <p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>1.9 OWASP Top 10 (2021) y clasificación de hallazgos</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#0f1a2d;
+      --text:#e8eefc;
+      --muted:#a9b7d6;
+      --accent:#7dd3fc;
+      --accent2:#a78bfa;
+      --border:rgba(255,255,255,.10);
+      --codebg:#081024;
+      --ok:#34d399;
+      --warn:#fbbf24;
+      --bad:#fb7185;
+      --soft:#0c1730;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
+      background: radial-gradient(1200px 800px at 20% 0%, rgba(125,211,252,.12), transparent 60%),
+                  radial-gradient(900px 600px at 90% 20%, rgba(167,139,250,.10), transparent 60%),
+                  var(--bg);
+      color:var(--text);
+      line-height:1.65;
+    }
+    .container{max-width:1120px; margin:0 auto; padding:28px 18px 100px;}
+    header{
+      padding:22px 18px;
+      background: linear-gradient(135deg, rgba(125,211,252,.12), rgba(167,139,250,.10));
+      border:1px solid var(--border);
+      border-radius:18px;
+      box-shadow: 0 12px 26px rgba(0,0,0,.25);
+    }
+    h1{margin:0 0 6px; font-size:1.9rem; letter-spacing:.2px;}
+    .subtitle{margin:0; color:var(--muted); font-size:1rem;}
+    .tagrow{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;}
+    .tag{
+      border:1px solid var(--border);
+      background: rgba(15,26,45,.55);
+      padding:6px 10px;
+      border-radius:999px;
+      color:var(--muted);
+      font-size:.85rem;
+    }
+
+    section{
+      margin-top:18px;
+      padding:18px;
+      background: rgba(15,26,45,.65);
+      border:1px solid var(--border);
+      border-radius:16px;
+    }
+    h2{margin:0 0 10px; font-size:1.28rem;}
+    h3{margin:16px 0 8px; font-size:1.08rem;}
+    h4{margin:14px 0 6px; font-size:1.0rem; color:#dfe8ff;}
+    p{margin:10px 0; color:var(--text);}
+    ul,ol{margin:10px 0 10px 20px; color:var(--text);}
+    li{margin:6px 0;}
+    .muted{color:var(--muted)}
+
+    .callout{
+      border-left:4px solid var(--accent);
+      background: rgba(8,16,36,.65);
+      padding:12px 12px 12px 14px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      margin:12px 0;
+    }
+    .callout.warn{border-left-color: var(--warn);}
+    .callout.ok{border-left-color: var(--ok);}
+    .callout.bad{border-left-color: var(--bad);}
+
+    pre{
+      margin:12px 0;
+      background: var(--codebg);
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:12px 14px;
+      overflow:auto;
+    }
+    code{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;}
+
+    .grid{display:grid; gap:12px;}
+    @media(min-width:980px){ .grid.two{grid-template-columns: 1fr 1fr;} }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      margin-top:10px;
+      overflow:hidden;
+      border-radius:14px;
+      border:1px solid var(--border);
+    }
+    th, td{
+      padding:10px 12px;
+      border-bottom:1px solid var(--border);
+      vertical-align:top;
+    }
+    th{
+      text-align:left;
+      background: rgba(8,16,36,.75);
+      color: var(--muted);
+      font-weight:700;
+    }
+    tr:last-child td{border-bottom:none;}
+    .pill{
+      display:inline-block;
+      padding:3px 8px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background: rgba(8,16,36,.65);
+      color:var(--muted);
+      font-size:.85rem;
+      margin-right:6px;
+      margin-top:6px;
+      white-space:nowrap;
+    }
+    .hr{height:1px; background: var(--border); margin:16px 0;}
+    .box{
+      background: rgba(12,23,48,.7);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin: 12px 0;
+    }
+    .mini{
+      font-size:.95rem;
+      color:var(--muted);
+    }
+    .badge{
+      display:inline-block;
+      padding:4px 10px;
+      border-radius:999px;
+      background: rgba(255,255,255,.06);
+      border:1px solid var(--border);
+      font-size:.85rem;
+      color:var(--text);
+      margin-right:8px;
+      margin-top:6px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <h1>1.9 OWASP Top 10 (2021) y clasificación de hallazgos</h1>
+      <p class="subtitle">
+        Marco de referencia para justificar riesgos en auditoría web: qué es OWASP, qué es el Top 10 (2021),
+        qué cambió, y cómo mapear hallazgos reales (directory listing, backups expuestos, /admin, etc.) a categorías.
+      </p>
+      <div class="tagrow">
+        <span class="tag">OWASP</span>
+        <span class="tag">Top 10 (2021)</span>
+        <span class="tag">Clasificación de riesgos</span>
+        <span class="tag">A01 • A05 (especial)</span>
+        <span class="tag">Informe / Dossier</span>
+      </div>
+    </header>
+
+    <section id="por-que-importa">
+      <h2>Por qué este tema es “especial” (y por qué te conviene dominarlo)</h2>
+      <p>
+        En un dossier “nivel máster”, no basta con decir: “encontré <code>/passwords/</code>” o “hay un <code>wp-config.bak</code>”.
+        Lo que te pone por encima es poder responder con claridad:
+      </p>
+      <ul>
+        <li><strong>¿Qué riesgo representa?</strong> (impacto y probabilidad)</li>
+        <li><strong>¿Por qué es importante?</strong> (justificación técnica, no opiniones)</li>
+        <li><strong>¿Cómo lo clasifica un marco reconocido?</strong> (OWASP Top 10)</li>
+        <li><strong>¿Qué mitigación concreta se recomienda?</strong> (medidas y verificación)</li>
+      </ul>
+
+      <div class="callout ok">
+        <strong>Idea clave:</strong> OWASP Top 10 no es “una lista para memorizar”.
+        Es una forma estándar de explicar hallazgos de seguridad web con lenguaje común y defendible.
+      </div>
+    </section>
+
+    <section id="que-es-owasp">
+      <h2>1) ¿Qué es OWASP y para qué sirve?</h2>
+      <p>
+        <strong>OWASP</strong> (Open Worldwide Application Security Project) es una comunidad/proyecto abierto
+        centrado en mejorar la seguridad del software, especialmente de aplicaciones web.
+      </p>
+
+      <div class="grid two">
+        <div class="callout">
+          <strong>Qué hace OWASP (en la práctica)</strong>
+          <ul>
+            <li>Publica guías, estándares y herramientas sobre seguridad de aplicaciones.</li>
+            <li>Define terminología y buenas prácticas que usa la industria.</li>
+            <li>Facilita que equipos técnicos y no técnicos hablen el mismo idioma.</li>
+          </ul>
+        </div>
+        <div class="callout ok">
+          <strong>Por qué te sirve en un informe</strong>
+          <ul>
+            <li>Te da un <strong>marco reconocible</strong> para justificar riesgos.</li>
+            <li>Mejora la credibilidad: “esto encaja con A05” es más sólido que “me parece peligroso”.</li>
+            <li>Te obliga a explicar causa, impacto y mitigación (estructura profesional).</li>
+          </ul>
+        </div>
+      </div>
+
+      <p class="muted">
+        En resumen: OWASP es la “gramática” de muchos informes de seguridad web.
+        El Top 10 es su resumen más conocido para categorías de riesgos frecuentes.
+      </p>
+    </section>
+
+    <section id="que-es-top10">
+      <h2>2) ¿Qué es OWASP Top 10 (2021)?</h2>
+      <p>
+        El <strong>OWASP Top 10</strong> es una clasificación de las <strong>10 categorías de riesgos</strong> más relevantes y comunes
+        en seguridad de aplicaciones web (según datos, tendencias y consenso).
+      </p>
+
+      <div class="callout warn">
+        <strong>Ojo:</strong> el Top 10 clasifica <em>categorías</em>, no “vulnerabilidades exactas”.
+        Ejemplo: “Security Misconfiguration (A05)” es una categoría que puede incluir muchos fallos distintos.
+      </div>
+
+      <h3>Lista OWASP Top 10 (2021) — visión general</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Categoría</th>
+            <th>Idea principal (explicación en lenguaje normal)</th>
+            <th>Ejemplos típicos</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>A01 Broken Access Control</strong></td>
+            <td>La app no aplica bien permisos/roles: usuarios acceden a lo que no deberían.</td>
+            <td>Panel admin accesible, IDOR, rutas privadas sin control, bypass de permisos.</td>
+          </tr>
+          <tr>
+            <td><strong>A02 Cryptographic Failures</strong></td>
+            <td>Fallos de cifrado o protección de datos sensibles.</td>
+            <td>Datos sensibles sin cifrar, TLS mal, hashes débiles, secretos expuestos.</td>
+          </tr>
+          <tr>
+            <td><strong>A03 Injection</strong></td>
+            <td>Entradas no validadas que “inyectan” comandos/consultas.</td>
+            <td>SQLi, XSS, command injection (según contexto).</td>
+          </tr>
+          <tr>
+            <td><strong>A04 Insecure Design</strong></td>
+            <td>El diseño de la app es inseguro desde el planteamiento (no es un bug puntual).</td>
+            <td>Falta de controles de negocio, ausencia de límites, flujos inseguros.</td>
+          </tr>
+          <tr>
+            <td><strong>A05 Security Misconfiguration</strong></td>
+            <td>Configuraciones inseguras en servidor/app: exposición innecesaria.</td>
+            <td>Directory listing, backups en webroot, debug, server-status público.</td>
+          </tr>
+          <tr>
+            <td><strong>A06 Vulnerable and Outdated Components</strong></td>
+            <td>Uso de componentes/librerías con vulnerabilidades conocidas o desactualizadas.</td>
+            <td>CMS viejo, plugins con CVEs, dependencias sin parches.</td>
+          </tr>
+          <tr>
+            <td><strong>A07 Identification and Authentication Failures</strong></td>
+            <td>Fallos de login/sesión/identidad: la autenticación no es robusta.</td>
+            <td>Contraseñas débiles, gestión de sesión mala, MFA ausente cuando debe existir.</td>
+          </tr>
+          <tr>
+            <td><strong>A08 Software and Data Integrity Failures</strong></td>
+            <td>Fallos de integridad en actualizaciones/datos: confianza mal gestionada.</td>
+            <td>Actualizaciones inseguras, dependencias no verificadas, CI/CD inseguro.</td>
+          </tr>
+          <tr>
+            <td><strong>A09 Security Logging and Monitoring Failures</strong></td>
+            <td>Logs/monitorización insuficientes: ataques pasan sin detección.</td>
+            <td>No hay logs, no hay alertas, no se registran eventos críticos.</td>
+          </tr>
+          <tr>
+            <td><strong>A10 Server-Side Request Forgery (SSRF)</strong></td>
+            <td>La app permite al servidor hacer peticiones a destinos internos controlados por atacante.</td>
+            <td>Acceso a metadata, redes internas, servicios internos.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout ok">
+        <strong>Cómo usar esta tabla en tu dossier:</strong> no la pegues sin más. Úsala para mapear tus hallazgos:
+        “Encontré X → encaja con A05 por Y → riesgo → mitigación”.
+      </div>
+    </section>
+
+    <section id="whats-changed">
+      <h2>3) “What’s changed…” (qué cambió en 2021 respecto a versiones anteriores)</h2>
+      <p>
+        Tú estabas viendo la sección “What’s changed…”. La idea es entender que OWASP no “reinventa” todo,
+        sino que <strong>reordena, renombra y agrupa</strong> según datos y tendencias.
+      </p>
+
+      <div class="grid two">
+        <div class="box">
+          <h3 style="margin-top:0;">Cambios conceptuales importantes</h3>
+          <ul>
+            <li><strong>Más enfoque en “diseño”</strong>: aparece <span class="badge">A04 Insecure Design</span>.</li>
+            <li><strong>Renombres para claridad</strong>:
+              <span class="badge">Sensitive Data Exposure → A02 Cryptographic Failures</span>,
+              <span class="badge">Broken Authentication → A07 Identification and Authentication Failures</span>.
+            </li>
+            <li><strong>A08 nuevo</strong> agrupa temas de integridad (deserialización insegura, updates inseguros, supply chain).</li>
+            <li><strong>A10 SSRF</strong> entra como categoría propia por relevancia creciente.</li>
+          </ul>
+        </div>
+
+        <div class="box">
+          <h3 style="margin-top:0;">Qué debes sacar para tu informe</h3>
+          <ul>
+            <li>OWASP 2021 insiste más en <strong>causas sistémicas</strong> (diseño, configuración, integridad).</li>
+            <li>Muchos hallazgos “de enumeración” encajan natural en <strong>A05</strong> (misconfiguración).</li>
+            <li>Rutas como <code>/admin/</code> y cambios de acceso encajan con <strong>A01</strong> si hay control defectuoso.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout warn">
+        <strong>Punto sutil (pero muy importante):</strong> una categoría OWASP no es un “veredicto final”.
+        Es un <em>marco</em> para argumentar y clasificar; tú debes aportar evidencia y razonamiento.
+      </div>
+    </section>
+
+    <section id="como-usarlo">
+      <h2>4) Cómo se usa OWASP Top 10 como marco para justificar riesgos (paso a paso)</h2>
+
+      <h3>El método “senior” en 6 pasos</h3>
+      <ol>
+        <li><strong>Describe el hallazgo</strong> (qué has visto, dónde y cómo).</li>
+        <li><strong>Aporta evidencia</strong> (URL/ruta, status code, captura, headers, tamaño, etc.).</li>
+        <li><strong>Identifica la causa</strong> (por qué ocurre: config, permisos, diseño, etc.).</li>
+        <li><strong>Explica el impacto</strong> (qué podría pasar si se explota / se abusa del fallo).</li>
+        <li><strong>Mapea a OWASP</strong> (A01, A05…) justificando el porqué.</li>
+        <li><strong>Mitigación + verificación</strong> (qué cambiar y cómo comprobar que se arregló).</li>
+      </ol>
+
+      <div class="callout ok">
+        <strong>Truco para no liarte:</strong> OWASP se escribe al final del razonamiento,
+        como “etiqueta” bien argumentada, no como punto de partida.
+      </div>
+
+      <h3>Plantilla de redacción (copiable en tu dossier)</h3>
+      <pre><code>Título:
+Resumen:
+Evidencia:
+Impacto:
+Probabilidad (contexto):
+Clasificación OWASP:
+Recomendación:
+Verificación:</code></pre>
+
+      <p class="mini">
+        Si tu profe es exigente: añade “Severidad” (Alta/Media/Baja) y justifícala con impacto+probabilidad.
+      </p>
+    </section>
+
+    <section id="mapa-a-tus-hallazgos">
+      <h2>5) Categorías relacionadas con lo que encontraste en tu objetivo (:9000)</h2>
+      <p>
+        En tu enumeración salieron señales muy claras para dos categorías:
+      </p>
+      <div class="callout ok">
+        <strong>Principal:</strong> <span class="badge">A05 Security Misconfiguration</span><br />
+        <strong>Posible (según validación):</strong> <span class="badge">A01 Broken Access Control</span>
+      </div>
+
+      <div class="hr"></div>
+
+      <h3>A05 Security Misconfiguration — por qué encaja con tu caso</h3>
+      <p>
+        A05 trata de configuraciones inseguras o innecesariamente expuestas: servidor, frameworks, cabeceras,
+        permisos, recursos de administración, listados, backups, páginas de estado, etc.
+      </p>
+
+      <div class="grid two">
+        <div class="box">
+          <h4>Señales típicas A05 (muy alineadas con enumeración)</h4>
+          <ul>
+            <li><strong>Directory listing</strong> habilitado (autoindex).</li>
+            <li><strong>Backups expuestos</strong> en el webroot: <code>*.bak</code>, <code>*.old</code>, <code>*.zip</code>.</li>
+            <li><strong>Páginas de estado</strong> accesibles públicamente: <code>server-status</code>.</li>
+            <li><strong>Recursos “de más”</strong> publicados: documentación interna, PDFs no necesarios.</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h4>Qué riesgo implica (sin dramatizar, pero con rigor)</h4>
+          <ul>
+            <li>Fuga de información (estructura interna, nombres de ficheros, configuración).</li>
+            <li>Exposición de secretos (si un backup contiene configuración o credenciales).</li>
+            <li>Aumento del “mapa” del atacante: reduce el esfuerzo de reconocimiento.</li>
+            <li>Puede abrir puertas a fallos posteriores (ej. acceso a endpoints internos).</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>A01 Broken Access Control — cuándo lo considerarías “posible”</h3>
+      <p>
+        A01 se centra en fallos de control de permisos. En enumeración, te suele “saltar” cuando:
+      </p>
+      <ul>
+        <li>Una ruta sensible (<code>/admin/</code>, módulos internos) responde <strong>200</strong> sin estar autenticado.</li>
+        <li>O bien, tras login con rol bajo, accedes a secciones que deberían ser de rol alto.</li>
+        <li>O hay comportamiento inconsistente: a veces bloquea, a veces deja pasar (mala aplicación del control).</li>
+      </ul>
+
+      <div class="callout warn">
+        <strong>Importante:</strong> el simple hecho de que exista <code>/admin/</code> no es A01.
+        Se vuelve A01 si el control de acceso es incorrecto (acceso indebido).
+      </div>
+    </section>
+
+    <section id="ejemplos-redaccion">
+      <h2>6) Ejemplos de clasificación (redacción “nivel informe”)</h2>
+      <p class="muted">
+        Estos ejemplos están basados en tus hallazgos típicos. Ajusta rutas/status/evidencias a tu output real.
+      </p>
+
+      <div class="box">
+        <h3 style="margin-top:0;">Ejemplo 1 — Directory Listing habilitado (A05)</h3>
+        <pre><code><strong>Título:</strong> Directory listing habilitado en /documents/ (exposición de archivos)
+<strong>Resumen:</strong> Se observa listado de directorio accesible sin autenticación, permitiendo enumerar archivos internos.
+<strong>Evidencia:</strong> GET http://&lt;host&gt;:9000/documents/ devuelve un índice con listado (captura adjunta). Status 200.
+<strong>Impacto:</strong> Un tercero puede obtener nombres exactos de documentos y potencialmente descargar contenido no previsto.
+<strong>Probabilidad:</strong> Alta (acceso público directo; no requiere credenciales).
+<strong>Clasificación OWASP:</strong> A05 Security Misconfiguration.
+<strong>Recomendación:</strong> Deshabilitar autoindex y definir explícitamente qué contenidos deben ser públicos.
+<strong>Verificación:</strong> Acceder a /documents/ debe devolver 403 o una página controlada sin listado.</code></pre>
+      </div>
+
+      <div class="box">
+        <h3 style="margin-top:0;">Ejemplo 2 — Backups expuestos (*.bak) (A05)</h3>
+        <pre><code><strong>Título:</strong> Exposición de ficheros de backup en webroot (web_config.bak / wp-config.bak)
+<strong>Resumen:</strong> Se detectan archivos con extensión .bak accesibles desde el servidor web.
+<strong>Evidencia:</strong> GET http://&lt;host&gt;:9000/&lt;archivo&gt;.bak devuelve 200 (o permite descarga).
+<strong>Impacto:</strong> Los backups suelen contener configuración sensible (rutas internas, claves, parámetros). Riesgo de fuga de secretos.
+<strong>Probabilidad:</strong> Media/Alta (si es accesible públicamente, el coste de acceso es bajo).
+<strong>Clasificación OWASP:</strong> A05 Security Misconfiguration.
+<strong>Recomendación:</strong> Eliminar backups del webroot, aplicar reglas del servidor para bloquear extensiones sensibles.
+<strong>Verificación:</strong> Peticiones a *.bak deben devolver 404/403 y no existir copias accesibles.</code></pre>
+      </div>
+
+      <div class="box">
+        <h3 style="margin-top:0;">Ejemplo 3 — server-status accesible (A05)</h3>
+        <pre><code><strong>Título:</strong> Página de estado del servidor accesible públicamente (server-status)
+<strong>Resumen:</strong> Se localiza el endpoint server-status accesible sin autenticación.
+<strong>Evidencia:</strong> GET http://&lt;host&gt;:9000/server-status devuelve 200 y muestra información operacional (captura adjunta).
+<strong>Impacto:</strong> Puede exponer información del servidor, rutas, carga, peticiones o metadatos útiles para reconocimiento.
+<strong>Probabilidad:</strong> Alta si está abierto al público.
+<strong>Clasificación OWASP:</strong> A05 Security Misconfiguration.
+<strong>Recomendación:</strong> Restringir server-status a localhost o red admin; deshabilitarlo si no es necesario.
+<strong>Verificación:</strong> Acceso público debe devolver 403/404; acceso permitido solo desde IPs autorizadas.</code></pre>
+      </div>
+
+      <div class="box">
+        <h3 style="margin-top:0;">Ejemplo 4 — Posible Broken Access Control en /admin (A01, si procede)</h3>
+        <pre><code><strong>Título:</strong> Posible control de acceso defectuoso en /admin/ (validación requerida)
+<strong>Resumen:</strong> Se detecta /admin/; se debe validar si su acceso está correctamente restringido por autenticación/rol.
+<strong>Evidencia:</strong> Resultado de /admin/ sin sesión (status y comportamiento); resultado con sesión (rol bajo vs rol alto).
+<strong>Impacto:</strong> Si un usuario no autorizado accede a funciones administrativas, el impacto puede ser alto.
+<strong>Probabilidad:</strong> Depende del comportamiento observado (si responde 200 sin auth → alta).
+<strong>Clasificación OWASP:</strong> A01 Broken Access Control (solo si se confirma acceso indebido).
+<strong>Recomendación:</strong> Enforce de controles en servidor (no solo UI), deny-by-default, RBAC, validación server-side.
+<strong>Verificación:</strong> Usuario no autorizado debe recibir 401/403 y no obtener contenido/admin actions.</code></pre>
+      </div>
+
+      <div class="callout ok">
+        <strong>Fíjate:</strong> en A01 siempre hablamos de “validación requerida” si aún no tienes evidencia de acceso indebido.
+        Eso es rigor técnico.
+      </div>
+    </section>
+
+    <section id="tabla-mapeo">
+      <h2>7) Tabla de mapeo rápido (hallazgo → OWASP → evidencia mínima)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Hallazgo típico</th>
+            <th>OWASP probable</th>
+            <th>Evidencia mínima a registrar</th>
+            <th>Notas de rigor</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Directory listing en <code>/documents/</code>, <code>/images/</code>, etc.</td>
+            <td><strong>A05</strong></td>
+            <td>URL + status 200 + captura del listado + nombres visibles</td>
+            <td>Reportar como misconfiguración y fuga de info</td>
+          </tr>
+          <tr>
+            <td>Backups <code>*.bak</code> accesibles (web_config.bak, wp-config.bak)</td>
+            <td><strong>A05</strong></td>
+            <td>URL + status + cabeceras + (si aplica) tamaño/descarga controlada</td>
+            <td>No exponer contenido sensible en el informe (redactar)</td>
+          </tr>
+          <tr>
+            <td><code>server-status</code> accesible públicamente</td>
+            <td><strong>A05</strong></td>
+            <td>URL + status + captura + descripción de info expuesta</td>
+            <td>Indicar que debe restringirse a red admin</td>
+          </tr>
+          <tr>
+            <td><code>/admin/</code> accesible sin login</td>
+            <td><strong>A01</strong></td>
+            <td>Comparativa sin sesión vs con sesión (status y contenido)</td>
+            <td>A01 solo si hay acceso indebido real</td>
+          </tr>
+          <tr>
+            <td>Rutas internas accesibles con rol bajo</td>
+            <td><strong>A01</strong></td>
+            <td>Prueba de rol/permiso (usuario A vs usuario B)</td>
+            <td>Se documenta como fallo de autorización</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="mitigaciones">
+      <h2>8) Mitigaciones típicas (en lenguaje claro) y cómo verificarlas</h2>
+
+      <div class="grid two">
+        <div class="box">
+          <h3 style="margin-top:0;">Mitigaciones para A05 (Misconfiguration)</h3>
+          <ul>
+            <li><strong>Deshabilitar directory listing</strong> (autoindex) o servir un index controlado.</li>
+            <li><strong>Eliminar backups</strong> del webroot y bloquear extensiones sensibles (<code>.bak</code>, <code>.old</code>, <code>.zip</code>).</li>
+            <li><strong>Restringir endpoints internos</strong> (server-status, debug, admin tools) por IP/ACL.</li>
+            <li><strong>Revisión de hardening</strong>: cabeceras, permisos, default configs, módulos innecesarios.</li>
+          </ul>
+          <p class="mini">
+            Verificación: acceder a las rutas debe devolver 403/404 o contenido controlado, sin listados ni descargas no previstas.
+          </p>
+        </div>
+
+        <div class="box">
+          <h3 style="margin-top:0;">Mitigaciones para A01 (Broken Access Control)</h3>
+          <ul>
+            <li><strong>Deny-by-default</strong>: todo lo sensible bloqueado salvo permisos explícitos.</li>
+            <li><strong>RBAC</strong>: roles claros y enforcement server-side (no confiar en el front-end).</li>
+            <li><strong>Comprobación de permisos</strong> en cada endpoint, no solo “en el menú”.</li>
+            <li><strong>Tests de autorización</strong>: casos de usuario sin rol vs con rol (automatizable).</li>
+          </ul>
+          <p class="mini">
+            Verificación: sin rol → 401/403; con rol → 200; y nunca debe filtrarse contenido parcial en respuestas de error.
+          </p>
+        </div>
+      </div>
+
+      <div class="callout ok">
+        <strong>Muy “pro” en el dossier:</strong> incluir una mini sección de “re-test”:
+        “Tras aplicar mitigación, se repitió la comprobación y se obtuvo X (status/resultado)”.
+      </div>
+    </section>
+
+    <section id="checklist-final">
+      <h2>Checklist final (para que tu profe vea un trabajo redondo)</h2>
+      <ol>
+        <li>¿Cada hallazgo tiene <strong>evidencia</strong> reproducible (URL, status, captura, headers)?</li>
+        <li>¿Explicas la <strong>causa</strong> (configuración, permisos, diseño)?</li>
+        <li>¿Explicas <strong>impacto</strong> + <strong>probabilidad</strong> (sin exagerar)?</li>
+        <li>¿Mapeas a OWASP con justificación (por qué A05, por qué A01)?</li>
+        <li>¿Incluyes <strong>mitigación concreta</strong> y <strong>cómo verificar</strong> que se arregló?</li>
+        <li>¿Evitas exponer secretos (cookies, credenciales, contenidos sensibles) en el texto?</li>
+      </ol>
+
+      <div class="callout ok">
+        <strong>Cierre:</strong> con OWASP, tus hallazgos dejan de ser “una lista de rutas” y se convierten en
+        un informe de riesgo defendible y profesional. Eso es exactamente lo que se espera a nivel máster.
+      </div>
+    </section>
+          <p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+
+
+  </div>
+</body>
+</html>

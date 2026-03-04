@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Análisis Forense de Memoria con Python</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; margin: 40px; background-color: #fffdfd; color: #1c1c1c; line-height: 1.75; }
+    h1, h2, h3 { color: #1a237e; }
+    code { background: #f4f4f4; padding: 2px 6px; border-radius: 4px; font-family: monospace; }
+    pre { background: #f4f4f4; padding: 12px; border-left: 4px solid #1a237e; overflow-x: auto; border-radius: 5px; }
+    .highlight { background-color: #e8eaf6; border-left: 5px solid #1a237e; padding: 15px; border-radius: 5px; margin-top: 20px; }
+    section { margin-bottom: 50px; }
+  </style>
+</head>
+<body>
+  <h1>Análisis Forense de Memoria con Python</h1>
+  <p>El análisis forense de memoria (RAM) permite detectar malware en ejecución, conexiones sospechosas, procesos ocultos y más. Python puede ayudarte a automatizar y extraer información clave desde volcados de memoria.</p>
+
+  <section>
+    <h2>1. Herramientas comunes</h2>
+    <ul>
+      <li><strong>Volatility:</strong> framework más utilizado (Python-based)</li>
+      <li><strong>Rekall:</strong> alternativa moderna también en Python</li>
+      <li><strong>Memoryze:</strong> solución de FireEye</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>2. Obtención del volcado de memoria</h2>
+    <p>En Windows se puede usar:</p>
+    <ul>
+      <li><code>DumpIt</code></li>
+      <li><code>FTK Imager</code></li>
+      <li><code>Belkasoft RAM Capturer</code></li>
+    </ul>
+    <div class="highlight">⚠️ Siempre capturar RAM lo antes posible después de un incidente para mantener la integridad.</div>
+  </section>
+
+  <section>
+    <h2>3. Volatility en Python</h2>
+    <p>Volatility 2 y 3 son frameworks escritos en Python para analizar dumps.</p>
+    <p>Comando base:</p>
+    <pre><code>vol.py -f memoria.raw --profile=Win10x64_18362 pslist</code></pre>
+    <p>Se puede automatizar su uso desde Python:</p>
+    <pre><code>import subprocess
+
+comando = ["vol.py", "-f", "memoria.raw", "--profile=Win10x64_18362", "netscan"]
+subprocess.run(comando)</code></pre>
+    <div class="highlight">📡 <strong>netscan</strong> permite detectar conexiones activas incluso de procesos ocultos.</div>
+  </section>
+
+  <section>
+    <h2>4. Extracción de contraseñas</h2>
+    <pre><code>vol.py -f memoria.raw --profile=Win10x64_18362 mimikatz</code></pre>
+    <p>Esto detecta si hay credenciales en claro o hashes activos en memoria (similar a Pass-the-Hash).</p>
+  </section>
+
+  <section>
+    <h2>5. Dump de procesos sospechosos</h2>
+    <pre><code>vol.py -f memoria.raw --profile=Win10x64_18362 procdump -p 1337 -D ./procesos</code></pre>
+    <p>Permite analizar malware activo sin necesidad de ejecutarlo.</p>
+  </section>
+
+  <section>
+    <h2>6. Análisis con Python puro</h2>
+    <p>También se pueden automatizar búsquedas de patrones en un dump:</p>
+    <pre><code>def buscar_indicadores(nombre_dump):
+    with open(nombre_dump, 'rb') as f:
+        data = f.read()
+
+    if b"cmd.exe" in data:
+        print("⚠️ Se encontró ejecución de cmd.exe")
+    if b"MZ" in data:
+        print("⚠️ Posible ejecutable encontrado")</code></pre>
+    <div class="highlight">🔍 Ideal para IOC Hunting dentro de imágenes sin usar herramientas externas.</div>
+  </section>
+
+  <section>
+    <h2>7. Aplicaciones en Ciberseguridad</h2>
+    <ul>
+      <li>Detección de malware sin archivo (fileless)</li>
+      <li>Detección de procesos inyectados o DLLs maliciosas</li>
+      <li>Análisis post-mortem de incidentes</li>
+      <li>Extracción de claves, payloads y comunicaciones activas</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>8. Conclusión</h2>
+    <p>El análisis forense de memoria es esencial para responder a incidentes avanzados. Python, con herramientas como Volatility, permite automatizar tareas y encontrar amenazas ocultas con rapidez y precisión.</p>
+  </section>
+   <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+</body>
+</html>

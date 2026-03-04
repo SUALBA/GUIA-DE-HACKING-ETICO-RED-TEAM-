@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Cheat Sheet Bash - Nivel Básico</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root {
+      --bg: #050816;
+      --bg-alt: #0b1020;
+      --accent: #00ff88;
+      --accent-soft: rgba(0, 255, 136, 0.15);
+      --accent-strong: #00d474;
+      --accent-2: #00e4ff;
+      --text: #f4f4f4;
+      --text-soft: #b5bdd5;
+      --code-bg: #0d1324;
+      --border: #222a3d;
+      --shadow: 0 18px 45px rgba(0, 0, 0, 0.7);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Mono",
+                   "Fira Code", Consolas, monospace;
+      background: radial-gradient(circle at top, #151b3b 0, #050816 40%, #02010b 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 32px 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1080px;
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 0.96));
+      border-radius: 16px;
+      padding: 28px 26px 30px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .container::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top right, rgba(0, 255, 136, 0.09), transparent 55%);
+      opacity: 0.8;
+      pointer-events: none;
+    }
+
+    header {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .title-block {
+      max-width: 620px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 2.1rem;
+      letter-spacing: 0.03em;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    h1 span.logo-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: radial-gradient(circle at top left, rgba(0, 255, 136, 0.35), transparent 55%);
+      font-size: 0.8rem;
+      color: var(--accent);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text-soft);
+    }
+
+    .badge-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      color: var(--text-soft);
+      background: rgba(15, 23, 42, 0.8);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.6);
+    }
+
+    .kbd-pill {
+      font-size: 0.78rem;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      color: var(--text-soft);
+      background: rgba(15, 23, 42, 0.8);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .kbd-pill code {
+      background: rgba(15, 23, 42, 0.9);
+      padding: 2px 6px;
+      border-radius: 6px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      font-size: 0.76rem;
+      color: var(--accent-2);
+    }
+
+    main {
+      position: relative;
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 840px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .section-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .section-card {
+      background: radial-gradient(circle at top left, rgba(56, 189, 248, 0.11), transparent 60%);
+      border-radius: 14px;
+      padding: 14px 14px 13px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .section-card.accent {
+      border-color: rgba(45, 212, 191, 0.8);
+      background: radial-gradient(circle at top left, rgba(45, 212, 191, 0.18), rgba(15, 23, 42, 0.98));
+      box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.4);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+
+    .section-title h2 {
+      margin: 0;
+      font-size: 0.98rem;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .section-title small {
+      font-size: 0.76rem;
+      color: var(--text-soft);
+      opacity: 0.85;
+    }
+
+    .section-desc {
+      font-size: 0.84rem;
+      color: var(--text-soft);
+      margin-bottom: 8px;
+    }
+
+    pre {
+      margin: 0;
+      padding: 9px 10px;
+      background: var(--code-bg);
+      color: var(--text);
+      border-radius: 10px;
+      font-size: 0.78rem;
+      overflow-x: auto;
+      border: 1px solid rgba(15, 23, 42, 0.9);
+      box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.8);
+    }
+
+    pre code {
+      font-family: "Fira Code", "JetBrains Mono", Consolas, "SF Mono", monospace;
+    }
+
+    .code-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.7rem;
+      margin-bottom: 3px;
+      color: var(--text-soft);
+    }
+
+    .code-label span {
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .pill-mini {
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      font-size: 0.68rem;
+      color: var(--text-soft);
+    }
+
+    ul {
+      margin: 4px 0 0 0;
+      padding-left: 16px;
+      font-size: 0.8rem;
+      color: var(--text-soft);
+    }
+
+    ul li {
+      margin-bottom: 2px;
+    }
+
+    .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tip-card {
+      background: radial-gradient(circle at top left, rgba(37, 99, 235, 0.18), rgba(15, 23, 42, 0.98));
+      border-radius: 14px;
+      padding: 14px 14px 12px;
+      border: 1px solid rgba(37, 99, 235, 0.8);
+      color: var(--text-soft);
+      font-size: 0.82rem;
+    }
+
+    .tip-card h3 {
+      margin: 0 0 6px;
+      font-size: 0.92rem;
+      color: var(--accent-2);
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .tip-card code {
+      background: rgba(15, 23, 42, 0.9);
+      padding: 2px 4px;
+      border-radius: 4px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      font-size: 0.76rem;
+      color: var(--accent);
+    }
+
+    .shortcut-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .shortcut-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 3px;
+      font-size: 0.8rem;
+    }
+
+    .shortcut-list span.keys {
+      font-family: "SF Mono", monospace;
+      color: var(--accent-2);
+    }
+
+    .footer-note {
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--text-soft);
+      text-align: right;
+      opacity: 0.85;
+    }
+
+    mark {
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 0 4px;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-block">
+        <h1>
+          Cheat Sheet Bash
+          <span class="logo-pill">
+            <span class="badge-dot"></span>
+            Nivel básico
+          </span>
+        </h1>
+        <p class="subtitle">
+          Referencia rápida para scripts en Bash: variables, argumentos, condicionales, bucles, funciones, entrada de usuario, aritmética y comandos básicos del día a día.
+        </p>
+        <div class="badge-strip">
+          <div class="badge">
+            <span class="badge-dot"></span>
+            Linux · macOS · WSL
+          </div>
+          <div class="badge">
+            Prompt típico: <code>$</code>
+          </div>
+          <div class="badge">
+            Guarda como: <code>bash-cheatsheet.sh</code>
+          </div>
+        </div>
+      </div>
+      <div class="kbd-pill">
+        Ejecutar script:
+        <code>chmod +x script.sh && ./script.sh</code>
+      </div>
+    </header>
+
+    <main>
+      <section class="section-grid">
+        <!-- 1. Variables -->
+        <article class="section-card accent">
+          <div class="section-title">
+            <h2>01 · Variables</h2>
+            <small>Guardar y reutilizar valores</small>
+          </div>
+          <p class="section-desc">
+            No uses espacios alrededor de <mark>=</mark>. Para texto con espacios, usa comillas dobles.
+          </p>
+          <div class="code-label">
+            <span>EJEMPLO</span>
+            <span class="pill-mini">shell</span>
+          </div>
+          <pre><code>nombre="Carlos"
+edad=25
+
+echo "$nombre"
+echo "Edad: $edad"</code></pre>
+          <ul>
+            <li><code>$variable</code> para leer su valor.</li>
+            <li>Usa <code>"$variable"</code> para evitar problemas con espacios.</li>
+          </ul>
+        </article>
+
+        <!-- 2. Argumentos -->
+        <article class="section-card">
+          <div class="section-title">
+            <h2>02 · Argumentos</h2>
+            <small>Datos que llegan al script</small>
+          </div>
+          <p class="section-desc">
+            Se pasan al ejecutar: <code>./script.sh 10 hola</code>.
+          </p>
+          <div class="code-label">
+            <span>POSICIONALES</span>
+            <span class="pill-mini">shell</span>
+          </div>
+          <pre><code>echo "Script: $0"
+echo "Arg1:   $1"
+echo "Arg2:   $2"
+echo "Total:  $# argumentos"
+echo "Todos:  $@"</code></pre>
+          <ul>
+            <li><code>$0</code> nombre del script.</li>
+            <li><code>$?</code> código de salida del último comando (0 = OK).</li>
+          </ul>
+        </article>
+
+        <!-- 3. Condicionales -->
+        <article class="section-card accent">
+          <div class="section-title">
+            <h2>03 · if / else</h2>
+            <small>Ejecutar según condición</small>
+          </div>
+          <p class="section-desc">
+            Usa <mark>[ ]</mark> para comparar números o cadenas. Termina siempre con <code>fi</code>.
+          </p>
+          <div class="code-label">
+            <span>NÚMEROS</span>
+            <span class="pill-mini">shell</span>
+          </div>
+          <pre><code>if [ "$1" -eq 5 ]; then
+  echo "Es 5"
+elif [ "$1" -gt 5 ]; then
+  echo "Mayor que 5"
+else
+  echo "Menor que 5"
+fi</code></pre>
+          <ul>
+            <li><code>-eq</code> igual, <code>-ne</code> distinto.</li>
+            <li><code>-gt</code> mayor, <code>-lt</code> menor.</li>
+            <li><code>-ge</code> ≥, <code>-le</code> ≤.</li>
+          </ul>
+        </article>
+
+        <!-- 4. Bucles -->
+        <article class="section-card">
+          <div class="section-title">
+            <h2>04 · Bucles</h2>
+            <small>Repetir tareas</small>
+          </div>
+          <p class="section-desc">
+            Usa <mark>for</mark> cuando sabes cuántas veces, y <mark>while</mark>/<mark>until</mark> cuando depende de una condición.
+          </p>
+          <div class="code-label">
+            <span>FOR</span>
+            <span class="pill-mini">shell</span>
+          </div>
+          <pre><code>for i in {1..5}; do
+  echo "Número: $i"
+done</code></pre>
+
+          <div class="code-label" style="margin-top:6px;">
+            <span>WHILE</span>
+            <span class="pill-mini">shell</span>
+          </div>
+          <pre><code>count=1
+while [ "$count" -le 3 ]; do
+  echo "Iteración $count"
+  ((count++))
+done</code></pre>
+
+          <div class="code-label" style="margin-top:6px;">
+            <span>UNTIL</span>
+            <span class="pill-mini">shell</span>
+          </div>
+          <pre><code>x=0
+until [ "$x" -eq 3 ]; do
+  echo "x vale $x"
+  ((x++))
+done</code></pre>
+        </article>
+
+        <!-- 5. Funciones -->
+        <article class="section-card accent">
+          <div class="section-title">
+            <h2>05 · Funciones</h2>
+            <small>Reutilizar código</small>
+          </div>
+          <p class="section-desc">
+            Se comportan como mini scripts dentro del script. Aceptan parámetros igual que el propio script.
+          </p>
+          <div class="code-label">
+            <span>SUMA</span>
+            <span class="pill-mini">shell</span>
+          </div>
+          <pre><code>suma() {
+  echo $(($1 + $2))
+}
+
+resultado=$(suma 5 3)
+echo "Resultado: $resultado"</code></pre>
+          <ul>
+            <li><code>$1</code>, <code>$2</code>… son los argumentos de la función.</li>
+            <li>También puedes usar <code>return</code> para códigos de estado (0–255).</li>
+          </ul>
+        </article>
+
+        <!-- 6. Entrada usuario -->
+        <article class="section-card">
+          <div class="section-title">
+            <h2>06 · Entrada usuario</h2>
+            <small>Pedir datos por consola</small>
+          </div>
+          <p class="section-desc">
+            <mark>read</mark> pausa el script y espera que el usuario escriba algo.
+          </p>
+          <div class="code-label">
+            <span>EJEMPLO</span>
+            <span class="pill-mini">shell</span>
+          </div>
+          <pre><code>read -p "Introduce tu nombre: " nombre
+echo "Hola, $nombre"</code></pre>
+          <ul>
+            <li><code>-p</code> muestra un mensaje antes de leer.</li>
+            <li><code>-s</code> oculta lo que se escribe (útil para contraseñas).</li>
+          </ul>
+        </article>
+
+        <!-- 7. Aritmética -->
+        <article class="section-card accent">
+          <div class="section-title">
+            <h2>07 · Aritmética</h2>
+            <small>Operaciones simples</small>
+          </div>
+          <p class="section-desc">
+            Bash trabaja con enteros. Usa <mark>$(( ... ))</mark> para calcular.
+          </p>
+          <div class="code-label">
+            <span>OPERACIONES</span>
+            <span class="pill-mini">shell</span>
+          </div>
+          <pre><code>x=5
+y=3
+
+echo $((x + y))   # 8
+echo $((x - y))   # 2
+echo $((x * y))   # 15
+echo $((x / y))   # 1
+echo $((x % y))   # 2</code></pre>
+          <ul>
+            <li><code>((x++))</code> incrementa, <code>((x--))</code> decrementa.</li>
+          </ul>
+        </article>
+
+        <!-- 8. Comandos básicos -->
+        <article class="section-card">
+          <div class="section-title">
+            <h2>08 · Comandos básicos</h2>
+            <small>Navegar y gestionar archivos</small>
+          </div>
+          <p class="section-desc">
+            Comandos que usarás constantemente en la terminal.
+          </p>
+          <div class="code-label">
+            <span>FS</span>
+            <span class="pill-mini">shell</span>
+          </div>
+          <pre><code>pwd          # Ruta actual
+ls           # Lista archivos
+ls -l        # Lista detallada
+cd carpeta   # Entra en carpeta
+cd ..        # Sube un nivel
+
+mkdir nueva  # Crea carpeta
+rm archivo   # Elimina archivo
+rm -r dir    # Elimina carpeta (recursivo)
+cp src dst   # Copia
+mv src dst   # Mueve / renombra</code></pre>
+        </article>
+
+        <!-- 9. Redirecciones / pipes -->
+        <article class="section-card accent">
+          <div class="section-title">
+            <h2>09 · Redirecciones</h2>
+            <small>Enviar la salida a donde quieras</small>
+          </div>
+          <p class="section-desc">
+            Redirige la salida de los comandos a archivos o a otros comandos.
+          </p>
+          <div class="code-label">
+            <span>ARCHIVOS</span>
+            <span class="pill-mini">shell</span>
+          </div>
+          <pre><code>ls > lista.txt        # Sobrescribe archivo
+ls >> lista.txt       # Añade al final
+
+echo "Hola" > saludo.txt</code></pre>
+
+          <div class="code-label" style="margin-top:6px;">
+            <span>PIPES</span>
+            <span class="pill-mini">shell</span>
+          </div>
+          <pre><code>ls | grep ".sh"       # Filtra solo archivos .sh
+ps aux | grep bash    # Buscar procesos bash</code></pre>
+        </article>
+
+        <!-- 10. Comentarios + ejemplo -->
+        <article class="section-card">
+          <div class="section-title">
+            <h2>10 · Comentarios</h2>
+            <small>Documentar el script</small>
+          </div>
+          <p class="section-desc">
+            Todo lo que hay después de <mark>#</mark> en una línea es ignorado por Bash.
+          </p>
+          <div class="code-label">
+            <span>EJEMPLO COMPLETO</span>
+            <span class="pill-mini">shell</span>
+          </div>
+          <pre><code>#!/bin/bash
+# Script de ejemplo
+
+read -p "Introduce un número: " num
+
+if [ "$num" -gt 10 ]; then
+  echo "El número es mayor que 10"
+else
+  echo "El número es menor o igual a 10"
+fi</code></pre>
+        </article>
+      </section>
+
+      <aside class="right-column">
+        <div class="tip-card">
+          <h3>Atajos útiles de terminal</h3>
+          <ul class="shortcut-list">
+            <li>
+              <span class="keys">Ctrl + C</span>
+              <span>Detener comando en ejecución</span>
+            </li>
+            <li>
+              <span class="keys">Ctrl + L</span>
+              <span>Limpiar pantalla (como <code>clear</code>)</span>
+            </li>
+            <li>
+              <span class="keys">↑ / ↓</span>
+              <span>Historial de comandos</span>
+            </li>
+            <li>
+              <span class="keys">Tab</span>
+              <span>Autocompletar comando o ruta</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="tip-card">
+          <h3>Buenas prácticas</h3>
+          <p>
+            Añade siempre la primera línea:
+            <code>#!/bin/bash</code> al principio de tus scripts.
+          </p>
+          <p>
+            Haz tu script ejecutable con:
+            <code>chmod +x mi_script.sh</code> y ejecútalo con
+            <code>./mi_script.sh</code>.
+          </p>
+          <p>
+            Prueba tus scripts paso a paso y añade comentarios para recordar qué hace cada parte.
+          </p>
+        </div>
+
+        <div class="tip-card">
+          <h3>Plantilla rápida de script</h3>
+          <pre><code>#!/bin/bash
+# Título: mi_script.sh
+# Uso:    ./mi_script.sh arg1 arg2
+
+set -e  # Salir si hay un error
+
+echo "Hola desde Bash"</code></pre>
+        </div>
+
+        <p class="footer-note">
+          Guarda este archivo como <code>bash-cheatsheet.html</code> y ábrelo en tu navegador cuando necesites una referencia rápida.
+        </p>
+        <p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+      </aside>
+    </main>
+  </div>
+</body>
+</html>

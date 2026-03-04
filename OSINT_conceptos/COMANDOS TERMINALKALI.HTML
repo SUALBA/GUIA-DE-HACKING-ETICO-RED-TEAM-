@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Guía práctica: buscar logs en Linux y Windows + historial (history)</title>
+  <meta name="description" content="Guía rápida y práctica para localizar, leer y filtrar logs en Linux (Kali/Debian) y Windows, y para obtener el historial de comandos en terminal." />
+  <style>
+    :root{
+      --bg: #0b1220;
+      --panel:#0f1a2e;
+      --panel2:#0c1628;
+      --text:#e7eefc;
+      --muted:#a9b8d6;
+      --line:#1d2a45;
+      --accent:#7dd3fc;
+      --accent2:#a78bfa;
+      --good:#34d399;
+      --warn:#fbbf24;
+      --bad:#fb7185;
+      --codebg:#071022;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 18px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:var(--sans);
+      background: radial-gradient(1200px 600px at 20% -10%, rgba(125,211,252,.18), transparent 60%),
+                  radial-gradient(1000px 700px at 100% 0%, rgba(167,139,250,.14), transparent 55%),
+                  var(--bg);
+      color:var(--text);
+      line-height:1.55;
+    }
+    a{color:var(--accent); text-decoration:none}
+    a:hover{text-decoration:underline}
+    header{
+      padding: 42px 18px 16px;
+      max-width:1100px; margin:0 auto;
+    }
+    .badge{
+      display:inline-flex; gap:10px; align-items:center;
+      padding:8px 12px; border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      border-radius: 999px;
+      color:var(--muted); font-size:.92rem;
+    }
+    .badge b{color:var(--text)}
+    h1{
+      margin:14px 0 10px;
+      font-size: clamp(1.8rem, 2.5vw, 2.55rem);
+      letter-spacing:.2px;
+    }
+    .subtitle{color:var(--muted); margin:0 0 18px; max-width: 80ch;}
+    .wrap{max-width:1100px; margin:0 auto; padding: 0 18px 44px;}
+    .grid{
+      display:grid;
+      grid-template-columns: 320px 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 900px){
+      .grid{grid-template-columns:1fr}
+      .toc{position:static !important}
+    }
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01));
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .card .inner{padding: 18px;}
+    .toc{
+      position: sticky; top: 14px;
+      height: fit-content;
+      overflow: hidden;
+    }
+    .toc h3{margin:0 0 10px; font-size: 1.05rem;}
+    .toc ul{list-style:none; padding:0; margin:0; display:grid; gap:8px}
+    .toc a{
+      display:flex; align-items:center; gap:10px;
+      padding:10px 12px;
+      border-radius: 12px;
+      border:1px solid transparent;
+      color:var(--muted);
+      background: rgba(255,255,255,.02);
+    }
+    .toc a:hover{
+      border-color: var(--line);
+      color: var(--text);
+      background: rgba(255,255,255,.03);
+      text-decoration:none;
+    }
+    .pill{
+      font-size:.75rem; padding:2px 8px; border-radius:999px;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      margin-left:auto;
+    }
+
+    section{scroll-margin-top: 18px;}
+    h2{margin:0 0 10px; font-size:1.35rem;}
+    h3{margin:18px 0 10px; font-size:1.1rem; color: var(--text);}
+    p{margin: 8px 0 12px; color: var(--muted);}
+    .note{
+      border-left: 4px solid var(--accent);
+      padding: 10px 12px;
+      background: rgba(125,211,252,.06);
+      border-radius: 12px;
+      margin: 12px 0;
+      color: var(--muted);
+    }
+    .warn{
+      border-left: 4px solid var(--warn);
+      background: rgba(251,191,36,.07);
+    }
+    .ok{
+      border-left: 4px solid var(--good);
+      background: rgba(52,211,153,.07);
+    }
+
+    pre{
+      position:relative;
+      margin: 12px 0 16px;
+      padding: 14px 14px 14px;
+      background: linear-gradient(180deg, rgba(7,16,34,.95), rgba(7,16,34,.75));
+      border: 1px solid rgba(125,211,252,.15);
+      border-radius: 16px;
+      overflow:auto;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.03);
+    }
+    code, pre code{font-family:var(--mono); font-size: .93rem; color:#d9e6ff;}
+    .copy{
+      position:absolute; right:10px; top:10px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+      padding: 7px 10px;
+      border-radius: 12px;
+      cursor:pointer;
+      font-size:.85rem;
+    }
+    .copy:hover{background: rgba(255,255,255,.07)}
+    .copy:active{transform: translateY(1px)}
+    .kpi{
+      display:grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+      margin: 14px 0 6px;
+    }
+    @media (max-width: 900px){
+      .kpi{grid-template-columns:1fr}
+    }
+    .kpi .box{
+      padding: 12px;
+      border-radius: 16px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.02);
+    }
+    .kpi .box b{display:block; margin-bottom:4px; color: var(--text)}
+    .kpi .box span{color: var(--muted); font-size:.95rem}
+
+    table{
+      width:100%;
+      border-collapse: collapse;
+      margin: 12px 0 18px;
+      overflow:hidden;
+      border-radius: 16px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.02);
+    }
+    th, td{
+      padding: 12px 12px;
+      border-bottom:1px solid var(--line);
+      vertical-align:top;
+    }
+    th{
+      text-align:left; color: var(--text);
+      font-weight:600;
+      background: rgba(255,255,255,.03);
+    }
+    td{color: var(--muted)}
+    tr:last-child td{border-bottom:none}
+
+    details{
+      border:1px solid var(--line);
+      border-radius: 16px;
+      background: rgba(255,255,255,.02);
+      padding: 10px 12px;
+      margin: 12px 0 16px;
+    }
+    summary{
+      cursor:pointer;
+      color: var(--text);
+      font-weight: 600;
+      list-style:none;
+    }
+    summary::-webkit-details-marker{display:none}
+    footer{
+      max-width:1100px; margin: 0 auto;
+      padding: 0 18px 36px;
+      color: var(--muted);
+      font-size: .95rem;
+    }
+    .tag{
+      display:inline-block;
+      padding: 4px 10px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.02);
+      margin-right: 8px;
+      color: var(--muted);
+      font-size:.85rem;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="badge">
+      <span>📌</span>
+      <span><b>Objetivo:</b> localizar, leer y filtrar logs en Linux y Windows + obtener el historial de comandos.</span>
+    </div>
+
+    <h1>Guía práctica: Logs en Linux y Windows + historial de comandos (history)</h1>
+    <p class="subtitle">
+      Esta guía está pensada como guia y referencia rápida para administración y ciberseguridad defensiva:
+      saber <b>dónde están los logs</b>, <b>cómo filtrarlos</b> y <b>cómo recuperar comandos ejecutados</b> desde la terminal.
+    </p>
+
+    <div class="kpi">
+      <div class="box"><b>Linux</b><span>/var/log + systemd journal (journalctl)</span></div>
+      <div class="box"><b>Windows</b><span>Event Viewer (EVTX) + PowerShell (Get-WinEvent)</span></div>
+      <div class="box"><b>Terminal</b><span>historial con <code>history</code> + autocompletado con TAB</span></div>
+    </div>
+
+    <div class="note warn">
+      <b>Nota:</b> usa estos comandos en entornos autorizados (tu equipo, laboratorio o sistemas donde tengas permiso).
+      En ciberseguridad, la ética y la legalidad son parte del “nivel pro”.
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="grid">
+      <!-- TOC -->
+      <aside class="card toc">
+        <div class="inner">
+          <h3>Índice rápido</h3>
+          <ul>
+            <li><a href="#linux">Logs en Linux <span class="pill">/var/log</span></a></li>
+            <li><a href="#journalctl">systemd journal <span class="pill">journalctl</span></a></li>
+            <li><a href="#rotacion">Rotación y .gz <span class="pill">logrotate</span></a></li>
+            <li><a href="#windows">Logs en Windows <span class="pill">EVTX</span></a></li>
+            <li><a href="#history">Historial de comandos <span class="pill">history</span></a></li>
+            <li><a href="#tab">Autocompletado TAB <span class="pill">zsh/bash</span></a></li>
+            <li><a href="#cheatsheet">Cheat sheet <span class="pill">tabla</span></a></li>
+          </ul>
+        </div>
+      </aside>
+
+      <!-- CONTENT -->
+      <main class="card">
+        <div class="inner">
+
+          <!-- LINUX -->
+          <section id="linux">
+            <h2>1) Linux: dónde están los logs importantes</h2>
+            <p>
+              En la mayoría de distribuciones (Kali / Debian / Ubuntu), los logs “clásicos” viven en <code>/var/log</code>.
+              Ojo: buscar <code>*.log</code> en todo el disco (<code>find /</code>) suele generar <i>mucho ruido</i>.
+            </p>
+
+            <h3>Rutas clave</h3>
+            <ul>
+              <li><span class="tag">📁</span><code>/var/log/</code> — carpeta central de logs.</li>
+              <li><span class="tag">🔐</span><code>/var/log/auth.log</code> — autenticación, SSH, sudo (Debian/Kali).</li>
+              <li><span class="tag">🧠</span><code>/var/log/syslog</code> — eventos generales del sistema (Debian/Kali).</li>
+              <li><span class="tag">⚙️</span><code>/var/log/kern.log</code> — kernel.</li>
+              <li><span class="tag">🌐</span><code>/var/log/apache2/</code> o <code>/var/log/nginx/</code> — logs web (si existen).</li>
+            </ul>
+
+            <h3>Listar logs sin “recorrer todo el mundo”</h3>
+            <pre><button class="copy" data-copy>Copiar</button><code>sudo find /var/log -type f \( -name "*.log" -o -name "*.log.*" -o -name "*.gz" \) 2&gt;/dev/null</code></pre>
+
+            <h3>Ver qué logs ocupan más</h3>
+            <pre><button class="copy" data-copy>Copiar</button><code>sudo find /var/log -type f -printf "%s %p\n" | sort -nr | head</code></pre>
+
+            <div class="note ok">
+              <b>Tip:</b> para leer logs, casi siempre es mejor <code>less</code> que <code>cat</code> (te permite buscar con <code>/texto</code> y no “vomita” todo el archivo).
+            </div>
+
+            <h3>Lectura rápida</h3>
+            <pre><button class="copy" data-copy>Copiar</button><code>sudo less /var/log/syslog
+sudo tail -n 200 /var/log/auth.log
+sudo tail -f /var/log/syslog</code></pre>
+
+            <h3>Filtrar por palabra / patrón</h3>
+            <pre><button class="copy" data-copy>Copiar</button><code># Ejemplos típicos en auth.log (Debian/Kali)
+sudo grep -i "failed password" /var/log/auth.log
+sudo grep -i "accepted" /var/log/auth.log
+sudo grep -i "sudo" /var/log/auth.log
+
+# Filtrar syslog por "error"
+sudo grep -i "error" /var/log/syslog</code></pre>
+
+            <h3>Buscar por fecha (formato depende del log)</h3>
+            <p>
+              Algunos logs registran con formato tipo <code>Feb 12</code>, otros con fecha completa. Si tienes un patrón concreto,
+              puedes usar <code>grep</code>.
+            </p>
+            <pre><button class="copy" data-copy>Copiar</button><code># Ejemplo: buscar un patrón de fecha que aparece literalmente
+sudo grep -E "2026-02-12" /var/log/syslog</code></pre>
+          </section>
+
+          <!-- JOURNALCTL -->
+          <section id="journalctl">
+            <h2>2) Linux: systemd y el journal (journalctl)</h2>
+            <p>
+              En sistemas con <b>systemd</b>, mucha información vive en el <b>journal</b>. Aunque existan archivos en <code>/var/log</code>,
+              <code>journalctl</code> te da filtros muy potentes por tiempo, servicio y severidad.
+            </p>
+
+            <h3>Errores del arranque actual</h3>
+            <pre><button class="copy" data-copy>Copiar</button><code>sudo journalctl -p err -xb</code></pre>
+
+            <h3>Seguir logs en vivo</h3>
+            <pre><button class="copy" data-copy>Copiar</button><code>sudo journalctl -f</code></pre>
+
+            <h3>Logs de un servicio (ejemplos)</h3>
+            <pre><button class="copy" data-copy>Copiar</button><code># SSH (según distro puede ser ssh o sshd)
+sudo journalctl -u ssh --since "today"
+
+# Apache (si está instalado)
+sudo journalctl -u apache2 --since "1 hour ago"</code></pre>
+
+            <h3>Filtrar por rango de tiempo</h3>
+            <pre><button class="copy" data-copy>Copiar</button><code>sudo journalctl --since "2026-02-12 00:00" --until "2026-02-12 23:59"</code></pre>
+
+            <details>
+              <summary>Avanzado: combinar journalctl + grep</summary>
+              <p>
+                Si necesitas buscar texto dentro de un rango de tiempo, puedes “tuberías” con <code>grep</code>.
+              </p>
+              <pre><button class="copy" data-copy>Copiar</button><code>sudo journalctl --since "today" | grep -i "failed"</code></pre>
+            </details>
+          </section>
+
+          <!-- ROTATION -->
+          <section id="rotacion">
+            <h2>3) Rotación: por qué ves <code>.1</code>, <code>.2.gz</code>, etc.</h2>
+            <p>
+              Los logs se rotan (por ejemplo, con <b>logrotate</b>) para que no crezcan sin control.
+              Por eso existen versiones como: <code>syslog.1</code>, <code>syslog.2.gz</code>…
+            </p>
+
+            <h3>Leer logs comprimidos (.gz)</h3>
+            <pre><button class="copy" data-copy>Copiar</button><code>sudo zless /var/log/syslog.2.gz
+sudo zgrep -i "error" /var/log/syslog*.gz</code></pre>
+
+            <div class="note">
+              Si escribes algo como <code>cat /var/log/alternatives.log.</code> y pulsas <b>TAB</b>, el terminal puede sugerir
+              <code>alternatives.log.1</code>, <code>alternatives.log.2.gz</code>, etc. (lo verás en la sección de TAB).
+            </div>
+          </section>
+
+          <!-- WINDOWS -->
+          <section id="windows">
+            <h2>4) Windows: dónde están los logs y cómo buscarlos</h2>
+            <p>
+              En Windows, la “fuente oficial” de logs es el <b>Visor de eventos</b> (Event Viewer) con archivos <b>EVTX</b>.
+              También puedes consultar todo por <b>PowerShell</b>.
+            </p>
+
+            <h3>Event Viewer (rápido)</h3>
+            <ul>
+              <li><b>Ejecutar:</b> <code>eventvwr.msc</code></li>
+              <li><b>Logs clave:</b> <code>Security</code>, <code>System</code>, <code>Application</code></li>
+              <li><b>Ruta típica EVTX:</b> <code>C:\Windows\System32\winevt\Logs\</code></li>
+            </ul>
+
+            <h3>PowerShell: Get-WinEvent</h3>
+            <pre><button class="copy" data-copy>Copiar</button><code># Últimos 50 eventos del log de Seguridad
+Get-WinEvent -LogName Security -MaxEvents 50</code></pre>
+
+            <pre><button class="copy" data-copy>Copiar</button><code># Filtrar por Event ID (ej: 4625 = fallo de inicio de sesión)
+Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4625} -MaxEvents 20</code></pre>
+
+            <pre><button class="copy" data-copy>Copiar</button><code># Buscar texto dentro del mensaje
+Get-WinEvent -LogName Security -MaxEvents 200 |
+  Where-Object {$_.Message -match "Logon"} </code></pre>
+
+            <h3>CLI clásico: wevtutil</h3>
+            <pre><button class="copy" data-copy>Copiar</button><code># Consultar 10 eventos del log Security en texto
+wevtutil qe Security /c:10 /f:text
+
+# Exportar un log para análisis
+wevtutil epl Security C:\Temp\Security.evtx</code></pre>
+
+            <details>
+              <summary>Extra: logs en archivos (según componentes)</summary>
+              <ul>
+                <li><code>C:\Windows\Logs\CBS\CBS.log</code> — componentes/actualizaciones</li>
+                <li><code>C:\inetpub\logs\LogFiles\</code> — IIS (si existe)</li>
+                <li><code>C:\Windows\System32\LogFiles\Firewall\pfirewall.log</code> — firewall (si está activado el logging)</li>
+              </ul>
+              <pre><button class="copy" data-copy>Copiar</button><code># Buscar "error" dentro de un archivo (PowerShell)
+Select-String -Path "C:\Windows\Logs\CBS\CBS.log" -Pattern "error" -CaseSensitive:$false</code></pre>
+            </details>
+          </section>
+
+          <!-- HISTORY -->
+          <section id="history">
+            <h2>5) Terminal: cómo obtener la “lista de comandos” (history)</h2>
+            <p>
+              Lo que viste en la captura (comandos numerados) es el <b>historial</b> del shell. Se obtiene con:
+            </p>
+            <pre><button class="copy" data-copy>Copiar</button><code>history</code></pre>
+
+            <h3>Variantes útiles</h3>
+            <pre><button class="copy" data-copy>Copiar</button><code># últimos 30 comandos
+history 30
+
+# buscar dentro del historial
+history | grep -i nmap
+
+# guardar el historial a un archivo de texto
+history &gt; comandos.txt</code></pre>
+
+            <h3>¿Dónde se guarda el historial?</h3>
+            <p>Depende del shell:</p>
+            <ul>
+              <li><b>bash:</b> <code>~/.bash_history</code></li>
+              <li><b>zsh:</b> <code>~/.zsh_history</code></li>
+            </ul>
+
+            <pre><button class="copy" data-copy>Copiar</button><code># ver qué archivo usa tu sesión
+echo $HISTFILE
+
+# ver cuál es tu shell actual (bash/zsh)
+echo $0</code></pre>
+
+            <details>
+              <summary>Tip: que el historial se guarde “al vuelo”</summary>
+              <p>
+                A veces el historial se guarda al cerrar la terminal. Si quieres que vaya guardando con cada prompt:
+              </p>
+              <pre><button class="copy" data-copy>Copiar</button><code>PROMPT_COMMAND='history -a'</code></pre>
+              <p class="note warn">
+                Esto puede variar según configuración. Si no quieres cambiar nada del sistema, simplemente cierra la terminal para que se escriba el historial.
+              </p>
+            </details>
+          </section>
+
+          <!-- TAB -->
+          <section id="tab">
+            <h2>6) Cómo “encontró carpetas con logs”: autocompletado TAB</h2>
+            <p>
+              En tu captura aparece “Completing file” y un listado: eso suele ser el <b>autocompletado</b> del shell
+              (muy típico de <b>zsh</b>), mostrando coincidencias dentro de <code>/var/log</code>.
+            </p>
+
+            <h3>Cómo replicarlo</h3>
+            <pre><button class="copy" data-copy>Copiar</button><code># Empieza a escribir y pulsa TAB (una o dos veces)
+cat /var/log/alt&lt;TAB&gt;
+
+# o lista el contenido de /var/log
+ls /var/log
+
+# solo carpetas dentro de /var/log
+ls -d /var/log/*/ 2&gt;/dev/null</code></pre>
+
+            <div class="note ok">
+              <b>Consejo:</b> si vas a leer un log grande, cambia <code>cat</code> por <code>less</code>.
+              Y si está comprimido, usa <code>zless</code>.
+            </div>
+          </section>
+
+          <!-- CHEATSHEET -->
+          <section id="cheatsheet">
+            <h2>Cheat sheet final (para copiar y pegar)</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>Objetivo</th>
+                  <th>Linux (Kali/Debian)</th>
+                  <th>Windows</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Ver logs del sistema</td>
+                  <td><code>sudo less /var/log/syslog</code></td>
+                  <td><code>eventvwr.msc</code> → System</td>
+                </tr>
+                <tr>
+                  <td>Ver autenticación / inicios de sesión</td>
+                  <td><code>sudo less /var/log/auth.log</code></td>
+                  <td><code>Get-WinEvent -LogName Security -MaxEvents 50</code></td>
+                </tr>
+                <tr>
+                  <td>Filtrar “errores”</td>
+                  <td><code>sudo grep -i "error" /var/log/syslog</code></td>
+                  <td><code>Get-WinEvent -LogName System -MaxEvents 200 | ? {$_.LevelDisplayName -eq "Error"}</code></td>
+                </tr>
+                <tr>
+                  <td>Logs en vivo</td>
+                  <td><code>sudo tail -f /var/log/syslog</code> o <code>sudo journalctl -f</code></td>
+                  <td>Event Viewer (vista en tiempo real) / herramientas de monitorización</td>
+                </tr>
+                <tr>
+                  <td>Logs por servicio</td>
+                  <td><code>sudo journalctl -u ssh --since "today"</code></td>
+                  <td><code>Get-WinEvent -FilterHashtable @{LogName='System'; ProviderName='Service Control Manager'}</code></td>
+                </tr>
+                <tr>
+                  <td>Historial de comandos</td>
+                  <td><code>history</code> + <code>echo $HISTFILE</code></td>
+                  <td>PowerShell: <code>Get-History</code> (solo sesión actual)</td>
+                </tr>
+                <tr>
+                  <td>Listar opciones con TAB</td>
+                  <td>Escribe ruta + <b>TAB</b> (una/dos veces)</td>
+                  <td>PowerShell también soporta autocompletado con TAB</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <details>
+              <summary>Bonus defensivo: pistas rápidas en Linux/Windows</summary>
+              <p>
+                Estos ejemplos son útiles para <b>auditoría</b> y <b>detección básica</b> (no sustituyen un SIEM, pero ayudan).
+              </p>
+              <pre><button class="copy" data-copy>Copiar</button><code># Linux (Debian/Kali): intentos fallidos y accesos correctos por SSH
+sudo grep -i "failed password" /var/log/auth.log
+sudo grep -i "accepted" /var/log/auth.log
+
+# Windows: IDs comunes (ejemplos)
+# 4625: logon fallido | 4624: logon correcto | 4672: privilegios especiales (depende del caso)
+Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4625} -MaxEvents 20</code></pre>
+            </details>
+
+          </section>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <footer>
+   
+  </footer>
+
+  <script>
+    // Copy-to-clipboard for code blocks
+    (function(){
+      const buttons = document.querySelectorAll('button[data-copy]');
+      buttons.forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const pre = btn.closest('pre');
+          const code = pre ? pre.querySelector('code') : null;
+          if(!code) return;
+
+          const text = code.innerText.replace(/\u00a0/g, ' ');
+          try{
+            await navigator.clipboard.writeText(text);
+            const old = btn.textContent;
+            btn.textContent = 'Copiado ✅';
+            setTimeout(()=> btn.textContent = old, 900);
+          }catch(e){
+            // Fallback: select text
+            const range = document.createRange();
+            range.selectNodeContents(code);
+            const sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+            btn.textContent = 'Seleccionado';
+            setTimeout(()=> btn.textContent = 'Copiar', 900);
+          }
+        });
+      });
+    })();
+  </script>
+  <p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+</body>
+</html>

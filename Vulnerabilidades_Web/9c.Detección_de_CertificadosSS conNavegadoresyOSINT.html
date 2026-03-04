@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🔍 Detección de Certificados SSL con Navegadores y OSINT</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #ffffff;
+      color: #1b1b1b;
+      padding: 20px;
+      max-width: 1000px;
+      margin: auto;
+    }
+    h1, h2, h3 {
+      color: #003366;
+    }
+    pre, code {
+      background-color: #f0f0f0;
+      padding: 8px;
+      border-radius: 5px;
+      display: block;
+      margin-bottom: 20px;
+    }
+    a {
+      color: #004080;
+    }
+  </style>
+</head>
+<body>
+
+<h1>🔍 Detección de Certificados en Navegadores y con Herramientas OSINT</h1>
+
+<h2>🔐 Visualización de certificados SSL desde el navegador</h2>
+<p>En auditorías manuales o revisiones básicas, puedes obtener fácilmente el certificado SSL/TLS desde un navegador web:</p>
+
+<h3>En Google Chrome o Firefox:</h3>
+<ol>
+  <li>Accede al sitio web vía <code>https://</code></li>
+  <li>Haz clic en el candado en la barra de direcciones</li>
+  <li>Selecciona “Ver certificado” o “Detalles del certificado”</li>
+  <li>Explora los campos: <strong>Nombre común (CN)</strong>, <strong>Emisor</strong>, <strong>Válido hasta</strong>, <strong>Extensiones</strong>, <strong>SAN</strong>, etc.</li>
+</ol>
+
+<h2>🌐 Uso de herramientas OSINT para buscar certificados</h2>
+<p>Existen plataformas públicas que indexan certificados válidos, vencidos o incluso expuestos por error:</p>
+
+<h3>🛰️ <a href="https://crt.sh" target="_blank">crt.sh</a> (Certificate Transparency Log)</h3>
+<ul>
+  <li>Plataforma de búsqueda en registros de transparencia de certificados</li>
+  <li>Consulta recomendada: <code>%.ejemplo.com</code></li>
+  <li>Visualiza rápidamente los Common Names (CN) y SAN (Subject Alternative Names)</li>
+  <li>Permite detectar subdominios no publicados</li>
+</ul>
+
+<h3>🔎 <a href="https://www.shodan.io" target="_blank">Shodan</a></h3>
+<ul>
+  <li>Buscador de dispositivos expuestos y servicios en red</li>
+  <li>Consulta: <code>ssl.cert.subject.cn:"*.ejemplo.com"</code></li>
+  <li>Filtrado por puertos: <code>port:443</code></li>
+  <li>Puede mostrar certificados autofirmados o con errores</li>
+</ul>
+
+<h3>🔬 <a href="https://censys.io" target="_blank">Censys</a></h3>
+<ul>
+  <li>Base de datos pública de certificados digitales y servicios expuestos</li>
+  <li>Permite búsquedas avanzadas como:</li>
+  <pre><code>parsed.names: "*.ejemplo.com" AND tags: "https"</code></pre>
+  <li>Extrae la clave pública, huella digital, fechas y metadatos</li>
+</ul>
+
+<h2>🧪 Ejemplo: búsqueda en crt.sh</h2>
+<p>Buscando en <strong>crt.sh</strong>:</p>
+<pre><code>https://crt.sh/?q=%25.ejemplo.com</code></pre>
+<p>Podemos obtener un listado como:</p>
+<ul>
+  <li><strong>CN:</strong> *.admin.ejemplo.com</li>
+  <li><strong>SAN:</strong> api.ejemplo.com, test.ejemplo.com, vpn.ejemplo.com</li>
+  <li><strong>Emisor:</strong> Let's Encrypt Authority X3</li>
+</ul>
+
+<p>Este análisis revela subdominios internos o sensibles que podrían no estar directamente visibles en un escaneo de DNS.</p>
+
+<h2>📌 Importancia</h2>
+<ul>
+  <li>Ideal para mapear la superficie de ataque en fases de reconocimiento.</li>
+  <li>Complementa los escaneos con Nmap y DNS.</li>
+  <li>Puede descubrir activos olvidados, servidores ocultos o configuraciones mal gestionadas.</li>
+</ul>
+
+<hr>
+
+<h2>⚙️ 2. Automatización con scripts</h2>
+<p>También puedes automatizar la recopilación de certificados SSL mediante herramientas de línea de comandos. Esto es útil para auditar múltiples servidores.</p>
+
+<h3>🔧 Script con <code>openssl</code> para obtener certificados</h3>
+<pre><code>#!/bin/bash
+for host in $(cat hosts.txt); do
+  echo "Escaneando $host"
+  echo | openssl s_client -connect $host:443 -servername $host 2>/dev/null \
+  | openssl x509 -noout -issuer -subject -dates
+  echo "------"
+done</code></pre>
+<p><strong>hosts.txt</strong> debe contener una lista de dominios o IPs objetivo.</p>
+
+<h3>🕒 Extraer fechas de expiración automáticamente</h3>
+<pre><code>openssl s_client -connect dominio.com:443 2>/dev/null \
+| openssl x509 -noout -dates</code></pre>
+
+<h3>🔁 Obtener huella digital de un certificado</h3>
+<pre><code>openssl x509 -in cert.pem -noout -fingerprint</code></pre>
+
+<p>Esto permite detectar certificados duplicados, autofirmados, o comparar claves públicas.</p>
+
+<h3>📤 Guardar certificados en disco</h3>
+<pre><code>echo | openssl s_client -connect dominio.com:443 \
+| openssl x509 > dominio_cert.pem</code></pre>
+
+<h2>🧠 Ventajas</h2>
+<ul>
+  <li>Permite analizar grandes volúmenes de dominios.</li>
+  <li>Automatización útil para Blue Teams o gestión de riesgos.</li>
+  <li>Se puede extender para alertas de caducidad o duplicidad.</li>
+</ul>
+    <p> <strong>© 2025 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. </strong>
+
+</body>
+</html>

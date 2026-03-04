@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía Profesional de Análisis de Puertos - Cheat Sheet Ciberseguridad</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #fdfdfd;
+            color: #1b1b1b;
+            padding: 20px;
+            max-width: 1200px;
+            margin: auto;
+        }
+        h1, h2, h3 {
+            color: #003366;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background-color: #003366;
+            color: white;
+        }
+        pre, code {
+            background-color: #f0f0f0;
+            padding: 8px;
+            border-radius: 5px;
+            display: block;
+            margin-bottom: 20px;
+        }
+        ul {
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+<h1>🔐 Guía Profesional de Análisis de Puertos</h1>
+
+<!-- Contenido previo omitido para brevedad -->
+
+<h2>📊 Ejemplos Reales de Salida Nmap Analizada</h2>
+
+<h3>🎯 Caso 1: Puerto 21 FTP Anónimo</h3>
+<pre><code>PORT   STATE SERVICE VERSION
+21/tcp open  ftp     vsftpd 2.3.4
+| ftp-anon: Anonymous FTP login allowed (FTP code 230)
+| -rw-r--r--   1 ftp      ftp         4280 Jan 01 2023 README.txt
+|_Use 'ftp://IP/' to connect anonymously.
+</code></pre>
+<p><strong>Análisis:</strong> El servicio vsftpd permite login anónimo y expone archivos. Es un punto de entrada inicial para intrusos.</p>
+
+<h3>🎯 Caso 2: HTTP con vulnerabilidad Path Disclosure</h3>
+<pre><code>80/tcp open  http    Apache httpd 2.4.29 ((Ubuntu))
+| http-errors:
+| /index.php?id=' -> PHP Warning: include() [function.include]: Failed opening ''
+|_Path: /var/www/html/index.php
+</code></pre>
+<p><strong>Análisis:</strong> El error revela rutas internas del servidor, facilitando ataques LFI o traversal.</p>
+
+<h3>🎯 Caso 3: Puerto 445 con SMB Vulnerable</h3>
+<pre><code>PORT    STATE SERVICE      VERSION
+445/tcp open  microsoft-ds Windows 7 Professional 7601 Service Pack 1
+| smb-vuln-ms17-010:
+|   VULNERABLE:
+|   Remote Code Execution vulnerability in Microsoft SMBv1
+|   State: VULNERABLE
+|   IDs: CVE-2017-0144
+|_  The host is vulnerable to the EternalBlue exploit.</code></pre>
+<p><strong>Análisis:</strong> Confirmación directa de una vulnerabilidad crítica. Altamente explotable con Metasploit.</p>
+
+<h3>🎯 Caso 4: HTTPS con Heartbleed</h3>
+<pre><code>443/tcp open  ssl/http nginx 1.4.6 (Ubuntu)
+| ssl-heartbleed:
+|   VULNERABLE:
+|   The Heartbleed Bug is a serious vulnerability in the popular OpenSSL cryptographic software library.
+|   State: VULNERABLE
+|   IDs: CVE-2014-0160
+|_  Exploitable with ssl-heartbleed script.</code></pre>
+<p><strong>Análisis:</strong> SSL mal configurado y vulnerable a fuga de memoria confidencial. Requiere parche inmediato.</p>
+
+<h3>🎯 Caso 5: MySQL sin contraseña</h3>
+<pre><code>3306/tcp open  mysql MySQL 5.5.62-0ubuntu0.14.04.1
+| mysql-empty-password:
+|_  Accounts with empty passwords: 'root'@'localhost'
+</code></pre>
+<p><strong>Análisis:</strong> La base de datos permite conexión sin contraseña. Acceso total garantizado desde localhost o IP si está expuesto.</p>
+
+<p>Estos ejemplos son ideales para incluir en informes, prácticas de pentesting o simulaciones en entornos como bWAPP.</p>
+    <p> <strong>© 2025 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. </strong>
+
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Condicionales Avanzados, Patrones de Seguridad y RegEx en Python</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; margin: 40px; background-color: #f9f9f9; color: #1c1c1c; line-height: 1.8; }
+    h1, h2, h3 { color: #003153; }
+    code { background: #f4f4f4; padding: 2px 5px; border-radius: 4px; font-family: monospace; }
+    pre { background: #f4f4f4; padding: 10px; border-left: 4px solid #0077b6; overflow-x: auto; border-radius: 5px; }
+    .cybersec { background-color: #e0f7fa; padding: 15px; border-left: 5px solid #0288d1; margin-top: 20px; border-radius: 4px; }
+    section { margin-bottom: 50px; }
+  </style>
+</head>
+<body>
+  <h1>Condicionales Avanzados, Patrones de Seguridad y RegEx en Python</h1>
+
+  <section>
+    <h2>1. Condicionales con expresiones regulares (RegEx)</h2>
+    <p>Las expresiones regulares permiten analizar cadenas de texto y buscar patrones complejos, útil para detección de comandos sospechosos, IPs, contraseñas débiles, etc.</p>
+    <pre><code>import re
+
+comando = "ssh user@192.168.1.10"
+if re.search(r"ssh\\s+\\w+@\\d+\\.\\d+\\.\\d+\\.\\d+", comando):
+    print("Comando SSH detectado")</code></pre>
+    <div class="cybersec">
+      ✅ Detecta uso de comandos remotos, útil para sistemas de alerta temprana o análisis de logs.</div>
+  </section>
+
+  <section>
+    <h2>2. Filtrado avanzado de entradas de usuario</h2>
+    <pre><code>entrada = input("Introduce tu email: ")
+if re.fullmatch(r"[\w.-]+@[\w.-]+\\.[a-zA-Z]{2,4}", entrada):
+    print("Email válido")
+else:
+    print("Formato incorrecto")</code></pre>
+    <div class="cybersec">
+      🛡️ Útil para validar entradas antes de guardarlas en bases de datos o enviarlas por red.
+    </div>
+  </section>
+
+  <section>
+    <h2>3. Evaluación de contraseñas débiles</h2>
+    <pre><code>pwd = "12345"
+if len(pwd) < 8 or pwd.isdigit() or pwd in ["admin", "password"]:
+    print("Contraseña débil detectada")</code></pre>
+    <div class="cybersec">
+      ✅ Fortalece seguridad en scripts de gestión de usuarios o formularios.
+    </div>
+  </section>
+
+  <section>
+    <h2>4. Validación contextual de múltiples condiciones</h2>
+    <pre><code>ip = "10.10.10.5"
+user = "root"
+blacklisted_ports = [21, 23, 445]
+port = 445
+
+if user == "root" and ip.startswith("10.") and port in blacklisted_ports:
+    print("Posible explotación interna detectada")</code></pre>
+    <div class="cybersec">
+      🔍 Combina múltiples señales de riesgo para mejorar la detección de anomalías.
+    </div>
+  </section>
+
+  <section>
+    <h2>5. Uso avanzado de condicionales con funciones</h2>
+    <pre><code>def es_interna(ip):
+    return ip.startswith("192.168") or ip.startswith("10.")
+
+def es_admin(user):
+    return user in ["admin", "root"]
+
+if es_interna("10.1.1.1") and es_admin("admin"):
+    print("Actividad administrativa interna detectada")</code></pre>
+    <div class="cybersec">
+      ✅ Reutiliza lógica compleja y mejora la legibilidad de scripts de detección o respuesta.
+    </div>
+  </section>
+
+  <section>
+    <h2>6. Condicionales con listas, sets y diccionarios</h2>
+    <pre><code>ips_sospechosas = {"172.16.0.4", "10.0.0.8"}
+logs = {"172.16.0.4": "fuerza bruta", "192.168.0.1": "OK"}
+
+for ip, evento in logs.items():
+    if ip in ips_sospechosas:
+        print(f"⚠️ Alerta: {ip} implicada en {evento}")</code></pre>
+    <div class="cybersec">
+      🔄 Manejo eficaz de grandes volúmenes de datos en análisis de amenazas.
+    </div>
+  </section>
+
+  <section>
+    <h2>7. Conclusión</h2>
+    <p>El dominio de condicionales avanzados y expresiones regulares permite diseñar sistemas de detección, validación y automatización de seguridad más robustos, inteligentes y adaptables.</p>
+  </section>
+ <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+</body>
+</html>

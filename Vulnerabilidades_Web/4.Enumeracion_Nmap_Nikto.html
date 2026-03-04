@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enumeración con Nmap y Nikto - Dossier de Ciberseguridad</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #fcfcfc;
+            color: #1a1a1a;
+            padding: 20px;
+            max-width: 960px;
+            margin: auto;
+        }
+        h1, h2 {
+            color: #083b6d;
+        }
+        code {
+            background-color: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+        pre {
+            background-color: #eee;
+            padding: 10px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+        section {
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔍 Enumeración con Nmap y Nikto</h1>
+
+    <section>
+        <h2>¿Qué es la enumeración?</h2>
+        <p>Es el proceso de recopilación activa de información sobre los servicios, puertos y tecnologías de un sistema objetivo. Es clave para detectar posibles vectores de ataque.</p>
+    </section>
+
+    <section>
+        <h2>🛰 Nmap: el escáner de red más potente</h2>
+        <p><strong>Nmap</strong> (Network Mapper) permite descubrir hosts activos, servicios disponibles, versiones y vulnerabilidades conocidas.</p>
+        <p>Comandos básicos:</p>
+        <pre><code>nmap 192.168.1.10                # Escaneo rápido
+nmap -sS -sV -T4 192.168.1.10    # Escaneo SYN + detección de servicios
+nmap -p- -T4 192.168.1.10        # Todos los puertos
+nmap -A 192.168.1.10             # Detección de SO, traceroute, scripts NSE</code></pre>
+        <p>Escaneo con scripts de vulnerabilidades:</p>
+        <pre><code>nmap --script vuln 192.168.1.10</code></pre>
+        <p>Ejemplo para bWAPP (en entorno local):</p>
+        <pre><code>nmap -sS -sV -p 80,3306 localhost</code></pre>
+    </section>
+
+    <section>
+        <h2>🚧 Evasión de firewalls con Nmap</h2>
+        <ul>
+            <li><code>-Pn</code>: desactiva el ping previo.</li>
+            <li><code>-f</code>: fragmentación de paquetes.</li>
+            <li><code>--data-length=XX</code>: cambia el tamaño del paquete.</li>
+            <li><code>--source-port 53</code>: simula tráfico DNS.</li>
+        </ul>
+        <p>Ejemplo combinado:</p>
+        <pre><code>nmap -sS -Pn -f --data-length=20 --source-port 53 192.168.1.10</code></pre>
+    </section>
+
+    <section>
+        <h2>🧪 Nikto: escáner de vulnerabilidades web</h2>
+        <p><strong>Nikto</strong> es una herramienta diseñada para detectar fallos de seguridad en servidores web.</p>
+        <p>Ejemplo de uso:</p>
+        <pre><code>nikto -h http://localhost/bwapp</code></pre>
+        <p>Parámetros útiles:</p>
+        <ul>
+            <li><code>-p</code>: puerto (por defecto 80)</li>
+            <li><code>-Tuning x</code>: selecciona tipos de test</li>
+            <li><code>-output informe.html</code>: genera informe</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>💡 Recomendaciones</h2>
+        <ul>
+            <li>Comienza siempre con escaneos básicos.</li>
+            <li>Identifica puertos ocultos y servicios raros.</li>
+            <li>Guarda logs de cada escaneo.</li>
+            <li>Utiliza <code>nmap -oN resultado.txt</code> para guardar los resultados.</li>
+        </ul>
+    </section>
+        <p> <strong>© 2025 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. </strong>
+
+</body>
+</html>

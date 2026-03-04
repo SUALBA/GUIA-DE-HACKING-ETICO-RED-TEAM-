@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Tema 7: Operaciones entre Sets</title>
+  <style>
+    body { font-family: Arial, sans-serif; line-height: 1.6; padding: 20px; max-width: 900px; margin: auto; }
+    h1, h2, h3 { color: #00695c; }
+    code { background: #e0f2f1; padding: 2px 6px; border-radius: 4px; font-family: monospace; }
+    pre { background: #e0f2f1; padding: 10px; border-left: 5px solid #00695c; overflow-x: auto; }
+    .ejemplo { background-color: #b2dfdb; padding: 10px; border-left: 4px solid #26a69a; margin-bottom: 20px; }
+  </style>
+</head>
+<body>
+  <h1>Tema 7: Operaciones entre Sets</h1>
+
+  <p>Python permite realizar <strong>operaciones de conjuntos</strong> que provienen de la teoría matemática: unión, intersección, diferencia, etc. Estas son fundamentales para análisis, filtrado de información, y detección de diferencias en auditorías o escaneos de red.</p>
+
+  <h2>1. <code>union()</code> o <code>|</code></h2>
+  <p>Combina los elementos de dos conjuntos, eliminando duplicados.</p>
+  <div class="ejemplo">
+    <pre><code>a = {22, 80, 443}
+b = {21, 22, 8080}
+print(a.union(b))     # {80, 443, 21, 22, 8080}
+print(a | b)          # misma salida</code></pre>
+  </div>
+
+  <h2>2. <code>intersection()</code> o <code>&</code></h2>
+  <p>Devuelve los elementos comunes entre dos conjuntos.</p>
+  <div class="ejemplo">
+    <pre><code>comunes = a & b
+print(comunes)  # {22}</code></pre>
+  </div>
+
+  <h2>3. <code>difference()</code> o <code>-</code></h2>
+  <p>Devuelve los elementos que están en el primer set y no en el segundo.</p>
+  <div class="ejemplo">
+    <pre><code>solo_a = a - b
+print(solo_a)  # {80, 443}</code></pre>
+  </div>
+
+  <h2>4. <code>symmetric_difference()</code> o <code>^</code></h2>
+  <p>Devuelve los elementos que están en un solo conjunto, pero no en ambos.</p>
+  <div class="ejemplo">
+    <pre><code>exclusivos = a ^ b
+print(exclusivos)  # {80, 443, 21, 8080}</code></pre>
+  </div>
+
+  <h2>5. <code>issubset()</code>, <code>issuperset()</code> e <code>isdisjoint()</code></h2>
+  <ul>
+    <li><code>a.issubset(b)</code>: True si todos los elementos de <code>a</code> están en <code>b</code></li>
+    <li><code>a.issuperset(b)</code>: True si <code>a</code> contiene a <code>b</code></li>
+    <li><code>a.isdisjoint(b)</code>: True si no tienen elementos en común</li>
+  </ul>
+
+  <h2>6. Aplicación en Ciberseguridad</h2>
+  <p>Estas operaciones son extremadamente útiles para comparar resultados entre herramientas de escaneo, reglas de firewall o listas blancas/negras.</p>
+
+  <div class="ejemplo">
+    <pre><code>nmap = {22, 80, 443}
+masscan = {22, 8080}
+
+comunes = nmap & masscan           # Intersección
+solo_nmap = nmap - masscan         # Diferencia
+solo_masscan = masscan - nmap
+union_total = nmap | masscan
+
+print("Comunes:", comunes)
+print("Solo Nmap:", solo_nmap)
+print("Solo Masscan:", solo_masscan)</code></pre>
+  </div>
+
+  <p>Esto facilita la automatización de decisiones como: cerrar puertos no detectados por ambas, investigar diferencias o validar detecciones compartidas.</p>
+ <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+</body>
+</html>

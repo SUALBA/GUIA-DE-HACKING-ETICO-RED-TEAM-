@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Tema 11 - Comparación entre time y datetime</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 40px;
+      background-color: #ffffff;
+      color: #222;
+      line-height: 1.6;
+    }
+    h1, h2 {
+      color: #003366;
+    }
+    pre {
+      background-color: #f0f0f0;
+      padding: 10px;
+      border-left: 4px solid #007acc;
+      overflow-x: auto;
+    }
+    code {
+      background-color: #e1e1e1;
+      padding: 2px 4px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 8px 12px;
+      text-align: left;
+    }
+    th {
+      background-color: #e6f2ff;
+    }
+  </style>
+</head>
+<body>
+  <h1>Tema 11: Comparación entre <code>time</code> y <code>datetime</code> en Python</h1>
+
+  <p>Tanto <code>time</code> como <code>datetime</code> permiten trabajar con fechas y horas, pero tienen enfoques y utilidades diferentes. En ciberseguridad, conocer sus diferencias es clave para aplicar cada uno según el contexto.</p>
+
+  <h2>Tabla comparativa</h2>
+  <table>
+    <tr><th>Característica</th><th><code>time</code></th><th><code>datetime</code></th></tr>
+    <tr><td>Nivel</td><td>Bajo nivel (basado en timestamps)</td><td>Alto nivel (objetos legibles)</td></tr>
+    <tr><td>Unidad base</td><td>Segundos desde 1970 (UNIX)</td><td>Fecha y hora completas</td></tr>
+    <tr><td>Conversión</td><td><code>localtime()</code>, <code>gmtime()</code></td><td><code>datetime.fromtimestamp()</code></td></tr>
+    <tr><td>Precisión</td><td>Milisegundos, <code>perf_counter()</code></td><td>Microsegundos</td></tr>
+    <tr><td>Uso común</td><td>Medir tiempos, timestamps</td><td>Fechas legibles, informes</td></tr>
+    <tr><td>Soporta zonas horarias</td><td>No directamente</td><td>Sí (<code>timezone.utc</code>)</td></tr>
+  </table>
+
+  <h2>Ejemplo 1: Medición con <code>time</code></h2>
+  <pre><code>import time
+
+inicio = time.perf_counter()
+# ... ejecutar proceso ...
+time.sleep(1.5)
+fin = time.perf_counter()
+
+print("Duración:", fin - inicio, "segundos")</code></pre>
+
+  <h2>Ejemplo 2: Registro con <code>datetime</code></h2>
+  <pre><code>from datetime import datetime
+
+registro = datetime.now()
+print("Evento registrado en:", registro.strftime("%Y-%m-%d %H:%M:%S"))</code></pre>
+
+  <h2>Aplicación en ciberseguridad</h2>
+  <ul>
+    <li><strong><code>time</code></strong> se usa para medir duración de procesos, ataques por fuerza bruta, análisis de tiempo de respuesta, scripting de automatización.</li>
+    <li><strong><code>datetime</code></strong> se utiliza en generación de logs, trazabilidad, informes forenses y análisis temporal visual.</li>
+    <li>Combinar ambos permite control preciso + presentación legible.</li>
+  </ul>
+
+  <h2>Resumen</h2>
+  <ul>
+    <li>Usa <code>time</code> para precisión y métricas.</li>
+    <li>Usa <code>datetime</code> para claridad y trazabilidad.</li>
+    <li>Ambos son complementarios y esenciales en ciberseguridad profesional.</li>
+  </ul>
+   <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Listas Avanzadas en Auditoría de Seguridad - Ejemplos Prácticos</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; margin: 40px; background-color: #fdfdfd; color: #1b1b1b; line-height: 1.7; }
+    h1, h2, h3 { color: #003153; }
+    code { background: #f4f4f4; padding: 2px 6px; border-radius: 4px; font-family: monospace; }
+    pre { background: #f4f4f4; padding: 10px; border-left: 4px solid #0096c7; overflow-x: auto; border-radius: 5px; }
+    .cybersec { background-color: #e8f5e9; padding: 15px; border-left: 5px solid #2e7d32; margin-top: 20px; border-radius: 4px; }
+    section { margin-bottom: 50px; }
+  </style>
+</head>
+<body>
+  <h1>Listas Avanzadas en Scripts de Auditoría de Seguridad</h1>
+  <p>Las listas en Python permiten almacenar y manejar grandes volúmenes de datos, algo fundamental en procesos de auditoría y análisis en ciberseguridad. A continuación se presentan ejemplos avanzados aplicados a auditorías reales.</p>
+
+  <section>
+    <h2>1. Auditoría de contraseñas inseguras</h2>
+    <p>Comparación de contraseñas con listas negras obtenidas de leaks (como <code>rockyou.txt</code>):</p>
+    <pre><code># Simulación de contraseñas extraídas de una base de datos
+credenciales = ["admin", "123456", "qwerty", "P@ssw0rd"]
+leaked = ["123456", "password", "admin"]
+
+for cred in credenciales:
+    if cred in leaked:
+        print(f"❌ Contraseña comprometida: {cred}")</code></pre>
+    <div class="cybersec">🔐 Aplicación: refuerzo de políticas de credenciales en sistemas internos.</div>
+  </section>
+
+  <section>
+    <h2>2. Auditoría de IPs accediendo a servicios prohibidos</h2>
+    <pre><code>ips_detectadas = ["10.0.0.1", "192.168.1.2", "172.16.0.5"]
+ips_restringidas = ["172.16.0.5", "192.168.100.100"]
+
+alertas = [ip for ip in ips_detectadas if ip in ips_restringidas]
+print(f"IPs restringidas accediendo: {alertas}")</code></pre>
+    <div class="cybersec">🚨 Uso en Blue Team para analizar tráfico de red sospechoso.</div>
+  </section>
+
+  <section>
+    <h2>3. Detección de puertos abiertos no autorizados</h2>
+    <pre><code>puertos_abiertos = [22, 80, 443, 3306, 5900]
+puertos_permitidos = [22, 80, 443]
+puertos_prohibidos = [p for p in puertos_abiertos if p not in puertos_permitidos]
+
+for p in puertos_prohibidos:
+    print(f"⚠️ Puerto inseguro expuesto: {p}")</code></pre>
+    <div class="cybersec">🛡️ Aplicación: hardening de servidores, validación de normas de red.</div>
+  </section>
+
+  <section>
+    <h2>4. Comparación de checksums en auditorías forenses</h2>
+    <p>Verifica si un archivo fue modificado respecto a una base original.</p>
+    <pre><code>hashes_originales = ["abc123", "def456", "ghi789"]
+hashes_actuales = ["abc123", "defX56", "ghi789"]
+
+for idx, h in enumerate(hashes_actuales):
+    if h != hashes_originales[idx]:
+        print(f"🧪 Alteración detectada en archivo {idx+1}: {h}")</code></pre>
+    <div class="cybersec">🔬 Clave en análisis de integridad de archivos y herramientas antiforenses.</div>
+  </section>
+
+  <section>
+    <h2>5. Auditoría de múltiples logs: correlación simple</h2>
+    <p>Correlación entre eventos y orígenes:</p>
+    <pre><code>orígenes = ["firewall", "proxy", "antivirus"]
+eventos = ["bloqueo IP", "descarga ejecutable", "quarentena archivo"]
+
+for origen, evento in zip(orígenes, eventos):
+    print(f"{origen.upper()} reportó: {evento}")</code></pre>
+    <div class="cybersec">📊 Muy útil para correlación básica entre fuentes en un SIEM manual o en informes.</div>
+  </section>
+
+  <section>
+    <h2>6. Extracción de usuarios privilegiados</h2>
+    <p>Filtrado de usuarios por roles de riesgo:</p>
+    <pre><code>usuarios = [
+  {"user": "admin", "rol": "root"},
+  {"user": "juan", "rol": "normal"},
+  {"user": "ana", "rol": "sudo"},
+]
+
+privilegiados = [u["user"] for u in usuarios if u["rol"] in ["root", "sudo"]]
+print("Usuarios con privilegios elevados:", privilegiados)</code></pre>
+    <div class="cybersec">⚠️ Riesgo crítico en auditorías de sistemas expuestos o de producción.</div>
+  </section>
+
+  <section>
+    <h2>Conclusión</h2>
+    <p>Dominar las listas y su uso avanzado en scripts de auditoría te permitirá crear herramientas potentes para el control, filtrado y detección de anomalías, esenciales tanto para Blue como Red Team.</p>
+  </section>
+   <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+
+</body>
+</html>

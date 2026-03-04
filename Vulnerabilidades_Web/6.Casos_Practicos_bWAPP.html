@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Casos Prácticos Básicos con bWAPP</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f8f8f8;
+      color: #222;
+      max-width: 960px;
+      margin: auto;
+      padding: 20px;
+    }
+    h1, h2 {
+      color: #0c3b6e;
+    }
+    ol {
+      line-height: 1.6;
+    }
+    code {
+      background-color: #eaeaea;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    section {
+      margin-bottom: 30px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🧪 Casos Prácticos Básicos para Comenzar con bWAPP</h1>
+
+  <section>
+    <p>Aquí tienes 10 casos típicos para practicar con bWAPP desde un nivel básico:</p>
+    <ol>
+      <li>
+        <strong>SQL Injection (GET/Search)</strong><br>
+        - Inicia sesión como <code>bee / bug</code>.<br>
+        - Selecciona esta vulnerabilidad y elige seguridad <strong>Low</strong>.<br>
+        - Prueba con: <code>' OR '1'='1</code>
+      </li>
+      <li>
+        <strong>Cross-Site Scripting (Reflected)</strong><br>
+        - Prueba el siguiente payload en un campo de entrada:<br>
+        <code>&lt;script&gt;alert('XSS')&lt;/script&gt;</code>
+      </li>
+      <li>
+        <strong>HTML Injection</strong><br>
+        - Introduce:<br>
+        <code>&lt;h1&gt;Hackeado&lt;/h1&gt;</code><br>
+        - Observa cómo se inyecta HTML en la página.
+      </li>
+      <li>
+        <strong>Command Injection</strong><br>
+        - Introduce:<br>
+        <code>127.0.0.1; ls -la</code><br>
+        - Evalúa si el sistema ejecuta comandos arbitrarios.
+      </li>
+      <li>
+        <strong>File Inclusion (Local)</strong><br>
+        - Intenta acceder a archivos sensibles:<br>
+        <code>../../../../etc/passwd</code>
+      </li>
+      <li>
+        <strong>Cross-Site Request Forgery (CSRF)</strong><br>
+        - Cambia la contraseña desde un formulario simulado y revisa si hay protección.
+      </li>
+      <li>
+        <strong>Broken Authentication</strong><br>
+        - Intenta acceder a páginas sin autenticar.<br>
+        - Observa si la sesión sigue activa.
+      </li>
+      <li>
+        <strong>Security Misconfiguration</strong><br>
+        - Cambia el nivel de seguridad y accede a zonas críticas.<br>
+        - Observa cómo varía el comportamiento.
+      </li>
+      <li>
+        <strong>Insecure CAPTCHA</strong><br>
+        - Intenta omitir o manipular el CAPTCHA.<br>
+        - Usa herramientas como Burp Suite para interceptar la petición.
+      </li>
+      <li>
+        <strong>XML Injection</strong><br>
+        - Prueba campos con:<br>
+        <code>&lt;user&gt;test&lt;/user&gt;</code><br>
+        - Evalúa si se procesan como XML.
+      </li>
+    </ol>
+  </section>
+      <p> <strong>© 2025 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. </strong>
+
+</body>
+</html>

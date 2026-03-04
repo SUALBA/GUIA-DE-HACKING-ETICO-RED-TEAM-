@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>1.11 Explotación y post-explotación (nivel conceptual + enfoque de informe)</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#0f1a2d;
+      --text:#e8eefc;
+      --muted:#a9b7d6;
+      --accent:#7dd3fc;
+      --accent2:#a78bfa;
+      --border:rgba(255,255,255,.10);
+      --codebg:#081024;
+      --ok:#34d399;
+      --warn:#fbbf24;
+      --bad:#fb7185;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
+      background: radial-gradient(1200px 800px at 20% 0%, rgba(125,211,252,.12), transparent 60%),
+                  radial-gradient(900px 600px at 90% 20%, rgba(167,139,250,.10), transparent 60%),
+                  var(--bg);
+      color:var(--text);
+      line-height:1.7;
+    }
+    .container{max-width:1120px; margin:0 auto; padding:28px 18px 110px;}
+    header{
+      padding:22px 18px;
+      background: linear-gradient(135deg, rgba(125,211,252,.12), rgba(167,139,250,.10));
+      border:1px solid var(--border);
+      border-radius:18px;
+      box-shadow: 0 12px 26px rgba(0,0,0,.25);
+    }
+    h1{margin:0 0 6px; font-size:1.95rem; letter-spacing:.2px;}
+    .subtitle{margin:0; color:var(--muted); font-size:1rem;}
+    .tagrow{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;}
+    .tag{
+      border:1px solid var(--border);
+      background: rgba(15,26,45,.55);
+      padding:6px 10px;
+      border-radius:999px;
+      color:var(--muted);
+      font-size:.85rem;
+    }
+
+    section{
+      margin-top:18px;
+      padding:18px;
+      background: rgba(15,26,45,.65);
+      border:1px solid var(--border);
+      border-radius:16px;
+    }
+    h2{margin:0 0 10px; font-size:1.3rem;}
+    h3{margin:16px 0 8px; font-size:1.1rem;}
+    h4{margin:14px 0 6px; font-size:1.0rem; color:#dfe8ff;}
+    p{margin:10px 0; color:var(--text);}
+    ul,ol{margin:10px 0 10px 20px; color:var(--text);}
+    li{margin:6px 0;}
+    .muted{color:var(--muted)}
+
+    .callout{
+      border-left:4px solid var(--accent);
+      background: rgba(8,16,36,.65);
+      padding:12px 12px 12px 14px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      margin:12px 0;
+    }
+    .callout.warn{border-left-color: var(--warn);}
+    .callout.ok{border-left-color: var(--ok);}
+    .callout.bad{border-left-color: var(--bad);}
+
+    pre{
+      margin:12px 0;
+      background: var(--codebg);
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:12px 14px;
+      overflow:auto;
+    }
+    code{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;}
+
+    .grid{display:grid; gap:12px;}
+    @media(min-width:980px){ .grid.two{grid-template-columns: 1fr 1fr;} }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      margin-top:10px;
+      overflow:hidden;
+      border-radius:14px;
+      border:1px solid var(--border);
+    }
+    th, td{
+      padding:10px 12px;
+      border-bottom:1px solid var(--border);
+      vertical-align:top;
+    }
+    th{
+      text-align:left;
+      background: rgba(8,16,36,.75);
+      color: var(--muted);
+      font-weight:800;
+    }
+    tr:last-child td{border-bottom:none;}
+    .pill{
+      display:inline-block;
+      padding:3px 8px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background: rgba(8,16,36,.65);
+      color:var(--muted);
+      font-size:.85rem;
+      margin-right:6px;
+      margin-top:6px;
+      white-space:nowrap;
+    }
+    .hr{height:1px; background: var(--border); margin:16px 0;}
+    .box{
+      background: rgba(8,16,36,.55);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin: 12px 0;
+    }
+    .mini{font-size:.95rem; color:var(--muted);}
+    .step{
+      padding:10px 12px;
+      border:1px solid var(--border);
+      border-radius:14px;
+      background: rgba(12,23,48,.65);
+      margin:10px 0;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <h1>1.11 Explotación y post-explotación (a nivel conceptual)</h1>
+      <p class="subtitle">
+        Definiciones claras, objetivos reales en pentesting y cómo documentar evidencia + mitigaciones
+        sin entrar en instrucciones ofensivas. Enfoque “máster”: control, ética y trazabilidad.
+      </p>
+      <div class="tagrow">
+        <span class="tag">Explotación = demostrar impacto</span>
+        <span class="tag">Post-explotación = medir alcance</span>
+        <span class="tag">Evidencias</span>
+        <span class="tag">Limpieza / no persistencia</span>
+        <span class="tag">Mitigaciones</span>
+      </div>
+    </header>
+
+    <section id="por-que-este-tema">
+      <h2>Por qué este tema es crucial</h2>
+      <p>
+        En pentesting serio, “encontrar rutas” o “ver un 200/403/500” es solo el comienzo.
+        Lo que convierte un hallazgo en un resultado profesional es:
+      </p>
+      <ul>
+        <li><strong>Demostrar impacto</strong> de forma controlada (explotación).</li>
+        <li><strong>Medir alcance real</strong> y recopilar evidencia sin causar daño (post-explotación).</li>
+        <li><strong>Documentar</strong> con trazabilidad: qué se hizo, qué se observó, qué riesgo existe y cómo mitigarlo.</li>
+      </ul>
+
+      <div class="callout ok">
+        <strong>Idea clave:</strong> explotación y post-explotación NO son “hacer cosas por hacer”.
+        Son pasos metodológicos para convertir una hipótesis en una evidencia de riesgo.
+      </div>
+    </section>
+
+    <section id="definiciones">
+      <h2>1) Definición de explotación: “demostrar impacto”</h2>
+
+      <p>
+        <strong>Explotación</strong> es el proceso de <strong>validar de forma práctica</strong> que un fallo identificado
+        puede utilizarse para causar un impacto real (aunque sea mínimo y controlado) en el contexto autorizado del lab.
+      </p>
+
+      <div class="grid two">
+        <div class="box">
+          <h3 style="margin-top:0;">Qué NO es explotación</h3>
+          <ul>
+            <li>No es “romper por romper”.</li>
+            <li>No es “entrar a cualquier precio”.</li>
+            <li>No es un show de herramientas.</li>
+            <li>No es ejecutar acciones destructivas o irreversibles.</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3 style="margin-top:0;">Qué SÍ es explotación (bien hecha)</h3>
+          <ul>
+            <li>Demostrar impacto <strong>mínimo suficiente</strong> (principio de mínima intrusión).</li>
+            <li>Producir <strong>evidencia verificable</strong> (capturas, status, cambios observables controlados).</li>
+            <li>Respetar <strong>alcance</strong> y <strong>reglas</strong> del entorno (lab).</li>
+            <li>Permitir que el cliente/profesor entienda “qué podría pasar”.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>Ejemplos de “impacto” (conceptuales, sin instrucciones ofensivas)</h3>
+      <p class="muted">
+        Impacto no significa necesariamente “control total”. Puede ser algo pequeño pero significativo:
+      </p>
+      <ul>
+        <li><strong>Lectura no autorizada</strong> de información que debería estar protegida (confidencialidad).</li>
+        <li><strong>Modificación no autorizada</strong> de un dato de prueba (integridad) de forma reversible.</li>
+        <li><strong>Acceso a función restringida</strong> por rol (autorización) que no debería estar disponible.</li>
+        <li><strong>Demostración de debilidad</strong> (p. ej., misconfiguración) con evidencia reproducible.</li>
+      </ul>
+
+      <div class="callout warn">
+        <strong>Principio profesional:</strong> se demuestra el impacto “mínimo suficiente”.
+        Si con una evidencia pequeña ya queda claro el riesgo, no hace falta escalar.
+      </div>
+    </section>
+
+    <section id="postex">
+      <h2>2) Definición de post-explotación: “medir alcance, evidencias, limpieza”</h2>
+
+      <p>
+        <strong>Post-explotación</strong> es lo que haces <strong>después</strong> de demostrar impacto inicial, para comprender:
+      </p>
+      <ul>
+        <li><strong>Hasta dónde llega el acceso</strong> (alcance real).</li>
+        <li><strong>Qué información queda expuesta</strong> y con qué permisos.</li>
+        <li><strong>Qué evidencias</strong> puedes recopilar para el informe.</li>
+        <li><strong>Cómo dejar el entorno limpio</strong> (sin persistencia ni cambios innecesarios).</li>
+      </ul>
+
+      <div class="callout ok">
+        <strong>Traducción simple:</strong>
+        Explotación responde “¿se puede?”.
+        Post-explotación responde “¿qué implica y hasta dónde llega?”.
+      </div>
+
+      <h3>Qué incluye la post-explotación en un enfoque ético y controlado</h3>
+      <div class="grid two">
+        <div class="box">
+          <h4>Medir alcance (Scope &amp; Impact)</h4>
+          <ul>
+            <li>Confirmar el <strong>nivel de permisos</strong> logrado (usuario, rol, privilegios).</li>
+            <li>Identificar <strong>activos accesibles</strong> (páginas, datos de prueba, configuraciones).</li>
+            <li>Determinar si hay <strong>movimiento lateral</strong> posible (en lab, si está en alcance).</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h4>Evidencias (Evidence &amp; Traceability)</h4>
+          <ul>
+            <li>Capturas de pantalla o logs de requests/responses.</li>
+            <li>Registro de rutas/acciones realizadas y resultado observable.</li>
+            <li>Marcadores no sensibles: IDs, timestamps, nombres “redactados”.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="grid two">
+        <div class="box">
+          <h4>Minimizar huella (Safety)</h4>
+          <ul>
+            <li>No crear persistencia si no está autorizado.</li>
+            <li>No alterar datos reales; usar “datos de prueba”.</li>
+            <li>No descargar contenido sensible innecesario.</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h4>Limpieza (Cleanup)</h4>
+          <ul>
+            <li>Revertir cambios de prueba (si los hubo).</li>
+            <li>Eliminar artefactos temporales del lab (si aplica y está permitido).</li>
+            <li>Documentar exactamente qué se cambió para poder revertirlo.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout warn">
+        <strong>En entornos reales:</strong> post-explotación puede incluir coordinación con el cliente, ventanas de mantenimiento,
+        y requisitos legales. En lab, el objetivo es didáctico y controlado.
+      </div>
+    </section>
+
+    <section id="documentacion">
+      <h2>3) Enfoque de documentación y mitigaciones (sin instrucciones ofensivas)</h2>
+      <p>
+        Esta sección es de gran interes, y demuestra madurez: no solo “qué pasó”, sino “por qué importa”
+        y “cómo se corrige”.
+      </p>
+
+      <h3>Qué documentación debe existir (checklist)</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Elemento</th>
+            <th>Qué incluye</th>
+            <th>Por qué importa</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Resumen</strong></td>
+            <td>Qué se confirmó y a qué afecta</td>
+            <td>Permite entender el riesgo en 15 segundos</td>
+          </tr>
+          <tr>
+            <td><strong>Reproducción</strong></td>
+            <td>Pasos generales + precondiciones (sin secretos)</td>
+            <td>Repetible por terceros (profe/equipo)</td>
+          </tr>
+          <tr>
+            <td><strong>Evidencias</strong></td>
+            <td>Status/headers, capturas, logs, diferencias “antes/después”</td>
+            <td>Evita dudas: “esto pasó de verdad”</td>
+          </tr>
+          <tr>
+            <td><strong>Impacto</strong></td>
+            <td>Confidencialidad/Integridad/Disponibilidad + ejemplos</td>
+            <td>Justifica severidad</td>
+          </tr>
+          <tr>
+            <td><strong>Clasificación</strong></td>
+            <td>OWASP Top 10 / severidad / probabilidad</td>
+            <td>Estandariza el informe</td>
+          </tr>
+          <tr>
+            <td><strong>Mitigación</strong></td>
+            <td>Medidas concretas (config, código, permisos)</td>
+            <td>Hace el informe accionable</td>
+          </tr>
+          <tr>
+            <td><strong>Verificación (re-test)</strong></td>
+            <td>Cómo comprobar que se arregló</td>
+            <td>Cierra el ciclo profesional</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Plantilla de informe para explotación/post-explotación (copiable)</h3>
+      <pre><code><strong>Título del hallazgo:</strong>
+<strong>Contexto:</strong> (público/autenticado, rol, endpoint afectado)
+<strong>Resumen:</strong>
+<strong>Evidencia:</strong> (capturas, logs, status, headers)
+<strong>Impacto demostrado:</strong> (mínimo suficiente)
+<strong>Alcance observado:</strong> (qué se pudo ver/hacer)
+<strong>Clasificación:</strong> (OWASP + severidad)
+<strong>Recomendación:</strong> (mitigación concreta)
+<strong>Verificación:</strong> (cómo re-testear)
+<strong>Notas de limpieza:</strong> (qué se cambió y cómo se revirtió)</code></pre>
+
+      <div class="callout ok">
+        <strong>Consejo de oro:</strong> cuando describas “impacto demostrado”, elige algo pequeño pero incontestable.
+        Eso es mucho más profesional que intentar “ir a lo máximo”.
+      </div>
+    </section>
+
+    <section id="mapeo-fases">
+      <h2>4) Relación con PTES/OWASP Testing Guide (dónde encaja esto)</h2>
+      <p>
+        En la metodología completa:
+      </p>
+      <ul>
+        <li>Discovery/Enumeration te da el mapa (lo que has hecho con ferox/gobuster).</li>
+        <li>Evaluación prioriza hipótesis de fallo (OWASP Top 10, severidad).</li>
+        <li><strong>Explotación</strong> confirma impacto real (validación práctica).</li>
+        <li><strong>Post-explotación</strong> mide alcance, evidencia y limpieza (sin pasarse del alcance).</li>
+        <li>Reporting transforma todo en un entregable: “riesgo + evidencia + mitigación”.</li>
+      </ul>
+
+      <div class="callout warn">
+        <strong>Mensaje profesional:</strong> si no estás autorizado a explotar o no es necesario en este módulo,
+        se puede cerrar el informe con “riesgo probable” + “evidencia de superficie” + “recomendaciones”.
+      </div>
+    </section>
+
+    <section id="ejemplo-conceptual">
+      <h2>5) Ejemplo conceptual aplicado a tu tipo de hallazgos (sin entrar en técnicas ofensivas)</h2>
+      <p class="muted">
+        Ejemplos basados en tus hallazgos típicos (directory listing, backups, rutas sensibles).
+        Ajusta a lo que realmente observaste en el lab.
+      </p>
+
+      <div class="box">
+        <h3 style="margin-top:0;">Caso A — Misconfiguración (A05): directory listing</h3>
+        <ul>
+          <li><strong>Explotación (demostrar impacto):</strong> demostrar que un tercero puede ver listados de archivos y acceder a recursos no previstos.</li>
+          <li><strong>Post-explotación (medir alcance):</strong> medir cuántos directorios presentan listado, qué tipos de ficheros aparecen (PDF, backup, etc.) y documentar evidencia.</li>
+          <li><strong>Limpieza:</strong> no requiere cambios; solo registrar pruebas y no descargar contenido sensible innecesario.</li>
+          <li><strong>Mitigación:</strong> deshabilitar autoindex y controlar permisos/rutas públicas.</li>
+        </ul>
+      </div>
+
+      <div class="box">
+        <h3 style="margin-top:0;">Caso B — Misconfiguración (A05): backups expuestos (.bak)</h3>
+        <ul>
+          <li><strong>Explotación (demostrar impacto):</strong> demostrar que el archivo existe y es accesible (sin revelar secretos en el informe).</li>
+          <li><strong>Post-explotación (medir alcance):</strong> localizar otros backups similares y evaluar riesgo potencial por tipo (configuración, db dumps, etc.).</li>
+          <li><strong>Limpieza:</strong> no crear copias ni persistencia; evitar exfiltración innecesaria.</li>
+          <li><strong>Mitigación:</strong> retirar backups del webroot + bloquear extensiones sensibles.</li>
+        </ul>
+      </div>
+
+      <div class="box">
+        <h3 style="margin-top:0;">Caso C — Acceso (A01, si se confirma): ruta sensible accesible indebidamente</h3>
+        <ul>
+          <li><strong>Explotación (demostrar impacto):</strong> confirmar que un usuario no autorizado accede a una función restringida (demostración mínima).</li>
+          <li><strong>Post-explotación (medir alcance):</strong> comprobar qué más se puede hacer con ese rol (sin exceder el alcance).</li>
+          <li><strong>Limpieza:</strong> revertir cualquier acción de prueba; registrar lo ejecutado.</li>
+          <li><strong>Mitigación:</strong> enforce server-side de permisos, deny-by-default, RBAC.</li>
+        </ul>
+      </div>
+
+      <div class="callout ok">
+        <strong>La idea:</strong> incluso sin “hacer explotación avanzada”, puedes documentar el impacto de forma controlada
+        y explicar el alcance real de lo observado. Eso es profesional.
+      </div>
+    </section>
+
+    <section id="cierre">
+      <h2>Cierre (lo que debes quedarte)</h2>
+      <ul>
+        <li><strong>Explotación</strong> = demostrar impacto real, mínimo y controlado.</li>
+        <li><strong>Post-explotación</strong> = medir alcance, recopilar evidencias y dejar el entorno limpio.</li>
+        <li>La parte más valiosa es <strong>documentar</strong>: evidencia + riesgo + mitigación + verificación.</li>
+        <li>En un dossier serio, la ética y el control (no persistencia, no daño) forman parte de la calidad técnica.</li>
+      </ul>
+
+      <div class="callout ok">
+        <strong>Frase final para el dossier:</strong>
+        “Las fases de explotación y post-explotación se abordan con el principio de mínima intrusión,
+        orientadas a demostrar impacto y medir alcance con evidencias reproducibles, cerrando con recomendaciones
+        y criterios de verificación de mitigaciones.”
+      </div>
+    </section>
+          <p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+
+
+  </div>
+</body>
+</html>

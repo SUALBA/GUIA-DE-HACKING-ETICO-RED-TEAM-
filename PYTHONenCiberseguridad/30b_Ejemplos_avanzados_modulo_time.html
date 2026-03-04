@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Tema 6B - Ejemplos avanzados con el módulo time</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 40px;
+      background-color: #fdfdfd;
+      color: #222;
+      line-height: 1.6;
+    }
+    h1, h2, h3 {
+      color: #003366;
+    }
+    pre {
+      background-color: #f0f0f0;
+      padding: 10px;
+      border-left: 4px solid #007acc;
+      overflow-x: auto;
+    }
+    code {
+      background-color: #e1e1e1;
+      padding: 2px 4px;
+    }
+    .nota {
+      background-color: #e8f4ff;
+      padding: 10px;
+      border-left: 4px solid #005a9c;
+      margin: 20px 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>Tema 6B: Ejemplos Avanzados del módulo <code>time</code> en Python</h1>
+
+  <p>Este documento amplía el Tema 6, proporcionando ejemplos funcionales para dominar el uso del módulo <code>time</code>, con enfoque en automatización y análisis en ciberseguridad.</p>
+
+  <h2>1. <code>time.time()</code>: Obtener timestamps actuales</h2>
+
+  <h3>Ejemplo 1: Registrar un evento</h3>
+  <pre><code>import time
+
+inicio = time.time()
+print("Evento registrado en:", inicio)</code></pre>
+
+  <h3>Ejemplo 2: Comparar tiempos entre dos procesos</h3>
+  <pre><code>import time
+
+inicio = time.time()
+# Simulamos un proceso
+for i in range(1000000):
+    pass
+fin = time.time()
+print("Tiempo de ejecución:", fin - inicio, "segundos")</code></pre>
+
+  <div class="nota">
+    <strong>Aplicación en ciberseguridad:</strong> útil para medir cuánto tarda un escaneo, un script de análisis de logs, o detectar procesos sospechosos que consumen tiempo anormalmente alto.
+  </div>
+
+  <h2>2. <code>time.sleep()</code>: Pausar ejecución</h2>
+
+  <h3>Ejemplo 1: Esperar entre pasos de un proceso</h3>
+  <pre><code>import time
+
+print("Esperando 3 segundos...")
+time.sleep(3)
+print("Continuando ejecución")</code></pre>
+
+  <h3>Ejemplo 2: Ataque de fuerza bruta espaciado</h3>
+  <pre><code>import time
+
+for intento in range(5):
+    print(f"Intento {intento+1} de acceso")
+    time.sleep(2)  # Evita ser detectado como ataque rápido</code></pre>
+
+  <div class="nota">
+    <strong>Aplicación en ciberseguridad:</strong> permite espaciar comandos automatizados en pruebas de penetración o evadir detección por IDS.
+  </div>
+
+  <h2>3. <code>time.gmtime()</code>: Tiempo en formato UTC</h2>
+
+  <h3>Ejemplo 1: Ver fecha y hora global</h3>
+  <pre><code>import time
+
+gmt = time.gmtime()
+print("Hora UTC:", gmt.tm_hour, ":", gmt.tm_min)</code></pre>
+
+  <h3>Ejemplo 2: Usar <code>gmtime()</code> con <code>strftime()</code></h3>
+  <pre><code>import time
+
+utc_formateado = time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime())
+print("Hora UTC legible:", utc_formateado)</code></pre>
+
+  <h2>4. <code>time.strftime()</code>: Formateo de fechas legibles</h2>
+
+  <h3>Ejemplo 1: Fecha actual para log</h3>
+  <pre><code>import time
+
+log = f"registro_{time.strftime('%Y%m%d_%H%M%S')}.txt"
+print("Nombre de archivo generado:", log)</code></pre>
+
+  <h3>Ejemplo 2: Encabezado de reporte</h3>
+  <pre><code>import time
+
+print("Reporte generado el:", time.strftime("%A, %d de %B de %Y"))</code></pre>
+
+  <h2>5. BONUS: <code>time.perf_counter()</code> vs <code>time.time()</code></h2>
+  <p><code>perf_counter()</code> es más preciso para mediciones de duración de código (alta resolución).</p>
+
+  <pre><code>import time
+
+inicio = time.perf_counter()
+# Código a medir
+for i in range(500000):
+    pass
+fin = time.perf_counter()
+print(f"Duración precisa: {fin - inicio:.6f} segundos")</code></pre>
+
+  <div class="nota">
+    <strong>Recomendación:</strong> usar <code>perf_counter()</code> para pruebas de rendimiento, scripts de detección de anomalías o microanálisis forense.
+  </div>
+
+  <h2>Resumen Final</h2>
+  <ul>
+    <li><code>time.time()</code>: marca temporal para logs.</li>
+    <li><code>sleep()</code>: pausar scripts para automatización controlada.</li>
+    <li><code>gmtime()</code>: UTC estándar para comparación entre sistemas.</li>
+    <li><code>strftime()</code>: generar formatos legibles para informes.</li>
+    <li><code>perf_counter()</code>: medición precisa de procesos críticos.</li>
+  </ul>
+
+  <p>Dominar estas funciones te da ventaja en scripting, análisis de logs, pruebas automatizadas y creación de herramientas propias en ciberseguridad profesional.</p>
+ <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+</body>
+</html>

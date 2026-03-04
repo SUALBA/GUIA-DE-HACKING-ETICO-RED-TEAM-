@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Enumeración SMB y Acceso RDP en Laboratorio | Guía Profesional</title>
+<style>
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background-color: #0f172a;
+    color: #e2e8f0;
+    margin: 0;
+    padding: 40px;
+    line-height: 1.6;
+}
+h1, h2, h3 {
+    color: #38bdf8;
+}
+.section {
+    margin-bottom: 40px;
+}
+.code {
+    background-color: #1e293b;
+    padding: 15px;
+    border-radius: 8px;
+    font-family: monospace;
+    color: #facc15;
+    overflow-x: auto;
+}
+.note {
+    background-color: #1e293b;
+    border-left: 5px solid #38bdf8;
+    padding: 15px;
+    margin-top: 15px;
+}
+.warning {
+    background-color: #1e293b;
+    border-left: 5px solid #ef4444;
+    padding: 15px;
+    margin-top: 15px;
+}
+.footer {
+    margin-top: 60px;
+    font-size: 14px;
+    color: #94a3b8;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🔎 Enumeración SMB y Acceso RDP en Laboratorio</h1>
+<p>Guía práctica profesional para analistas en formación – Reconocimiento y validación de servicios Windows en entorno controlado.</p>
+
+<div class="section">
+<h2>1️⃣ Identificación del Servicio SMB</h2>
+
+<p>El primer paso en un laboratorio de ciberseguridad es identificar servicios expuestos.</p>
+
+<div class="code">
+nmap -p445 --script smb-vuln-ms17-010 192.168.122.214
+</div>
+
+<p>Resultados clave:</p>
+<ul>
+<li>Puerto 445 abierto</li>
+<li>Windows 7 detectado</li>
+<li>Vulnerable a MS17-010</li>
+</ul>
+
+<div class="note">
+MS17-010 corresponde a la vulnerabilidad explotada por EternalBlue y WannaCry (CVE-2017-0143).
+</div>
+</div>
+
+<div class="section">
+<h2>2️⃣ Enumeración de Usuarios vía SMB</h2>
+
+<p>Intento mediante Nmap:</p>
+
+<div class="code">
+nmap --script smb-enum-users 192.168.122.214
+</div>
+
+<p>Resultado:</p>
+
+<div class="code">
+STATUS_ACCESS_DENIED
+</div>
+
+<h3>¿Qué significa?</h3>
+<p>El sistema no permite enumeración anónima (Null Session).</p>
+
+<div class="note">
+La política RestrictAnonymous impide listar usuarios sin credenciales válidas.
+</div>
+</div>
+
+<div class="section">
+<h2>3️⃣ Enumeración con CrackMapExec</h2>
+
+<div class="code">
+crackmapexec --verbose smb 192.168.122.214 --users
+</div>
+
+<p>CrackMapExec intenta enumeración vía RPC usando sesión nula si no se proporcionan credenciales.</p>
+
+<p>Si devuelve acceso denegado:</p>
+
+<ul>
+<li>La enumeración anónima está bloqueada</li>
+<li>Se requieren credenciales válidas</li>
+<li>El sistema está parcialmente endurecido</li>
+</ul>
+</div>
+
+<div class="section">
+<h2>4️⃣ Validación de Acceso vía RDP</h2>
+
+<p>Comprobación del puerto RDP:</p>
+
+<div class="code">
+nmap -p3389 192.168.122.214
+</div>
+
+<p>Intento de autenticación:</p>
+
+<div class="code">
+xfreerdp3 /u:test /p:test /v:192.168.122.214
+</div>
+
+<h3>¿Qué estamos haciendo aquí?</h3>
+
+<ul>
+<li>Intento de acceso directo al escritorio remoto</li>
+<li>Validación de credenciales conocidas o débiles</li>
+<li>Confirmación de superficie de ataque activa</li>
+</ul>
+
+<div class="warning">
+⚠️ Solo debe realizarse en entornos controlados y autorizados.
+</div>
+</div>
+
+<div class="section">
+<h2>5️⃣ Flujo Profesional de Reconocimiento</h2>
+
+<ol>
+<li>Escaneo de puertos</li>
+<li>Identificación de servicios</li>
+<li>Enumeración (usuarios, grupos, shares)</li>
+<li>Validación de credenciales</li>
+<li>Evaluación de vulnerabilidades</li>
+</ol>
+
+<p>Bloquear enumeración anónima NO significa que el sistema sea seguro. En este caso sigue siendo vulnerable a MS17-010.</p>
+</div>
+
+<div class="section">
+<h2>6️⃣ Conceptos Clave para Examen</h2>
+
+<ul>
+<li><strong>Null Session:</strong> Conexión SMB sin autenticación.</li>
+<li><strong>RestrictAnonymous:</strong> Política que bloquea enumeración sin credenciales.</li>
+<li><strong>MS17-010:</strong> Vulnerabilidad crítica en SMBv1.</li>
+<li><strong>Enumeración:</strong> Fase de reconocimiento activo.</li>
+<li><strong>RDP:</strong> Protocolo de acceso remoto (puerto 3389).</li>
+</ul>
+</div>
+
+<div class="footer">
+Contenido educativo para práctica en laboratorio.<br>
+Desarrollado para formación en análisis defensivo y comprensión de superficie de ataque Windows.
+<p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+</div>
+
+</body>
+</html>

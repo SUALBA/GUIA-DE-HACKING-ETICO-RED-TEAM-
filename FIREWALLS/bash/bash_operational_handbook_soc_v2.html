@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bash Operational Handbook · SOC Edition</title>
+
+<style>
+:root {
+  --bg:#0b1020;
+  --sidebar:#0f172a;
+  --card:#111827;
+  --accent:#00ff88;
+  --accent2:#38bdf8;
+  --text:#e5e7eb;
+  --soft:#9ca3af;
+  --border:#1f2937;
+}
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  font-family:"Fira Code", monospace;
+  background:var(--bg);
+  color:var(--text);
+  display:flex;
+}
+
+aside {
+  width:280px;
+  background:var(--sidebar);
+  padding:25px;
+  border-right:1px solid var(--border);
+  height:100vh;
+  position:fixed;
+  overflow-y:auto;
+}
+
+aside h2 {
+  color:var(--accent);
+  font-size:1rem;
+  margin-bottom:20px;
+}
+
+aside a {
+  display:block;
+  color:var(--soft);
+  text-decoration:none;
+  font-size:0.85rem;
+  margin-bottom:8px;
+}
+
+aside a:hover { color:var(--accent); }
+
+main {
+  margin-left:280px;
+  padding:40px;
+  width:100%;
+}
+
+section { margin-bottom:60px; }
+
+h1 { color:var(--accent); font-size:1.9rem; }
+
+h2 { color:var(--accent2); margin-top:30px; }
+
+.card {
+  background:var(--card);
+  border:1px solid var(--border);
+  padding:18px;
+  border-radius:10px;
+  margin-top:15px;
+}
+
+pre {
+  background:#0f172a;
+  padding:15px;
+  border-radius:8px;
+  overflow-x:auto;
+  font-size:0.85rem;
+}
+
+ul { line-height:1.6; }
+
+footer {
+  margin-top:80px;
+  font-size:0.75rem;
+  color:var(--soft);
+  border-top:1px solid var(--border);
+  padding-top:15px;
+}
+</style>
+</head>
+<body>
+
+<aside>
+<h2>Operational Handbook</h2>
+<a href="#filosofia">01 · Filosofía Ingeniería Bash</a>
+<a href="#arquitectura">02 · Arquitectura de Script Profesional</a>
+<a href="#seguridad">03 · Seguridad & Hardening</a>
+<a href="#logging">04 · Logging & Observabilidad</a>
+<a href="#errores">05 · Gestión de Errores Real</a>
+<a href="#parsing">06 · Parsing Avanzado</a>
+<a href="#automatizacion">07 · Automatización SOC</a>
+<a href="#devops">08 · Integración DevOps / CI</a>
+<a href="#antipatrones">09 · Anti-Patterns Explicados</a>
+<a href="#plantilla">10 · Plantilla Oficial Corporativa</a>
+</aside>
+
+<main>
+
+<section>
+<h1>Bash Operational Handbook · SOC Edition</h1>
+<p>
+Documento interno para equipos SecOps, Blue Team y DevSecOps.
+Este manual define estándares de scripting Bash en entornos críticos.
+No es una guía básica: es un estándar de ingeniería.
+</p>
+</section>
+
+<section id="filosofia">
+<h2>01 · Filosofía de Ingeniería Bash</h2>
+<div class="card">
+<p>
+Bash no es solo “un script rápido”. En producción es una herramienta de automatización crítica.
+Un script mal escrito puede borrar sistemas, exponer datos o romper pipelines CI.
+</p>
+
+<ul>
+<li>Todo script debe ser idempotente cuando sea posible.</li>
+<li>Todo script debe fallar de forma explícita.</li>
+<li>Todo script debe validar entrada.</li>
+<li>Todo script debe registrar lo que hace.</li>
+<li>Todo script debe ser auditable.</li>
+</ul>
+
+<pre><code>#!/usr/bin/env bash
+set -euo pipefail
+IFS=$'\n\t'</code></pre>
+
+<p>
+Esto activa modo estricto:
+- -e → salir si hay error
+- -u → error si variable no definida
+- pipefail → falla si falla cualquier comando en un pipe
+</p>
+</div>
+</section>
+
+<section id="arquitectura">
+<h2>02 · Arquitectura Profesional de Scripts</h2>
+
+<div class="card">
+<p>
+Separar responsabilidades es obligatorio.
+</p>
+
+<pre><code>project/
+ ├── bin/
+ ├── lib/
+ ├── logs/
+ ├── config/
+ └── tests/</code></pre>
+
+<p>
+Nunca mezclar lógica, configuración y ejecución en un solo bloque.
+</p>
+</div>
+
+<div class="card">
+<h3>Patrón main()</h3>
+<pre><code>main() {
+  validate_args "$@"
+  run_task
+}
+
+if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
+  main "$@"
+fi</code></pre>
+</div>
+</section>
+
+<section id="seguridad">
+<h2>03 · Seguridad & Hardening</h2>
+
+<div class="card">
+<h3>Uso seguro de variables</h3>
+<pre><code>rm -rf "$dir"</code></pre>
+
+<p>
+Nunca:
+rm -rf $dir
+</p>
+</div>
+
+<div class="card">
+<h3>Archivos temporales seguros</h3>
+<pre><code>tmpfile=$(mktemp)
+trap 'rm -f "$tmpfile"' EXIT</code></pre>
+</div>
+
+<div class="card">
+<h3>Validación estricta</h3>
+<pre><code>if [[ ! "$input" =~ ^[a-zA-Z0-9_-]+$ ]]; then
+  echo "Input inválido"
+  exit 1
+fi</code></pre>
+</div>
+</section>
+
+<section id="logging">
+<h2>04 · Logging & Observabilidad</h2>
+
+<div class="card">
+<pre><code>log() {
+  echo "[$(date +%F_%T)] [$1] $2"
+}
+
+log INFO "Inicio del script"
+log ERROR "Fallo conexión"</code></pre>
+
+<p>
+Nunca uses echo suelto en scripts críticos.
+Todo debe estar logueado.
+</p>
+</div>
+</section>
+
+<section id="errores">
+<h2>05 · Gestión Profesional de Errores</h2>
+
+<div class="card">
+<pre><code>if ! curl -s https://api.example.com &gt;/dev/null; then
+  log ERROR "API no disponible"
+  exit 1
+fi</code></pre>
+
+<p>
+Nunca ignores códigos de salida.
+</p>
+</div>
+</section>
+
+<section id="parsing">
+<h2>06 · Parsing Avanzado</h2>
+
+<div class="card">
+<pre><code>grep "Failed password" /var/log/auth.log \
+ | awk '{print $(NF-3)}' \
+ | sort | uniq -c | sort -nr | head</code></pre>
+
+<p>
+Esto permite detectar intentos de fuerza bruta.
+</p>
+</div>
+</section>
+
+<section id="automatizacion">
+<h2>07 · Automatización SOC</h2>
+
+<div class="card">
+<pre><code>for ip in $(cat suspicious_ips.txt); do
+  ufw deny from "$ip"
+  log INFO "Bloqueada IP $ip"
+done</code></pre>
+</div>
+
+</section>
+
+<section id="devops">
+<h2>08 · DevOps & CI/CD</h2>
+
+<div class="card">
+<pre><code>if [[ "${CI:-false}" == "true" ]]; then
+  log INFO "Ejecutando en pipeline"
+fi</code></pre>
+
+<p>
+Integrar scripts en GitHub Actions / GitLab CI exige control estricto de errores.
+</p>
+</div>
+</section>
+
+<section id="antipatrones">
+<h2>09 · Anti-Patterns Explicados</h2>
+
+<div class="card">
+<ul>
+<li>No usar eval con entrada externa.</li>
+<li>No usar variables sin comillas.</li>
+<li>No ignorar códigos de salida.</li>
+<li>No ejecutar como root sin necesidad.</li>
+<li>No almacenar credenciales en texto plano.</li>
+</ul>
+</div>
+</section>
+
+<section id="plantilla">
+<h2>10 · Plantilla Oficial Corporativa</h2>
+
+<div class="card">
+<pre><code>#!/usr/bin/env bash
+set -euo pipefail
+IFS=$'\n\t'
+
+log() {
+  echo "[$(date +%F_%T)] [$1] $2"
+}
+
+usage() {
+  echo "Uso: $0 -t &lt;target&gt;"
+  exit 1
+}
+
+while getopts ":t:" opt; do
+  case "$opt" in
+    t) target="$OPTARG" ;;
+    *) usage ;;
+  esac
+done
+
+[ -z "${target:-}" ] && usage
+
+log INFO "Target: $target"</code></pre>
+</div>
+</section>
+
+<footer>
+SecOps Internal Engineering Standard · Revisión anual obligatoria · 2026
+<p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+</footer>
+
+</main>
+</body>
+</html>

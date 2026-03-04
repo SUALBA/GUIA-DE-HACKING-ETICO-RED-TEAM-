@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Escenarios Red Team vs Blue Team - Ciberseguridad</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #fdfdfd;
+            color: #1b1b1b;
+            padding: 20px;
+            max-width: 1200px;
+            margin: auto;
+        }
+        h1, h2, h3 {
+            color: #003366;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background-color: #003366;
+            color: white;
+        }
+        pre, code {
+            background-color: #f0f0f0;
+            padding: 8px;
+            border-radius: 5px;
+            display: block;
+            margin-bottom: 20px;
+        }
+        ul {
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+<h1>📦 Escenarios de Uso para Blue Team / Red Team</h1>
+
+<p>En entornos reales o simulados, los equipos Red Team (ataque) y Blue Team (defensa) tienen objetivos distintos pero complementarios. Aquí se presentan ejemplos prácticos desde ambas perspectivas.</p>
+
+<h2>🔴 Enfoque Red Team – Qué buscar</h2>
+<h3>1. Escenario: Panel de administración expuesto</h3>
+<ul>
+  <li><strong>Búsqueda:</strong> Directorios como /admin, /phpmyadmin, /console</li>
+  <li><strong>Herramientas:</strong> Dirb, Gobuster, Nmap scripts</li>
+  <li><strong>Objetivo:</strong> Bruteforce, XSS, ejecución remota (RCE)</li>
+</ul>
+
+<h3>2. Escenario: Servicio SMB vulnerable (puerto 445)</h3>
+<ul>
+  <li><strong>Revisión:</strong> Versiones antiguas con <code>smb-vuln*</code></li>
+  <li><strong>Exploit:</strong> EternalBlue - CVE-2017-0144</li>
+  <li><strong>Framework:</strong> Metasploit</li>
+</ul>
+
+<h3>3. Escenario: Inyección SQL en formularios</h3>
+<ul>
+  <li><strong>Herramientas:</strong> sqlmap, BurpSuite</li>
+  <li><strong>Explotación:</strong> Extraer usuarios, hashes, bases de datos</li>
+  <li><strong>Validación:</strong> ' OR '1'='1</li>
+</ul>
+
+<h2>🔵 Enfoque Blue Team – Qué reforzar</h2>
+<h3>1. Protección de servicios expuestos</h3>
+<ul>
+  <li><strong>Monitoreo:</strong> Wazuh, Suricata, Snort</li>
+  <li><strong>Hardening:</strong> Desactivar servicios innecesarios</li>
+  <li><strong>Accesos:</strong> Filtrado IP, autenticación multifactor</li>
+</ul>
+
+<h3>2. Auditoría de logs</h3>
+<ul>
+  <li><strong>Centralización:</strong> Graylog, ELK, SIEM</li>
+  <li><strong>Análisis:</strong> Inicios sospechosos, escaneos, tráfico anómalo</li>
+  <li><strong>Alertas:</strong> Correlación de eventos críticos</li>
+</ul>
+
+<h3>3. Detección de movimientos laterales</h3>
+<ul>
+  <li><strong>Indicadores:</strong> Uso inusual de herramientas administrativas</li>
+  <li><strong>Reacción:</strong> Segmentación de red, aislamiento de host</li>
+</ul>
+
+<h2>📌 Recomendaciones finales</h2>
+<ul>
+  <li>Realiza simulacros entre Red y Blue para probar la resiliencia real.</li>
+  <li>Documenta cada acción y resultado para generar una cultura de seguridad.</li>
+  <li>Implementa análisis post-mortem tras incidentes para ajustar controles.</li>
+</ul>
+    <p> <strong>© 2025 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. </strong>
+
+</body>
+</html>

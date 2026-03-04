@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía Profesional de Análisis de Puertos - Cheat Sheet Ciberseguridad</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #fdfdfd;
+            color: #1b1b1b;
+            padding: 20px;
+            max-width: 1200px;
+            margin: auto;
+        }
+        h1, h2, h3 {
+            color: #003366;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background-color: #003366;
+            color: white;
+        }
+        pre, code {
+            background-color: #f0f0f0;
+            padding: 8px;
+            border-radius: 5px;
+            display: block;
+            margin-bottom: 20px;
+        }
+        ul {
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+<h1>🔐 Guía Profesional de Análisis de Puertos</h1>
+
+<!-- Contenido previo omitido para brevedad -->
+
+<h2>📋 Códigos de Respuesta HTTP</h2>
+<p>Los códigos de respuesta HTTP son valores numéricos devueltos por un servidor web para indicar el estado de una solicitud. Cada código tiene un significado específico y puede proporcionar información útil para análisis forense o pruebas de penetración.</p>
+
+<h3>📘 Tabla de Códigos HTTP y su Interpretación</h3>
+<table>
+  <thead>
+    <tr>
+      <th>Código</th>
+      <th>Significado</th>
+      <th>Riesgo o Uso en Ciberseguridad</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>100</td><td>Continue</td><td>El cliente puede continuar con su petición</td></tr>
+    <tr><td>101</td><td>Switching Protocols</td><td>Posible uso para WebSockets u otros protocolos</td></tr>
+    <tr><td>200</td><td>OK</td><td>Acceso exitoso. Página o recurso accesible</td></tr>
+    <tr><td>201</td><td>Created</td><td>Se ha creado un recurso, útil para APIs</td></tr>
+    <tr><td>202</td><td>Accepted</td><td>Procesamiento en curso</td></tr>
+    <tr><td>204</td><td>No Content</td><td>Respuesta vacía, útil en pruebas POST</td></tr>
+    <tr><td>301</td><td>Moved Permanently</td><td>Redirección permanente. Revisar nueva URL</td></tr>
+    <tr><td>302</td><td>Found (Moved Temporarily)</td><td>Redirección temporal, puede esconder login</td></tr>
+    <tr><td>304</td><td>Not Modified</td><td>Contenido no ha cambiado, usado en cachés</td></tr>
+    <tr><td>307</td><td>Temporary Redirect</td><td>Redirección conservando método HTTP</td></tr>
+    <tr><td>400</td><td>Bad Request</td><td>Solicitud mal formada. Puede indicar fuzzing</td></tr>
+    <tr><td>401</td><td>Unauthorized</td><td>Requiere autenticación. Buen indicio de login</td></tr>
+    <tr><td>403</td><td>Forbidden</td><td>Recurso existe pero está protegido</td></tr>
+    <tr><td>404</td><td>Not Found</td><td>No encontrado. Puede ser normal o encubrimiento</td></tr>
+    <tr><td>405</td><td>Method Not Allowed</td><td>El método HTTP no está permitido</td></tr>
+    <tr><td>408</td><td>Request Timeout</td><td>El servidor tardó demasiado en responder</td></tr>
+    <tr><td>409</td><td>Conflict</td><td>Conflicto con el estado actual del recurso</td></tr>
+    <tr><td>410</td><td>Gone</td><td>El recurso fue eliminado y no volverá</td></tr>
+    <tr><td>418</td><td>I'm a teapot</td><td>Respuesta de prueba (Easter Egg)</td></tr>
+    <tr><td>429</td><td>Too Many Requests</td><td>Limitación de peticiones. Riesgo de bloqueo</td></tr>
+    <tr><td>500</td><td>Internal Server Error</td><td>Puede revelar rutas, fallos internos</td></tr>
+    <tr><td>501</td><td>Not Implemented</td><td>Método no soportado por el servidor</td></tr>
+    <tr><td>502</td><td>Bad Gateway</td><td>Problemas con el servidor de origen</td></tr>
+    <tr><td>503</td><td>Service Unavailable</td><td>Servidor no disponible temporalmente</td></tr>
+    <tr><td>504</td><td>Gateway Timeout</td><td>Tiempo de espera en el gateway agotado</td></tr>
+    <tr><td>505</td><td>HTTP Version Not Supported</td><td>La versión del protocolo no es aceptada</td></tr>
+  </tbody>
+</table>
+
+<p>Estos códigos deben observarse durante pruebas con <code>curl -I</code>, <code>nikto</code> o <code>nmap --script=http-title</code>. Te permitirán detectar comportamientos anómalos o confirmar la presencia de paneles, rutas protegidas, errores y pistas del entorno
+
+        <p> <strong>© 2025 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. </strong>

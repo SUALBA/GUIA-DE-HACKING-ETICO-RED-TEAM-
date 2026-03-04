@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía Profesional de Análisis de Puertos - Cheat Sheet Ciberseguridad</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #fdfdfd;
+            color: #1b1b1b;
+            padding: 20px;
+            max-width: 1200px;
+            margin: auto;
+        }
+        h1, h2, h3 {
+            color: #003366;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background-color: #003366;
+            color: white;
+        }
+        pre, code {
+            background-color: #f0f0f0;
+            padding: 8px;
+            border-radius: 5px;
+            display: block;
+            margin-bottom: 20px;
+        }
+        ul {
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+<h1>🧠 Detección de Sistemas Operativos con Nmap</h1>
+
+<p>Una de las capacidades más potentes de <strong>Nmap</strong> es la detección de sistemas operativos (OS Detection), que permite identificar el sistema operativo que corre un host en base al comportamiento de su red y características TCP/IP.</p>
+
+<h2>🎯 Comando base para OS detection</h2>
+<pre><code>nmap -O IP</code></pre>
+<p>Este comando realiza una detección activa de sistema operativo utilizando huellas digitales de red.</p>
+
+<h2>⚙️ Ejemplo de resultado:</h2>
+<pre><code>OS details: Linux 3.2 - 4.9
+Network Distance: 1 hop
+TCP/IP fingerprint:
+OS:SCAN(V=7.80%E=4%D=6/12%OT=22%CT=1%CU=39239%PV=Y%DS=1%...)
+</code></pre>
+<p><strong>Interpretación:</strong> El host utiliza una versión de Linux entre 3.2 y 4.9, lo que permite ajustar mejor herramientas, exploits o configuraciones.</p>
+
+<h2>💡 Consejos útiles</h2>
+<ul>
+  <li>Usar <code>-O</code> junto con <code>-sS</code> y <code>-sV</code> para una enumeración completa.</li>
+  <li>Agregar <code>--osscan-guess</code> si el sistema no se identifica con precisión.</li>
+  <li>Se requieren permisos de root para realizar OS fingerprinting.</li>
+  <li>Mejores resultados con puertos abiertos variados (no solo uno).</li>
+</ul>
+
+<h3>🔒 Ejemplo práctico combinado:</h3>
+<pre><code>sudo nmap -sS -sV -O --osscan-guess 192.168.1.10</code></pre>
+
+<h2>❌ Limitaciones</h2>
+<ul>
+  <li>Firewall o IDS pueden interferir con la detección.</li>
+  <li>Equipos embebidos o IoT dan resultados muy genéricos o desconocidos.</li>
+</ul>
+
+<h2>📚 Recursos</h2>
+<ul>
+  <li><a href="https://nmap.org/book/osdetect.html" target="_blank">Nmap OS Detection - Manual Oficial</a></li>
+  <li>Revisar fingerprint manualmente en <code>/usr/share/nmap/nmap-os-db</code></li>
+</ul>
+    <p> <strong>© 2025 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. </strong>
+
+</body>
+</html>

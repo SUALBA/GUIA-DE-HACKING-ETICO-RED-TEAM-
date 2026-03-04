@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Operational Handbook – Logs & Event Analysis</title>
+
+<style>
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background-color: #0f172a;
+    color: #e2e8f0;
+    margin: 0;
+    padding: 0;
+    line-height: 1.7;
+}
+
+header {
+    background: linear-gradient(90deg, #111827, #1e293b);
+    padding: 40px;
+    text-align: center;
+    border-bottom: 2px solid #334155;
+}
+
+header h1 {
+    margin: 0;
+    color: #38bdf8;
+    font-size: 2.2em;
+}
+
+header p {
+    color: #94a3b8;
+}
+
+section {
+    padding: 40px 10%;
+    border-bottom: 1px solid #1e293b;
+}
+
+h2 {
+    color: #38bdf8;
+}
+
+h3 {
+    color: #facc15;
+}
+
+code {
+    background-color: #1e293b;
+    padding: 4px 6px;
+    border-radius: 5px;
+    color: #facc15;
+}
+
+pre {
+    background-color: #1e293b;
+    padding: 15px;
+    border-radius: 8px;
+    overflow-x: auto;
+    color: #facc15;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+th, td {
+    border: 1px solid #334155;
+    padding: 12px;
+    text-align: left;
+}
+
+th {
+    background-color: #1e293b;
+    color: #38bdf8;
+}
+
+.alert {
+    background-color: #7f1d1d;
+    padding: 20px;
+    border-radius: 8px;
+    margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Operational Handbook – Logs & Event Analysis</h1>
+<p>Guía Profesional para Analistas SOC – Linux & Windows</p>
+</header>
+
+<section>
+<h2>1. Introducción</h2>
+<p>
+El análisis de logs es uno de los pilares fundamentales en un Centro de Operaciones de Seguridad (SOC).
+Permite detectar accesos no autorizados, movimientos laterales, escaladas de privilegios y actividad maliciosa.
+</p>
+<p>
+Este documento describe cómo localizar, interpretar y correlacionar logs en sistemas Linux y Windows.
+</p>
+</section>
+
+<section>
+<h2>2. Logs en Linux</h2>
+
+<h3>2.1 Ubicaciones principales</h3>
+<table>
+<tr><th>Archivo</th><th>Descripción</th></tr>
+<tr><td>/var/log/auth.log</td><td>Intentos de autenticación (SSH, sudo)</td></tr>
+<tr><td>/var/log/syslog</td><td>Eventos generales del sistema</td></tr>
+<tr><td>/var/log/kern.log</td><td>Eventos del kernel</td></tr>
+<tr><td>/var/log/apache2/access.log</td><td>Accesos web</td></tr>
+<tr><td>/var/log/apache2/error.log</td><td>Errores del servidor web</td></tr>
+</table>
+
+<h3>2.2 Comandos esenciales</h3>
+
+<pre>
+cat /var/log/auth.log
+tail -f /var/log/syslog
+grep "Failed password" /var/log/auth.log
+journalctl -xe
+</pre>
+
+<h3>2.3 Detección de fuerza bruta SSH</h3>
+
+<pre>
+grep "Failed password" /var/log/auth.log | wc -l
+</pre>
+
+Indicador SOC: múltiples intentos fallidos desde la misma IP.
+
+</section>
+
+<section>
+<h2>3. Logs en Windows</h2>
+
+<h3>3.1 Herramientas principales</h3>
+<ul>
+<li>Event Viewer (eventvwr.msc)</li>
+<li>PowerShell – Get-EventLog</li>
+<li>PowerShell – Get-WinEvent</li>
+</ul>
+
+<h3>3.2 Comandos PowerShell</h3>
+
+<pre>
+Get-EventLog -LogName Security -Newest 20
+Get-WinEvent -LogName Security | Where-Object {$_.Id -eq 4625}
+</pre>
+
+<h3>3.3 Event IDs críticos</h3>
+
+<table>
+<tr><th>ID</th><th>Significado</th></tr>
+<tr><td>4624</td><td>Inicio de sesión exitoso</td></tr>
+<tr><td>4625</td><td>Inicio de sesión fallido</td></tr>
+<tr><td>4672</td><td>Privilegios especiales asignados</td></tr>
+<tr><td>4688</td><td>Nuevo proceso creado</td></tr>
+</table>
+
+Indicador SOC: múltiples 4625 seguidos por un 4624 desde la misma IP.
+
+</section>
+
+<section>
+<h2>4. Correlación en Entornos SOC</h2>
+
+<p>
+Un analista no analiza logs de forma aislada.
+Debe correlacionar eventos entre múltiples fuentes:
+</p>
+
+<ul>
+<li>Firewall (pfSense)</li>
+<li>Endpoints Windows</li>
+<li>Servidores Linux</li>
+<li>SIEM (Wazuh / Splunk)</li>
+</ul>
+
+Ejemplo práctico:
+
+<pre>
+1. pfSense detecta múltiples conexiones SSH
+2. Linux registra intentos fallidos
+3. Windows muestra login sospechoso
+4. SIEM genera alerta correlacionada
+</pre>
+
+</section>
+
+<section>
+<h2>5. Buenas Prácticas</h2>
+<ul>
+<li>Centralizar logs en SIEM</li>
+<li>Configurar retención adecuada</li>
+<li>Sincronizar tiempo (NTP)</li>
+<li>Revisar logs críticos diariamente</li>
+<li>Automatizar alertas</li>
+</ul>
+</section>
+
+<section>
+<h2>6. Errores comunes en análisis</h2>
+<div class="alert">
+• Analizar solo un sistema aislado  
+• No verificar timestamps  
+• No comprobar la zona horaria  
+• Ignorar correlación entre eventos  
+• No revisar procesos creados tras login exitoso  
+</div>
+</section>
+
+<section>
+<h2>7. Conclusión</h2>
+<p>
+El análisis de logs no es solo lectura de eventos.
+Es interpretación contextual, correlación y pensamiento analítico.
+</p>
+<p>
+Un buen analista SOC entiende que cada evento es una pieza dentro de un patrón mayor.
+</p>
+</section>
+
+<footer style="text-align:center; padding:20px; background:#111827; color:#94a3b8;">
+Operational Handbook – Blue Team Edition | Nivel Máster Ciberseguridad
+<p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+</footer>
+
+</body>
+</html>

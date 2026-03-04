@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WannaCry – Guía Completa Explicada Paso a Paso</title>
+<style>
+body{font-family:Arial,Helvetica,sans-serif;margin:0;background:#0f172a;color:#e2e8f0;line-height:1.8}
+header{background:#111827;padding:40px;text-align:center}
+h1{margin:0;color:#22d3ee}
+h2{color:#fbbf24;margin-top:50px;border-bottom:1px solid #334155;padding-bottom:10px}
+h3{color:#38bdf8;margin-top:25px}
+section{padding:40px 70px}
+.card{background:#1e293b;padding:30px;margin:25px 0;border-radius:14px;box-shadow:0 0 20px rgba(0,0,0,0.4)}
+.code{background:#0b1120;padding:14px;border-radius:8px;font-family:monospace;color:#22d3ee;overflow-x:auto}
+ul,ol{margin-left:25px}
+strong{color:#f87171}
+.footer{text-align:center;padding:30px;background:#111827;color:#94a3b8;font-size:0.9em}
+</style>
+</head>
+<body>
+
+<header>
+<h1>WannaCry – Entenderlo de Verdad </h1>
+<p>Guía detallada</p>
+</header>
+
+<section>
+<h2>1. ¿Qué es realmente WannaCry?</h2>
+<div class="card">
+<p>WannaCry es un ransomware tipo <strong>worm</strong>. Esto significa que no solo cifra archivos, sino que además se propaga automáticamente por la red sin que el usuario tenga que hacer clic en nada.</p>
+
+<h3>¿Por qué fue tan peligroso?</h3>
+<ul>
+<li>No necesitaba phishing.</li>
+<li>No necesitaba interacción del usuario.</li>
+<li>Se movía solo entre equipos vulnerables.</li>
+</ul>
+
+<p>En resumen: combinó explotación de red + cifrado fuerte + propagación automática.</p>
+</div>
+</section>
+
+<section>
+<h2>2. ¿Qué vulnerabilidad explotaba?</h2>
+<div class="card">
+<p>WannaCry explotaba una vulnerabilidad en el protocolo SMBv1 (puerto 445).</p>
+
+<h3>¿Qué es SMB?</h3>
+<p>SMB es el protocolo que usa Windows para compartir archivos en red.</p>
+
+<h3>¿Qué es el puerto 445?</h3>
+<p>Es el puerto donde escucha SMB. Si está abierto, significa que el equipo permite comunicación para compartir archivos.</p>
+
+<h3>¿Qué era MS17-010?</h3>
+<p>Era el parche que corregía la vulnerabilidad. Si el sistema no estaba actualizado, podía ejecutarse código remoto sin autenticación.</p>
+
+<p><strong>Clave para el examen:</strong> Puerto abierto NO significa vulnerable. Necesitas además SMBv1 activo y sistema sin parche.</p>
+</div>
+</section>
+
+<section>
+<h2>3. ¿Cómo funcionaba la explotación?</h2>
+<div class="card">
+<ol>
+<li>Escaneaba la red buscando equipos con el puerto 445 abierto.</li>
+<li>Enviaba paquetes manipulados a SMBv1.</li>
+<li>Provocaba un error en el servicio (desbordamiento).</li>
+<li>Ejecutaba código remoto.</li>
+<li>Instalaba el ransomware.</li>
+</ol>
+
+<p>Esto se llama <strong>ejecución remota sin interacción</strong>.</p>
+</div>
+</section>
+
+<section>
+<h2>4. ¿Cómo cifraba los archivos?</h2>
+<div class="card">
+<p>Usaba cifrado híbrido:</p>
+
+<ul>
+<li>AES para cifrar cada archivo.</li>
+<li>RSA para cifrar la clave AES.</li>
+</ul>
+
+<h3>Explicación sencilla:</h3>
+<p>Imagina que cada archivo tiene una llave pequeña (AES). Esa llave se guarda dentro de una caja fuerte grande (RSA). Sin la llave grande privada del atacante, no puedes abrir nada.</p>
+
+<p>Por eso no existe desencriptador universal.</p>
+</div>
+</section>
+
+<section>
+<h2>5. ¿Qué es el Kill Switch?</h2>
+<div class="card">
+<p>Antes de cifrar, el malware intentaba conectarse a un dominio específico.</p>
+<p>Si el dominio respondía, el malware se detenía.</p>
+<p>Fue un error de programación que permitió frenar la primera ola.</p>
+
+<p><strong>Importante:</strong> El kill switch no desencriptaba archivos ya cifrados.</p>
+</div>
+</section>
+
+<section>
+<h2>6. ¿como se podria recrear en Windows 11?</h2>
+<div class="card">
+<p>Windows 11 no es vulnerable por defecto. Para recrear el ataque tuvo que:</p>
+<ul>
+<li>Desactivar Firewall.</li>
+<li>Desactivar Defender.</li>
+<li>Posiblemente activar SMBv1 manualmente.</li>
+<li>Eliminar protecciones.</li>
+</ul>
+
+<p>Esto demuestra que la seguridad depende de configuración + parches.</p>
+</div>
+</section>
+
+<section>
+<h2>7. ¿Qué significa escanear el puerto 445 con Nmap?</h2>
+<div class="card">
+<div class="code">nmap -p 445 IP</div>
+
+<p>Resultados posibles:</p>
+<ul>
+<li><strong>open:</strong> SMB activo.</li>
+<li><strong>filtered:</strong> firewall bloqueando.</li>
+<li><strong>closed:</strong> no hay servicio escuchando.</li>
+</ul>
+
+<p>Un puerto abierto es superficie de ataque, pero no prueba vulnerabilidad.</p>
+</div>
+</section>
+
+<section>
+<h2>8. Indicadores de infección</h2>
+<div class="card">
+<ul>
+<li>Archivos .WNCRY</li>
+<li>Proceso WanaDecryptor</li>
+<li>Servicio mssecsvc2.0</li>
+<li>Eliminación de copias shadow (vssadmin delete shadows)</li>
+</ul>
+
+<p>Estos son IOCs (Indicadores de Compromiso).</p>
+</div>
+</section>
+
+<section>
+<h2>9. ¿Cuál es la medicina real?</h2>
+<div class="card">
+<ul>
+<li>Aplicar parches.</li>
+<li>Desactivar SMBv1.</li>
+<li>Segmentar red.</li>
+<li>Backups offline.</li>
+<li>No pagar rescate.</li>
+</ul>
+
+<p>La recuperación profesional es restaurar desde copia de seguridad.</p>
+</div>
+</section>
+
+<section>
+<h2>10. Preguntas </h2>
+<div class="card">
+<p><strong>¿Por qué fue tan rápido?</strong> Porque era worm automático.</p>
+<p><strong>¿Qué puerto utilizaba?</strong> 445.</p>
+<p><strong>¿Qué parche lo solucionaba?</strong> MS17-010.</p>
+<p><strong>¿Qué tipo de cifrado usaba?</strong> Híbrido AES + RSA.</p>
+<p><strong>¿Por qué Windows 11 no es vulnerable por defecto?</strong> Porque SMBv1 está deshabilitado y está parcheado.</p>
+</div>
+</section>
+
+<div class="footer">
+Guía explicada paso a paso para comprensión del ataque
+
+
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+
+</div>
+
+</body>
+</html>

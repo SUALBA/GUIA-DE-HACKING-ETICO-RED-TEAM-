@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Windows Attack Surface – Red Team Professional Dossier</title>
+
+<style>
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background-color: #0a0f1c;
+    color: #e5e7eb;
+    margin: 0;
+    padding: 0;
+    line-height: 1.8;
+}
+
+header {
+    background: linear-gradient(90deg, #0f172a, #1e293b);
+    padding: 50px;
+    text-align: center;
+    border-bottom: 2px solid #334155;
+}
+
+header h1 {
+    color: #22d3ee;
+    margin: 0;
+    font-size: 2.3em;
+}
+
+header p {
+    color: #94a3b8;
+}
+
+section {
+    padding: 50px 10%;
+    border-bottom: 1px solid #1e293b;
+}
+
+h2 {
+    color: #22d3ee;
+}
+
+h3 {
+    color: #fbbf24;
+}
+
+.block {
+    background-color: #111827;
+    padding: 25px;
+    border-left: 5px solid #22d3ee;
+    margin-top: 25px;
+    border-radius: 6px;
+}
+
+.warning {
+    background-color: #7f1d1d;
+    padding: 25px;
+    border-radius: 8px;
+    margin-top: 30px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Windows Attack Surface</h1>
+<p>Red Team Professional Dossier – Base Técnica Completa</p>
+</header>
+
+<section>
+<h2>1. Mentalidad Red Team Profesional</h2>
+
+<p>
+Un Red Teamer no memoriza herramientas. Comprende sistemas.
+El objetivo no es “romper”, sino entender qué superficie de ataque genera el diseño interno de Windows.
+</p>
+
+<div class="block">
+La pregunta clave siempre es:
+¿Cómo funciona realmente Windows por dentro?
+</div>
+
+</section>
+
+<section>
+<h2>2. Arquitectura Interna de Windows</h2>
+
+<h3>2.1 Procesos</h3>
+<p>
+Todo en Windows gira alrededor de procesos.
+Cada ejecución genera:
+- PID
+- Token de acceso
+- Privilegios asociados
+- Registro en Event Log
+</p>
+
+<h3>2.2 Servicios</h3>
+<p>
+Los servicios permiten ejecución persistente en segundo plano.
+Muchos ataques reales aprovechan configuraciones débiles en servicios.
+</p>
+
+<h3>2.3 Registro (Registry)</h3>
+<p>
+El registro es una base de datos jerárquica que almacena configuración.
+Es un punto crítico para:
+- Persistencia
+- Configuración de seguridad
+- Control del sistema
+</p>
+
+</section>
+
+<section>
+<h2>3. Autenticación en Windows</h2>
+
+<h3>3.1 NTLM</h3>
+<p>
+Protocolo de autenticación basado en challenge-response.
+Utiliza hashes en lugar de contraseñas en texto claro.
+</p>
+
+<h3>3.2 Kerberos</h3>
+<p>
+Sistema basado en tickets.
+Es el estándar en entornos Active Directory.
+</p>
+
+<div class="block">
+Comprender la diferencia entre NTLM y Kerberos es fundamental
+para entender movimiento lateral en redes Windows.
+</div>
+
+</section>
+
+<section>
+<h2>4. LSASS y Gestión de Credenciales</h2>
+
+<p>
+LSASS (Local Security Authority Subsystem Service)
+gestiona autenticación y credenciales en memoria.
+</p>
+
+<p>
+Desde perspectiva Red Team:
+- Es un punto crítico del sistema.
+- Está protegido por mecanismos modernos.
+- Su funcionamiento explica muchas técnicas ofensivas conceptuales.
+</p>
+
+</section>
+
+<section>
+<h2>5. Access Tokens y Privilegios</h2>
+
+<p>
+Cada proceso hereda un Access Token.
+Ese token define:
+- Identidad del usuario
+- Privilegios disponibles
+- Nivel de integridad
+</p>
+
+<h3>Privilegios relevantes</h3>
+<ul>
+<li>SeDebugPrivilege</li>
+<li>SeImpersonatePrivilege</li>
+<li>SeBackupPrivilege</li>
+</ul>
+
+<div class="block">
+La escalada de privilegios no es magia.
+Es entender qué permite realmente cada token.
+</div>
+
+</section>
+
+<section>
+<h2>6. Superficie de Ataque en Windows</h2>
+
+<ul>
+<li>Servicios mal configurados</li>
+<li>Permisos NTFS débiles</li>
+<li>Registro vulnerable</li>
+<li>Exposición de SMB</li>
+<li>Configuraciones incorrectas de RDP</li>
+</ul>
+
+<p>
+La superficie de ataque no es un exploit.
+Es una consecuencia del diseño y la configuración.
+</p>
+
+</section>
+
+<section>
+<h2>7. Qué Registra Windows (Desde Visión Ofensiva)</h2>
+
+<ul>
+<li>Login exitoso (4624)</li>
+<li>Login fallido (4625)</li>
+<li>Proceso creado (4688)</li>
+<li>Privilegios especiales (4672)</li>
+</ul>
+
+<p>
+Un Red Teamer profesional entiende qué deja rastro
+para evaluar la capacidad real de detección.
+</p>
+
+</section>
+
+<section>
+<h2>8. Timeline Conceptual de Ataque</h2>
+
+<div class="block">
+Reconocimiento → Acceso → Escalada → Movimiento lateral → Persistencia → Exfiltración
+</div>
+
+<p>
+Cada fase tiene artefactos.
+Cada artefacto genera logs.
+Cada log puede ser correlacionado.
+</p>
+
+</section>
+
+<section>
+<h2>9. Errores del Red Team Junior</h2>
+
+<ul>
+<li>No entender Windows Internals</li>
+<li>Depender de herramientas</li>
+<li>No estudiar autenticación</li>
+<li>No analizar logs generados</li>
+</ul>
+
+</section>
+
+<section>
+<h2>10. Conclusión</h2>
+
+<p>
+Dominar Windows en Red Team significa comprender:
+Arquitectura, autenticación, privilegios y superficie de ataque.
+</p>
+
+<p>
+La excelencia técnica nace del conocimiento profundo,
+no de la automatización.
+</p>
+
+</section>
+
+<section>
+<div class="warning">
+Este documento está destinado exclusivamente a formación técnica
+en entornos de laboratorio o auditorías autorizadas.
+</div>
+</section>
+
+<footer style="text-align:center; padding:30px; background:#0f172a; color:#94a3b8;">
+Windows Attack Surface – Red Team Professional Dossier
+<p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+</footer>
+
+</body>
+</html>

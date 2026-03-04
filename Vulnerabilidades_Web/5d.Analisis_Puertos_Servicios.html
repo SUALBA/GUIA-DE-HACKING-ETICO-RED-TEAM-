@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía Profesional de Análisis de Puertos - Cheat Sheet Ciberseguridad</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #fdfdfd;
+            color: #1b1b1b;
+            padding: 20px;
+            max-width: 1200px;
+            margin: auto;
+        }
+        h1, h2, h3 {
+            color: #003366;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background-color: #003366;
+            color: white;
+        }
+        pre, code {
+            background-color: #f0f0f0;
+            padding: 8px;
+            border-radius: 5px;
+            display: block;
+            margin-bottom: 20px;
+        }
+        ul {
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+<h1>🔐 Guía Profesional de Análisis de Puertos</h1>
+
+<!-- Contenido previo omitido para brevedad -->
+
+<h2>🧪 Herramientas Complementarias y Comprobación Manual</h2>
+
+<h3>🔌 Netcat (nc)</h3>
+<p><strong>Uso:</strong> Conexión TCP directa a un puerto para leer banners o enviar datos manualmente.</p>
+<pre><code>nc 192.168.1.10 21</code></pre>
+<p><strong>Ejemplo:</strong> Al conectarte a un servidor FTP, podrías ver:</p>
+<pre><code>220 (vsFTPd 3.0.3)</code></pre>
+<p>Con esto ya puedes investigar vulnerabilidades relacionadas con esa versión de FTP.</p>
+
+<h3>🌐 cURL</h3>
+<p><strong>Uso:</strong> Realiza peticiones HTTP o HTTPS desde terminal, ideal para probar headers, redirecciones y respuestas rápidas.</p>
+<pre><code>curl -I http://192.168.1.10:8080</code></pre>
+<p><strong>Respuesta esperada:</strong></p>
+<pre><code>HTTP/1.1 200 OK
+Server: Apache/2.4.54 (Debian)</code></pre>
+<p><strong>Otros ejemplos útiles:</strong></p>
+<pre><code>curl -X POST -d "user=admin&pass=123" http://IP/login.php
+curl -k https://IP:443 --insecure</code></pre>
+<p>Permite testear autenticación, parámetros, certificados autofirmados, etc.</p>
+
+<h3>📡 Telnet</h3>
+<p><strong>Uso:</strong> Similar a Netcat, permite conectar a puertos específicos. Aunque obsoleto, útil para banners básicos.</p>
+<pre><code>telnet 192.168.1.10 25</code></pre>
+<p><strong>Resultado:</strong> Verás mensajes SMTP como:</p>
+<pre><code>220 mail.server.com ESMTP Postfix</code></pre>
+
+<h3>🚀 RustScan</h3>
+<p><strong>Uso:</strong> Escáner de puertos ultrarrápido. Ideal para preescaneo antes de Nmap.</p>
+<pre><code>rustscan -a 192.168.1.10 --ulimit 5000</code></pre>
+<p><strong>Resultado:</strong> Puertos abiertos con baja latencia. Se puede encadenar a Nmap:</p>
+<pre><code>rustscan -a IP -- -sV -sC</code></pre>
+<p>Muy útil para pentesters que quieren velocidad sin sacrificar calidad.</p>
+
+<h3>⚡ Masscan</h3>
+<p><strong>Uso:</strong> Escáner de red masivo. Escanea millones de IPs y puertos en minutos.</p>
+<pre><code>masscan 192.168.1.0/24 -p1-65535 --rate 10000</code></pre>
+<p><strong>Resultado:</strong> Muestra qué IP tiene qué puertos abiertos. Solo muestra el puerto, no servicio.</p>
+<p>Ideal para descubrir rápidamente dispositivos activos en una red amplia. Requiere permisos elevados.</p>
+
+<h3>📌 Consejos de uso combinado</h3>
+<ul>
+    <li>Usa <strong>RustScan</strong> para descubrir puertos abiertos rápido y pasa esa info a <strong>Nmap</strong>.</li>
+    <li>Valida resultados con <strong>nc</strong>, <strong>curl</strong> o <strong>telnet</strong> para verificar si un servicio realmente responde.</li>
+    <li>Aplica <strong>Masscan</strong> solo en entornos controlados: puede generar alertas por comportamiento agresivo.</li>
+</ul>
+    <p> <strong>© 2025 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. </strong>

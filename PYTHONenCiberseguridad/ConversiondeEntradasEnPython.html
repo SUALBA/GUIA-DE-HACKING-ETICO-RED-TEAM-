@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Explicación detallada: Conversión de entradas en Python</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #0f1117;
+      color: #e4e4e4;
+      line-height: 1.7;
+      padding: 2rem;
+    }
+    h1, h2, h3 {
+      color: #00f7ff;
+    }
+    pre {
+      background-color: #1e1e2e;
+      padding: 1rem;
+      border-radius: 5px;
+      overflow-x: auto;
+    }
+    code {
+      color: #d4d4d4;
+    }
+    .tip {
+      background-color: #222f3e;
+      border-left: 5px solid #00f7ff;
+      padding: 1rem;
+      margin: 1rem 0;
+      border-radius: 4px;
+    }
+    footer {
+      margin-top: 4rem;
+      text-align: center;
+      font-size: 0.9rem;
+      opacity: 0.6;
+    }
+  </style>
+</head>
+<body>
+  <h1>¿Qué pasa con <code>input()</code> y <code>float()</code> en Python?</h1>
+
+  <h2>Explicación detallada paso a paso</h2>
+
+  <pre><code>a = input("Introduce un número: ")  # Esto es texto (str)
+b = float(a)                        # Se convierte a número decimal</code></pre>
+
+  <h3>Ejemplo real:</h3>
+  <p>Supón que el usuario escribe:</p>
+
+  <pre><code>Introduce un número: 4.2</code></pre>
+
+  <p>Entonces internamente pasa lo siguiente:</p>
+
+  <pre><code>a = "4.2"  # texto (str)
+b = float(a)  # b ahora es 4.2 como número (float)</code></pre>
+
+  <h3>¿Y si el usuario mete texto no numérico?</h3>
+
+  <pre><code>Introduce un número: hola</code></pre>
+
+  <p>El código:</p>
+
+  <pre><code>b = float("hola")</code></pre>
+
+  <p>Produce el error:</p>
+
+  <pre><code>ValueError: could not convert string to float: 'hola'</code></pre>
+
+  <div class="tip">
+    ✅ Por eso es importante usar <code>try-except</code> para capturar errores de conversión.
+  </div>
+
+  <pre><code>try:
+    a = input("Introduce un número: ")
+    b = float(a)
+    print("Número válido:", b)
+except ValueError:
+    print("❌ Eso no es un número.")</code></pre>
+
+  <h2>Detectar automáticamente el tipo de número (decimal, binario, hexadecimal, entero)</h2>
+
+  <p>En Python, puedes detectar y convertir automáticamente diferentes bases si usas <code>int(valor, 0)</code>. Esto permite aceptar entradas como:</p>
+
+  <ul>
+    <li><code>10</code> → decimal</li>
+    <li><code>0b1010</code> → binario</li>
+    <li><code>0o12</code> → octal</li>
+    <li><code>0xA</code> → hexadecimal</li>
+  </ul>
+
+  <h3>Código de detección automática:</h3>
+
+  <pre><code>def detectar_tipo_y_valor(texto):
+    try:
+        valor = int(texto, 0)  # Python detecta automáticamente la base por el prefijo
+        if texto.startswith("0x"):
+            tipo = "hexadecimal"
+        elif texto.startswith("0b"):
+            tipo = "binario"
+        elif texto.startswith("0o"):
+            tipo = "octal"
+        else:
+            tipo = "decimal"
+        return tipo, valor
+    except ValueError:
+        return None, None</code></pre>
+
+  <h3>Uso:</h3>
+
+  <pre><code>entrada = input("Introduce un número: ")
+tipo, valor = detectar_tipo_y_valor(entrada)
+
+if tipo:
+    print(f"✅ Tipo detectado: {tipo}, valor convertido: {valor}")
+else:
+    print("❌ Entrada no válida")</code></pre>
+
+  <h3>Ejemplos válidos:</h3>
+  <ul>
+    <li><code>10</code> → decimal = 10</li>
+    <li><code>0xF</code> → hexadecimal = 15</li>
+    <li><code>0b101</code> → binario = 5</li>
+    <li><code>0o7</code> → octal = 7</li>
+  </ul>
+
+  <footer>
+    Explicación desarrollada para estudiantes y profesionales de programación y ciberseguridad. #AprenderEsPoder
+    <p>@2026 sualba.dev</p>
+     <p><strong>
+Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+</footer>
+</body>
+</html>

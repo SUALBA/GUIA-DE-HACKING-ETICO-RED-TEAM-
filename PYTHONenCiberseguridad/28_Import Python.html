@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Tema 1 - Import en Python y su uso en Ciberseguridad</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            margin: 40px;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+        h1, h2, h3 {
+            color: #005580;
+        }
+        code {
+            background-color: #e1e1e1;
+            padding: 2px 4px;
+            font-size: 1.05em;
+        }
+        pre {
+            background-color: #222;
+            color: rgb(140, 125, 240);
+            padding: 10px;
+            overflow-x: auto;
+        }
+        .note {
+            background-color: #d9edf7;
+            border-left: 5px solid #31708f;
+            padding: 10px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>Tema 1: Uso del comando <code>import</code> en Python aplicado a la Ciberseguridad</h1>
+
+    <p>El comando <code>import</code> en Python permite utilizar módulos o bibliotecas externas y nativas, lo cual es fundamental para realizar tareas complejas como automatización, análisis forense, escaneo de redes, manipulación de archivos, entre otras funciones clave en ciberseguridad.</p>
+
+    <h2>¿Cómo se usa <code>import</code>?</h2>
+
+    <pre><code>import os
+import time
+import sys
+import datetime</code></pre>
+
+    <p>Esto carga los módulos estándar que vienen con Python. Si necesitas bibliotecas externas (como <code>requests</code> o <code>nmap</code>), primero deberías instalarlas con <code>pip install</code>.</p>
+
+    <h2>Ejemplo 1: Usando <code>import os</code> para interactuar con el sistema operativo</h2>
+    <pre><code>import os
+
+print("Directorio actual:", os.getcwd())
+print("Archivos en el directorio:", os.listdir())</code></pre>
+    <p><strong>Aplicación en ciberseguridad:</strong> permite listar archivos ocultos, automatizar escaneos de carpetas sospechosas o incluso ejecutar comandos del sistema desde Python.</p>
+
+    <h2>Ejemplo 2: Usando <code>import time</code> para medir tiempos</h2>
+    <pre><code>import time
+
+inicio = time.time()
+# simulamos una tarea
+time.sleep(2)
+fin = time.time()
+print("Tiempo de ejecución:", fin - inicio, "segundos")</code></pre>
+    <p><strong>Aplicación en ciberseguridad:</strong> ideal para medir el tiempo de respuesta de un sistema o comprobar si un proceso se ha ralentizado debido a una intrusión o ejecución de malware.</p>
+
+    <h2>Ejemplo 3: <code>import sys</code> para argumentos o control del entorno</h2>
+    <pre><code>import sys
+
+print("Versión de Python:", sys.version)
+print("Plataforma:", sys.platform)</code></pre>
+    <p><strong>Aplicación:</strong> permite saber en qué entorno estamos operando, útil en scripts de automatización y pentesting.</p>
+
+    <h2>Ejemplo 4: <code>import datetime</code> y fechas</h2>
+    <pre><code>import datetime
+
+ahora = datetime.datetime.now()
+print("Fecha y hora actual:", ahora)
+print("Solo la fecha:", ahora.date())</code></pre>
+    <p><strong>Aplicación en ciberseguridad:</strong> al realizar análisis de logs, comparar timestamps, generar reportes o auditar actividades con precisión temporal.</p>
+
+    <div class="note">
+        <strong>Nota:</strong> También es posible importar solo una parte del módulo para reducir la verbosidad:
+        <pre><code>from datetime import datetime</code></pre>
+    </div>
+
+    <h2>Resumen: Aplicaciones prácticas en Ciberseguridad</h2>
+    <ul>
+        <li><strong>Automatización de scripts de análisis forense.</strong></li>
+        <li><strong>Control de tiempos de respuesta de sistemas y ataques.</strong></li>
+        <li><strong>Manipulación de archivos y exploración de directorios maliciosos.</strong></li>
+        <li><strong>Auditoría y generación de reportes con marca temporal.</strong></li>
+        <li><strong>Interacción con procesos del sistema y verificación de entornos.</strong></li>
+    </ul>
+
+    <p>El dominio de <code>import</code> y las bibliotecas clave es esencial para todo profesional de ciberseguridad que desee desarrollar sus propios scripts de análisis, monitoreo o ataque controlado.</p>
+ <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+</body>
+</html>

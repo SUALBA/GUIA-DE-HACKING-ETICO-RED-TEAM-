@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía Profesional de Análisis de Puertos - Cheat Sheet Ciberseguridad</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #fdfdfd;
+            color: #1b1b1b;
+            padding: 20px;
+            max-width: 1200px;
+            margin: auto;
+        }
+        h1, h2, h3 {
+            color: #003366;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background-color: #003366;
+            color: white;
+        }
+        pre, code {
+            background-color: #f0f0f0;
+            padding: 8px;
+            border-radius: 5px;
+            display: block;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+<h1>🔐 Guía Profesional de Análisis de Puertos</h1>
+
+<!-- Tabla de puertos, comandos, banners, detección, consejos existentes -->
+
+<h2>🔧 Casos Prácticos Reales</h2>
+
+<h3>1. Servicio SSH mal configurado (Puerto 22)</h3>
+<p>SSH permite acceder remotamente a un sistema, pero una mala configuración puede exponerlo a ataques de fuerza bruta o acceso no autorizado.</p>
+<pre><code>nmap -p 22 -sV --script ssh2-enum-algos,ssh-hostkey 192.168.1.10</code></pre>
+<p><strong>Interpretación:</strong> El script enumera algoritmos inseguros o claves débiles. Si se encuentra SSHv1, es extremadamente inseguro.</p>
+<p><strong>Riesgo:</strong> Acceso remoto, fuga de credenciales, pivoteo.</p>
+
+<h3>2. Acceso a panel oculto en puerto 8081</h3>
+<p>Algunos desarrolladores usan puertos alternativos como 8081 para acceder a versiones de prueba de aplicaciones.</p>
+<pre><code>nmap -p 8081 -sV --script=http-title 192.168.1.10
+curl http://192.168.1.10:8081</code></pre>
+<p><strong>Resultado típico:</strong> Página con título “Dev Panel” o mensaje oculto.</p>
+<p><strong>Riesgo:</strong> Paneles administrativos sin login, ejecución remota de comandos, fuga de rutas.</p>
+
+<h3>3. Detección de base de datos MySQL expuesta (Puerto 3306)</h3>
+<pre><code>nmap -p 3306 -sV --script=mysql-info 192.168.1.10</code></pre>
+<p>Este script devuelve la versión del motor de MySQL si está sin restricciones de acceso por IP.</p>
+<p><strong>Riesgo:</strong> Si el puerto está abierto a Internet y no está autenticado correctamente, permite:</p>
+<ul>
+  <li>Fuerza bruta de usuarios</li>
+  <li>Extracción de bases de datos</li>
+  <li>Escalada lateral</li>
+</ul>
+<p>Es importante limitar el acceso a este servicio solo a localhost o IPs internas.</p>
+
+<h3>Recomendaciones generales</h3>
+<ul>
+  <li>Automatiza pruebas con scripts NSE en auditorías repetitivas.</li>
+  <li>Corrobora hallazgos con acceso manual (`curl`, navegador, `telnet`).</li>
+  <li>Consulta bases de datos CVE para vulnerabilidades de versiones específicas.</li>
+</ul>
+    <p> <strong>© 2025 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. </strong>
+
+</body>
+</html>

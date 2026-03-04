@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>1.8 Enumeración autenticada vs no autenticada</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#0f1a2d;
+      --text:#e8eefc;
+      --muted:#a9b7d6;
+      --accent:#7dd3fc;
+      --accent2:#a78bfa;
+      --border:rgba(255,255,255,.10);
+      --codebg:#081024;
+      --ok:#34d399;
+      --warn:#fbbf24;
+      --bad:#fb7185;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
+      background: radial-gradient(1200px 800px at 20% 0%, rgba(125,211,252,.12), transparent 60%),
+                  radial-gradient(900px 600px at 90% 20%, rgba(167,139,250,.10), transparent 60%),
+                  var(--bg);
+      color:var(--text);
+      line-height:1.6;
+    }
+    .container{max-width:1040px; margin:0 auto; padding:28px 18px 90px;}
+    header{
+      padding:22px 18px;
+      background: linear-gradient(135deg, rgba(125,211,252,.12), rgba(167,139,250,.10));
+      border:1px solid var(--border);
+      border-radius:18px;
+      box-shadow: 0 12px 26px rgba(0,0,0,.25);
+    }
+    h1{margin:0 0 6px; font-size:1.78rem; letter-spacing:.2px;}
+    .subtitle{margin:0; color:var(--muted); font-size:1rem;}
+    .tagrow{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;}
+    .tag{
+      border:1px solid var(--border);
+      background: rgba(15,26,45,.55);
+      padding:6px 10px;
+      border-radius:999px;
+      color:var(--muted);
+      font-size:.85rem;
+    }
+    section{
+      margin-top:18px;
+      padding:18px;
+      background: rgba(15,26,45,.65);
+      border:1px solid var(--border);
+      border-radius:16px;
+    }
+    h2{margin:0 0 10px; font-size:1.25rem;}
+    h3{margin:16px 0 8px; font-size:1.06rem;}
+    p{margin:10px 0; color:var(--text);}
+    ul,ol{margin:10px 0 10px 20px; color:var(--text);}
+    li{margin:6px 0;}
+    .muted{color:var(--muted)}
+    .callout{
+      border-left:4px solid var(--accent);
+      background: rgba(8,16,36,.65);
+      padding:12px 12px 12px 14px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      margin:12px 0;
+    }
+    .callout.warn{border-left-color: var(--warn);}
+    .callout.ok{border-left-color: var(--ok);}
+    .callout.bad{border-left-color: var(--bad);}
+    pre{
+      margin:12px 0;
+      background: var(--codebg);
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:12px 14px;
+      overflow:auto;
+    }
+    code{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;}
+    .grid{display:grid; gap:12px;}
+    @media(min-width:980px){ .grid.two{grid-template-columns: 1fr 1fr;} }
+    table{
+      width:100%;
+      border-collapse:collapse;
+      margin-top:10px;
+      overflow:hidden;
+      border-radius:14px;
+      border:1px solid var(--border);
+    }
+    th, td{
+      padding:10px 12px;
+      border-bottom:1px solid var(--border);
+      vertical-align:top;
+    }
+    th{
+      text-align:left;
+      background: rgba(8,16,36,.75);
+      color: var(--muted);
+      font-weight:600;
+    }
+    tr:last-child td{border-bottom:none;}
+    .pill{
+      display:inline-block;
+      padding:3px 8px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background: rgba(8,16,36,.65);
+      color:var(--muted);
+      font-size:.85rem;
+      margin-right:6px;
+      margin-top:6px;
+      white-space:nowrap;
+    }
+    .kbd{
+      display:inline-block;
+      padding:2px 7px;
+      border-radius:8px;
+      border:1px solid var(--border);
+      background: rgba(8,16,36,.8);
+      color: var(--text);
+      font-size:.9em;
+    }
+    .hr{height:1px; background: var(--border); margin:14px 0;}
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <h1>1.8 Enumeración autenticada vs no autenticada</h1>
+      <p class="subtitle">Diferencias, por qué hay que repetir discovery tras login y cómo se entiende el concepto de “sesión/cookie” en un lab (explicación clara y práctica).</p>
+      <div class="tagrow">
+        <span class="tag">Surface Mapping</span>
+        <span class="tag">Sin sesión vs Con sesión</span>
+        <span class="tag">Cookies</span>
+        <span class="tag">Discovery repetido</span>
+      </div>
+    </header>
+
+    <section id="idea">
+      <h2>Idea principal (en una frase)</h2>
+      <div class="callout ok">
+        <strong>Enumerar sin autenticación</strong> muestra lo que ve un visitante cualquiera.
+        <strong>Enumerar autenticado</strong> muestra lo que ve un usuario con permisos (y normalmente es mucho más).
+      </div>
+
+      <p>
+        Esto es importante porque muchas aplicaciones esconden rutas y funcionalidades hasta que “tienes sesión”:
+        paneles, APIs internas, secciones administrativas, descargas, acciones de usuario, etc.
+      </p>
+    </section>
+
+    <section id="sin-vs-con">
+      <h2>Diferencia entre enumerar sin sesión y enumerar tras login</h2>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Aspecto</th>
+            <th>No autenticado (sin sesión)</th>
+            <th>Autenticado (con sesión)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Qué ve la herramienta</strong></td>
+            <td>Solo recursos públicos (páginas abiertas, estáticos accesibles, endpoints sin control)</td>
+            <td>Recursos internos según rol: paneles, páginas “privadas”, APIs de usuario, acciones</td>
+          </tr>
+          <tr>
+            <td><strong>Respuestas típicas</strong></td>
+            <td>Muchos <code>301</code>, <code>404</code> y algunos <code>200</code></td>
+            <td>Pueden aparecer más <code>200</code> y menos “bloqueos” si tu usuario tiene permisos</td>
+          </tr>
+          <tr>
+            <td><strong>Rutas ocultas</strong></td>
+            <td>Normalmente no se enlazan en menús ni aparecen en navegación</td>
+            <td>Aparecen enlaces nuevos tras login (menús, botones, secciones), y la app revela estructura</td>
+          </tr>
+          <tr>
+            <td><strong>Controles de acceso</strong></td>
+            <td>Detectas qué está abierto al público (riesgo si hay cosas sensibles)</td>
+            <td>Evaluas si hay separación por roles y si se puede acceder a recursos de otros usuarios</td>
+          </tr>
+          <tr>
+            <td><strong>Valor para el dossier</strong></td>
+            <td>“Superficie pública” + misconfiguraciones (autoindex, backups, server-status)</td>
+            <td>“Superficie interna” + validación de permisos (qué debería estar restringido)</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout warn">
+        <strong>Importante:</strong> que algo “aparezca” autenticado no significa que sea vulnerable.
+        Significa que existe una superficie adicional que debe mapearse y validarse.
+      </div>
+    </section>
+
+    <section id="sesion-cookie">
+      <h2>¿Qué significa “tener sesión” y por qué entran aquí las cookies?</h2>
+
+      <p>
+        Cuando haces login en una web, la aplicación necesita “recordar” que eres tú en las siguientes peticiones.
+        La forma más común es:
+      </p>
+
+      <div class="grid two">
+        <div class="callout">
+          <strong>1) Login</strong>
+          <p class="muted">
+            Envías usuario/contraseña (o token). Si es correcto, el servidor crea una sesión o un token válido.
+          </p>
+        </div>
+        <div class="callout">
+          <strong>2) Sesión / Token</strong>
+          <p class="muted">
+            El servidor devuelve un identificador (muy frecuente en una <strong>cookie</strong>) o un token.
+          </p>
+        </div>
+      </div>
+
+      <p>
+        En HTTP, cada petición es independiente. La cookie es el “recordatorio” que viaja en cada request:
+      </p>
+
+      <pre><code>Cookie: PHPSESSID=abc123...
+Cookie: session=eyJhbGciOi...</code></pre>
+
+      <div class="callout ok">
+        <strong>Traducción simple:</strong> sin cookie, eres “anónimo”. Con cookie, eres “usuario autenticado”.
+        Por eso una enumeración autenticada necesita enviar la cookie (o un header de autorización) para ver lo que vería tu usuario.
+      </div>
+
+      <div class="callout warn">
+        <strong>Nota de seguridad para el dossier:</strong> nunca pegues cookies reales completas en un informe público.
+        En el dossier académico puedes ocultar parte: <code>PHPSESSID=abc...REDACTED</code>.
+      </div>
+    </section>
+
+    <section id="repetir-discovery">
+      <h2>Concepto: repetir discovery “ya autenticado” (con tu sesión/cookie)</h2>
+
+      <p>
+        Una vez que has mapeado la superficie pública, el siguiente paso lógico es:
+      </p>
+      <div class="callout ok">
+        <strong>Repetir la enumeración usando tu propia sesión</strong> para descubrir rutas internas y comparar diferencias.
+      </div>
+
+      <h3>¿Por qué hay que repetirlo?</h3>
+      <ul>
+        <li>Tras login aparecen <strong>menús y enlaces nuevos</strong> (la app te enseña rutas internas).</li>
+        <li>Algunas rutas existen pero solo responden si llevas sesión (sin sesión devuelven 302 a login, 403 o 404).</li>
+        <li>En aplicaciones reales, el mayor riesgo suele estar “dentro” (acciones de usuario, administración, APIs internas).</li>
+      </ul>
+
+      <h3>Cómo se hace “a nivel conceptual”</h3>
+      <p class="muted">
+        (Sin entrar en pasos ofensivos ni abuso: el concepto es replicar una petición autenticada legítima del lab.)
+      </p>
+
+      <ol>
+        <li>Inicias sesión en el navegador (de forma normal).</li>
+        <li>Capturas la cookie de sesión (por ejemplo, viendo headers en DevTools o con un proxy de laboratorio como Burp).</li>
+        <li>Ejecutas la herramienta de enumeración enviando esa cookie en cada request.</li>
+        <li>Comparas resultados: lo que aparece “con sesión” vs “sin sesión”.</li>
+      </ol>
+
+      <div class="hr"></div>
+
+      <div class="callout">
+        <strong>Qué deberías observar en esa comparación</strong>
+        <ul>
+          <li>Rutas nuevas (paneles, páginas de perfil, módulos internos).</li>
+          <li>Cambios de status: por ejemplo, una ruta que era <code>302</code> a login sin sesión pasa a <code>200</code> con sesión.</li>
+          <li>Controles de acceso: rutas que siguen siendo <code>403</code> aunque estés autenticado (posible rol insuficiente).</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="ejemplo-mental">
+      <h2>Ejemplo mental muy claro (para no liarte)</h2>
+      <p>
+        Imagina esta ruta: <code>/admin/</code>
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Situación</th>
+            <th>Respuesta típica</th>
+            <th>Interpretación</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Sin sesión</td>
+            <td><code>302</code> → <code>/login</code> (o <code>403</code>)</td>
+            <td>Existe, pero exige autenticación/permiso</td>
+          </tr>
+          <tr>
+            <td>Con sesión (usuario normal)</td>
+            <td><code>403</code></td>
+            <td>Existe, pero tu rol no puede acceder</td>
+          </tr>
+          <tr>
+            <td>Con sesión (admin)</td>
+            <td><code>200</code></td>
+            <td>Existe y es accesible con el rol adecuado</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout ok">
+        <strong>Mensaje clave:</strong> el “mismo” endpoint puede comportarse distinto según si llevas sesión y según tu rol.
+        Por eso se hace enumeración en ambos contextos.
+      </div>
+    </section>
+
+    <section id="reporting">
+      <h2>Cómo documentarlo en el dossier (estructura recomendada)</h2>
+      <ol>
+        <li><strong>Superficie no autenticada:</strong> lista de rutas accesibles públicamente + misconfiguraciones (p.ej. directory listing).</li>
+        <li><strong>Superficie autenticada:</strong> rutas nuevas tras login + endpoints que cambian status.</li>
+        <li><strong>Comparativa:</strong> tabla “sin sesión vs con sesión” (por ruta) para evidenciar cambios.</li>
+        <li><strong>Conclusión:</strong> qué riesgos aparecen (exposición pública, controles de acceso, información interna).</li>
+      </ol>
+
+      <h3>Plantilla de tabla comparativa</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Ruta</th>
+            <th>Sin sesión</th>
+            <th>Con sesión</th>
+            <th>Notas</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>/admin/</code></td>
+            <td>302/403</td>
+            <td>403/200</td>
+            <td>Depende del rol; validar control de acceso</td>
+          </tr>
+          <tr>
+            <td><code>/portal.php</code></td>
+            <td>200</td>
+            <td>200</td>
+            <td>Pública; revisar si expone info o acciones</td>
+          </tr>
+          <tr>
+            <td><code>/profile</code></td>
+            <td>302</td>
+            <td>200</td>
+            <td>Aparece solo autenticado</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout warn">
+        <strong>Buenas prácticas:</strong> en el dossier académico, describe el proceso de forma conceptual y reproducible,
+        evitando publicar credenciales/cookies completas.
+      </div>
+    </section>
+
+    <section id="cierre">
+      <h2>Cierre (lo que debes quedarte)</h2>
+      <ul>
+        <li>Sin sesión → mapa de lo público.</li>
+        <li>Con sesión → mapa de lo interno según rol.</li>
+        <li>Repetir discovery autenticado no es “opcional”: es parte del método.</li>
+        <li>Comparar resultados es donde aparece el valor real (cambios de status, rutas nuevas, controles).</li>
+      </ul>
+
+      <div class="callout ok">
+        <strong>Si mañana hacéis fuzzing:</strong> primero hacedlo sin sesión (para medir exposición pública)
+        y luego repetid con sesión (para descubrir funcionalidad interna). Esa doble visión es “profesional”.
+      </div>
+    </section>
+          <p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+
+
+  </div>
+</body>
+</html>

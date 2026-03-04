@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Tema 1 - Listas y Tuplas en Python</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 40px;
+      background-color: #fdfdfd;
+      color: #222;
+      line-height: 1.6;
+    }
+    h1, h2, h3 {
+      color: #004080;
+    }
+    pre {
+      background-color: #eee;
+      padding: 10px;
+      border-left: 4px solid #004080;
+      overflow-x: auto;
+    }
+    code {
+      background-color: #e1e1e1;
+      padding: 2px 4px;
+    }
+    .concepto {
+      background-color: #e6f2ff;
+      padding: 10px;
+      border-left: 5px solid #3399cc;
+      margin: 20px 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>Tema 1: Listas y Tuplas en Python</h1>
+
+  <p>Las <strong>listas</strong> y <strong>tuplas</strong> son estructuras de datos fundamentales en Python. Permiten almacenar varios elementos en una sola variable, lo que resulta esencial para organizar y procesar información de forma eficiente. En ciberseguridad, se utilizan frecuentemente para almacenar resultados de escaneos, eventos de logs, configuraciones, puertos abiertos, entre otros.</p>
+
+  <h2>¿Qué es una lista?</h2>
+  <div class="concepto">
+    Una <strong>lista</strong> es una colección ordenada y <strong>mutable</strong> (modificable) de elementos. Se define entre corchetes <code>[]</code>.
+  </div>
+
+  <h3>Ejemplo:</h3>
+  <pre><code>puertos_abiertos = [21, 22, 80, 443]
+print(puertos_abiertos[2])   # Accede al puerto 80
+puertos_abiertos.append(8080)  # Añade un nuevo puerto
+print(puertos_abiertos)</code></pre>
+
+  <h2>¿Qué es una tupla?</h2>
+  <div class="concepto">
+    Una <strong>tupla</strong> es una colección ordenada pero <strong>inmutable</strong> (no modificable). Se define entre paréntesis <code>()</code>.
+  </div>
+
+  <h3>Ejemplo:</h3>
+  <pre><code>config_red = ("192.168.1.1", 8080, "tcp")
+print(config_red[0])  # Muestra la IP
+# config_red[1] = 443  → Error: las tuplas no se pueden modificar</code></pre>
+
+  <h2>Diferencias clave</h2>
+  <ul>
+    <li><strong>Mutabilidad:</strong> Las listas se pueden cambiar, las tuplas no.</li>
+    <li><strong>Velocidad:</strong> Las tuplas son más rápidas y ocupan menos memoria.</li>
+    <li><strong>Uso:</strong> Las listas se usan cuando los datos cambian; las tuplas, para datos constantes.</li>
+  </ul>
+
+  <h3>Tabla comparativa:</h3>
+  <table border="1" cellpadding="8" cellspacing="0">
+    <thead>
+      <tr>
+        <th>Característica</th>
+        <th>Lista</th>
+        <th>Tupla</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Mutable</td>
+        <td>Sí</td>
+        <td>No</td>
+      </tr>
+      <tr>
+        <td>Sintaxis</td>
+        <td><code>[]</code></td>
+        <td><code>()</code></td>
+      </tr>
+      <tr>
+        <td>Velocidad</td>
+        <td>Más lenta</td>
+        <td>Más rápida</td>
+      </tr>
+      <tr>
+        <td>Uso habitual</td>
+        <td>Datos dinámicos</td>
+        <td>Datos constantes</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>¿Cómo convertir entre lista y tupla?</h2>
+  <pre><code>puertos = [22, 80, 443]
+tupla_puertos = tuple(puertos)  # Lista a tupla
+
+config = ("admin", "root")
+lista_config = list(config)     # Tupla a lista</code></pre>
+
+  <h2>¿Cómo se recorren?</h2>
+  <h3>Con bucle <code>for</code>:</h3>
+  <pre><code>for puerto in puertos:
+    print("Puerto abierto:", puerto)</code></pre>
+
+  <h2>Aplicación en Ciberseguridad</h2>
+  <ul>
+    <li>Listas para almacenar resultados de escaneos (<code>nmap</code>, <code>masscan</code>).</li>
+    <li>Tuplas para mantener configuraciones fijas o credenciales constantes.</li>
+    <li>Iteración sobre listas para analizar patrones de logs.</li>
+    <li>Convertir tuplas a listas cuando necesitas modificar los valores.</li>
+  </ul>
+
+  <h3>Ejemplo práctico de ciberseguridad:</h3>
+  <pre><code># Resultados de escaneo de puertos
+puertos_detectados = [22, 80, 443, 3306]
+
+# Comprobamos si algún puerto común está abierto
+puertos_críticos = (21, 22, 23, 80, 443)
+
+for puerto in puertos_críticos:
+    if puerto in puertos_detectados:
+        print(f"⚠️  Puerto crítico abierto: {puerto}")</code></pre>
+
+  <p>Este pequeño script muestra cómo usar listas y tuplas para comparar resultados de escaneo con una lista predefinida de puertos sensibles.</p>
+ <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+</body>
+</html>

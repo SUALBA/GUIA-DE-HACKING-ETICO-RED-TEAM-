@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Windows Command Handbook para Principiantes</title>
+<style>
+body{
+    font-family: 'Segoe UI', sans-serif;
+    background:#0f172a;
+    color:#e2e8f0;
+    padding:40px;
+}
+h1{
+    color:#38bdf8;
+}
+h2{
+    color:#22c55e;
+    margin-top:40px;
+}
+.card{
+    background:#1e293b;
+    padding:20px;
+    margin-bottom:20px;
+    border-radius:12px;
+    box-shadow:0 0 10px rgba(0,0,0,0.3);
+}
+.command{
+    color:#facc15;
+    font-weight:bold;
+    font-size:18px;
+}
+.example{
+    color:#38bdf8;
+}
+.purpose{
+    color:#94a3b8;
+}
+</style>
+</head>
+<body>
+
+<h1>🖥 Windows Command Handbook – Nivel Inicial</h1>
+
+<h2>📁 Navegación y Archivos</h2>
+
+<div class="card">
+<div class="command">1. dir</div>
+<p>📖 Muestra los archivos y carpetas del directorio actual.</p>
+<p class="example">Ejemplo: dir C:\Users</p>
+<p class="purpose">🎯 Útil para ver contenido del sistema durante una auditoría.</p>
+</div>
+
+<div class="card">
+<div class="command">2. cd</div>
+<p>📖 Cambia de directorio.</p>
+<p class="example">Ejemplo: cd C:\Windows</p>
+<p class="purpose">🎯 Permite moverte por el sistema para investigar archivos.</p>
+</div>
+
+<div class="card">
+<div class="command">3. cls</div>
+<p>📖 Limpia la pantalla de la consola.</p>
+<p class="example">Ejemplo: cls</p>
+<p class="purpose">🎯 Mantiene el entorno ordenado durante prácticas.</p>
+</div>
+
+<div class="card">
+<div class="command">4. mkdir</div>
+<p>📖 Crea una nueva carpeta.</p>
+<p class="example">Ejemplo: mkdir pruebas</p>
+<p class="purpose">🎯 Crear carpetas para pruebas o scripts.</p>
+</div>
+
+<div class="card">
+<div class="command">5. del</div>
+<p>📖 Elimina un archivo.</p>
+<p class="example">Ejemplo: del archivo.txt</p>
+<p class="purpose">🎯 Eliminar archivos temporales o sospechosos.</p>
+</div>
+
+<div class="card">
+<div class="command">6. copy</div>
+<p>📖 Copia archivos de una ubicación a otra.</p>
+<p class="example">Ejemplo: copy informe.txt C:\Backup</p>
+<p class="purpose">🎯 Copias de seguridad durante análisis.</p>
+</div>
+
+<div class="card">
+<div class="command">7. move</div>
+<p>📖 Mueve archivos a otra ubicación.</p>
+<p class="example">Ejemplo: move prueba.txt C:\Temp</p>
+<p class="purpose">🎯 Organización de evidencias.</p>
+</div>
+
+<div class="card">
+<div class="command">8. type</div>
+<p>📖 Muestra el contenido de un archivo de texto.</p>
+<p class="example">Ejemplo: type log.txt</p>
+<p class="purpose">🎯 Leer logs rápidamente.</p>
+</div>
+
+<div class="card">
+<div class="command">9. Get-ChildItem</div>
+<p>📖 Equivalente moderno a dir en PowerShell.</p>
+<p class="example">Ejemplo: Get-ChildItem C:\Users</p>
+<p class="purpose">🎯 Enumeración avanzada de archivos.</p>
+</div>
+
+<div class="card">
+<div class="command">10. Remove-Item</div>
+<p>📖 Elimina archivos o carpetas en PowerShell.</p>
+<p class="example">Ejemplo: Remove-Item prueba.txt</p>
+<p class="purpose">🎯 Limpieza de entorno de pruebas.</p>
+</div>
+
+<h2>🌐 Red</h2>
+
+<div class="card">
+<div class="command">11. ipconfig</div>
+<p>📖 Muestra la configuración IP del equipo.</p>
+<p class="example">Ejemplo: ipconfig /all</p>
+<p class="purpose">🎯 Identificar IP local en análisis de red.</p>
+</div>
+
+<div class="card">
+<div class="command">12. ping</div>
+<p>📖 Comprueba conectividad con otro equipo.</p>
+<p class="example">Ejemplo: ping 8.8.8.8</p>
+<p class="purpose">🎯 Verificar si un host responde.</p>
+</div>
+
+<div class="card">
+<div class="command">13. tracert</div>
+<p>📖 Muestra la ruta hasta un destino.</p>
+<p class="example">Ejemplo: tracert google.com</p>
+<p class="purpose">🎯 Diagnóstico de red.</p>
+</div>
+
+<div class="card">
+<div class="command">14. netstat</div>
+<p>📖 Lista conexiones activas y puertos abiertos.</p>
+<p class="example">Ejemplo: netstat -ano</p>
+<p class="purpose">🎯 Detectar conexiones sospechosas.</p>
+</div>
+
+<div class="card">
+<div class="command">15. nslookup</div>
+<p>📖 Resuelve nombres de dominio a IP.</p>
+<p class="example">Ejemplo: nslookup openai.com</p>
+<p class="purpose">🎯 Verificar resolución DNS.</p>
+</div>
+
+<h2>👤 Usuarios</h2>
+
+<div class="card">
+<div class="command">16. net user</div>
+<p>📖 Muestra los usuarios del sistema.</p>
+<p class="example">Ejemplo: net user</p>
+<p class="purpose">🎯 Enumeración básica en auditorías.</p>
+</div>
+
+<div class="card">
+<div class="command">17. whoami</div>
+<p>📖 Indica el usuario actual.</p>
+<p class="example">Ejemplo: whoami</p>
+<p class="purpose">🎯 Confirmar privilegios.</p>
+</div>
+
+<div class="card">
+<div class="command">18. whoami /priv</div>
+<p>📖 Muestra privilegios del usuario.</p>
+<p class="example">Ejemplo: whoami /priv</p>
+<p class="purpose">🎯 Detectar privilegios elevados.</p>
+</div>
+
+<div class="card">
+<div class="command">19. net localgroup administrators</div>
+<p>📖 Lista miembros del grupo administradores.</p>
+<p class="example">Ejemplo: net localgroup administrators</p>
+<p class="purpose">🎯 Identificar cuentas críticas.</p>
+</div>
+
+<h2>⚙ Procesos</h2>
+
+<div class="card">
+<div class="command">20. tasklist</div>
+<p>📖 Lista procesos activos.</p>
+<p class="example">Ejemplo: tasklist</p>
+<p class="purpose">🎯 Detectar procesos maliciosos.</p>
+</div>
+
+<div class="card">
+<div class="command">21. taskkill</div>
+<p>📖 Finaliza un proceso.</p>
+<p class="example">Ejemplo: taskkill /PID 1234 /F</p>
+<p class="purpose">🎯 Detener software sospechoso.</p>
+</div>
+
+<div class="card">
+<div class="command">22. Get-Process</div>
+<p>📖 Versión PowerShell para listar procesos.</p>
+<p class="example">Ejemplo: Get-Process</p>
+<p class="purpose">🎯 Análisis avanzado de procesos.</p>
+</div>
+
+<h2>🛡 Sistema</h2>
+
+<div class="card">
+<div class="command">23. systeminfo</div>
+<p>📖 Muestra información del sistema.</p>
+<p class="example">Ejemplo: systeminfo</p>
+<p class="purpose">🎯 Ver versión de Windows y parches.</p>
+</div>
+
+<div class="card">
+<div class="command">24. sfc /scannow</div>
+<p>📖 Escanea y repara archivos del sistema.</p>
+<p class="example">Ejemplo: sfc /scannow</p>
+<p class="purpose">🎯 Comprobar integridad tras incidentes.</p>
+</div>
+
+<div class="card">
+<div class="command">25. Get-WinEvent</div>
+<p>📖 Consulta logs de eventos.</p>
+<p class="example">Ejemplo: Get-WinEvent -LogName Security</p>
+<p class="purpose">🎯 Investigación forense básica.</p>
+</div>
+
+<div class="card">
+<div class="command">26. schtasks</div>
+<p>📖 Muestra tareas programadas.</p>
+<p class="example">Ejemplo: schtasks</p>
+<p class="purpose">🎯 Detectar persistencia maliciosa.</p>
+</div>
+
+<div class="card">
+<div class="command">27. reg query</div>
+<p>📖 Consulta claves del registro.</p>
+<p class="example">Ejemplo: reg query HKLM\Software</p>
+<p class="purpose">🎯 Revisar configuraciones sensibles.</p>
+
+</div>
+<p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tema 11 - Análisis de Directorios y Fuzzing</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f5f5f5; color: #222; padding: 2rem; line-height: 1.6; max-width: 1000px; margin: auto; }
+    h1, h2 { color: #2c3e50; }
+    pre, code { background: #e9ecef; padding: 0.8rem; display: block; border-radius: 5px; overflow-x: auto; }
+    ul { margin-bottom: 1.5rem; }
+    .note { background: #fff3cd; padding: 1rem; border-left: 5px solid #ffeeba; margin: 1rem 0; }
+  </style>
+</head>
+<body>
+  <h1>🗂️ Tema 11 - Análisis de Directorios y Fuzzing</h1>
+  <p>La enumeración de directorios y recursos ocultos es una fase clave del reconocimiento web. Herramientas como <strong>Gobuster</strong>, <strong>Dirb</strong> o <strong>Nikto</strong> nos permiten descubrir rutas sensibles, ficheros de configuración, paneles administrativos y vulnerabilidades expuestas.</p>
+
+  <h2>🔎 ¿Qué es el Fuzzing de directorios?</h2>
+  <p>El fuzzing de directorios consiste en lanzar múltiples peticiones HTTP para descubrir rutas ocultas en un sitio web, comparando la respuesta del servidor frente a una lista de palabras o patrones.</p>
+
+  <h2>🛠️ Herramientas principales</h2>
+
+  <h3>📌 Gobuster</h3>
+  <p>Gobuster es una herramienta escrita en Go, muy rápida y efectiva para descubrir directorios y ficheros.</p>
+  <pre><code>gobuster dir -u http://target.com -w /usr/share/wordlists/dirb/common.txt</code></pre>
+  <p>Opciones comunes:</p>
+  <ul>
+    <li><code>-x php,txt,html</code>: Añadir extensiones a buscar</li>
+    <li><code>-t 50</code>: Número de hilos</li>
+    <li><code>-s 200,204,301,302,307,403</code>: Códigos HTTP válidos a mostrar</li>
+  </ul>
+
+  <h3>📌 Dirb</h3>
+  <p>Dirb es una herramienta clásica de fuerza bruta contra URLs, muy útil cuando se necesita simplicidad.</p>
+  <pre><code>dirb http://target.com /usr/share/wordlists/dirb/common.txt</code></pre>
+
+  <h3>📌 Nikto</h3>
+  <p>Nikto es un escáner web que identifica configuraciones inseguras, archivos potencialmente peligrosos y versiones vulnerables de servidores web.</p>
+  <pre><code>nikto -h http://target.com</code></pre>
+  <p>Es ideal para auditorías de seguridad generales de servidores web.</p>
+
+  <h2>📁 Directorios comunes que suelen encontrarse</h2>
+  <ul>
+    <li>/admin</li>
+    <li>/backup</li>
+    <li>/.git</li>
+    <li>/login</li>
+    <li>/uploads</li>
+    <li>/config</li>
+    <li>/db</li>
+  </ul>
+
+  <div class="note">
+    <strong>Consejo:</strong> Usa varias wordlists y herramientas en paralelo para obtener resultados más ricos. Ejemplo: <code>common.txt</code>, <code>big.txt</code>, <code>raft-large-directories.txt</code>.
+  </div>
+
+  <h2>💥 Casos prácticos reales</h2>
+  <ul>
+    <li><strong>Gobuster descubre:</strong> <code>/config.php</code> con credenciales en texto plano.</li>
+    <li><strong>Dirb encuentra:</strong> <code>/admin/old_panel/</code> aún operativo.</li>
+    <li><strong>Nikto reporta:</strong> Server Apache 2.4.29 vulnerable con CVE-2019-0211.</li>
+  </ul>
+
+  <h2>📘 Recursos adicionales</h2>
+  <ul>
+    <li><a href="https://github.com/OJ/gobuster" target="_blank">Gobuster GitHub</a></li>
+    <li><a href="https://tools.kali.org/web-applications/dirb" target="_blank">Dirb en Kali Linux</a></li>
+    <li><a href="https://cirt.net/Nikto2" target="_blank">Sitio oficial de Nikto</a></li>
+  </ul>
+
+  <p>🔐 <em>El reconocimiento es la base de toda explotación exitosa. Conocer qué hay expuesto, es poder anticiparse.</em></p>
+
+    <p> <strong>© 2025 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. </strong>
+
+</body>
+</html>

@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Laboratorio Wi-Fi (España): lectura de airodump/airgeddon, canales 5 GHz y 80 MHz</title>
+  <style>
+    :root{
+      --bg:#0b0f16; --panel:#101827; --panel2:#0f172a;
+      --text:#e5e7eb; --muted:#9ca3af; --accent:#60a5fa; --ok:#34d399; --warn:#fbbf24; --bad:#fb7185;
+      --border:rgba(255,255,255,.08); --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono","Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:var(--sans);
+      background: radial-gradient(1200px 650px at 10% 10%, rgba(96,165,250,.10), transparent 60%),
+                  radial-gradient(1000px 520px at 90% 12%, rgba(52,211,153,.08), transparent 60%),
+                  var(--bg);
+      color:var(--text);
+      line-height:1.65;
+    }
+    header{max-width:1100px; margin:0 auto; padding:34px 18px 16px}
+    main{max-width:1100px; margin:0 auto; padding:0 18px 48px}
+    h1{margin:10px 0 8px; font-size:2rem; letter-spacing:-.02em}
+    h2{margin:0 0 10px; font-size:1.25rem}
+    h3{margin:16px 0 8px; font-size:1.05rem}
+    p{margin:8px 0}
+    .muted{color:var(--muted)}
+    .badge{
+      display:inline-flex; align-items:center; gap:.5rem;
+      font-family:var(--mono); font-size:.85rem;
+      padding:6px 10px; border:1px solid var(--border);
+      border-radius:999px; background:rgba(255,255,255,.03);
+    }
+    .grid{display:grid; gap:14px; grid-template-columns:repeat(12,1fr); margin-top:14px}
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015));
+      border:1px solid var(--border);
+      border-radius:18px;
+      box-shadow:var(--shadow);
+      padding:16px;
+    }
+    .span-12{grid-column:span 12}
+    .span-8{grid-column:span 8}
+    .span-6{grid-column:span 6}
+    .span-4{grid-column:span 4}
+    @media (max-width: 900px){
+      .span-8,.span-6,.span-4{grid-column:span 12}
+      header{padding-top:26px}
+    }
+    .pillrow{display:flex; flex-wrap:wrap; gap:10px; margin-top:10px}
+    .pill{
+      padding:8px 10px; border-radius:999px;
+      border:1px solid var(--border); background:rgba(255,255,255,.02);
+      font-family:var(--mono); font-size:.85rem;
+    }
+    .pill.ok{border-color:rgba(52,211,153,.25)}
+    .pill.warn{border-color:rgba(251,191,36,.25)}
+    .pill.bad{border-color:rgba(251,113,133,.25)}
+    ul{margin:8px 0 0 20px}
+    li{margin:6px 0}
+    code, pre{
+      font-family:var(--mono);
+      background:rgba(255,255,255,.03);
+      border:1px solid var(--border);
+      border-radius:12px;
+    }
+    code{padding:2px 6px}
+    pre{padding:12px; overflow:auto; margin:10px 0 0}
+    .note{
+      border-left:3px solid rgba(96,165,250,.5);
+      padding:10px 12px; background:rgba(96,165,250,.06);
+      border-radius:12px; margin-top:10px;
+    }
+    .warnbox{
+      border-left:3px solid rgba(251,191,36,.55);
+      padding:10px 12px; background:rgba(251,191,36,.07);
+      border-radius:12px; margin-top:10px;
+    }
+    .dangerbox{
+      border-left:3px solid rgba(251,113,133,.55);
+      padding:10px 12px; background:rgba(251,113,133,.07);
+      border-radius:12px; margin-top:10px;
+    }
+    .toc a{display:block; padding:6px 8px; border-radius:10px; color:var(--accent); text-decoration:none}
+    .toc a:hover{background:rgba(255,255,255,.04); text-decoration:none}
+    table{
+      width:100%;
+      border-collapse:separate; border-spacing:0;
+      margin-top:10px;
+      overflow:hidden;
+      border:1px solid var(--border);
+      border-radius:14px;
+      background:rgba(255,255,255,.02);
+    }
+    th, td{padding:10px 10px; text-align:left; border-bottom:1px solid var(--border); vertical-align:top}
+    th{font-family:var(--mono); font-size:.85rem; color:var(--muted); background:rgba(255,255,255,.02)}
+    tr:last-child td{border-bottom:none}
+    .small{font-size:.95rem}
+    .tag{
+      font-family:var(--mono); font-size:.8rem;
+      padding:2px 8px; border-radius:999px;
+      border:1px solid var(--border); color:var(--muted);
+      display:inline-block; margin-left:8px;
+    }
+  </style>
+</head>
+
+<body>
+<header>
+  <div class="badge">LAB · España (EU) · 5 GHz · 80 MHz</div>
+  <h1>Cómo interpretar el “radar” Wi-Fi (airodump/airgeddon): canales, 5 GHz/80 MHz y significado de columnas</h1>
+  <p class="muted">
+    Documento para tu dossier de laboratorio: explica cómo leer la pantalla de exploración
+    (APs arriba y clientes abajo), qué significa el canal actual (<code>CH</code>), por qué aparece
+    <code>108</code> (es un canal 5 GHz, no “108 redes”), y cómo se relaciona con tu AP de laboratorio
+    emitiendo en <strong>5 GHz a 80 MHz</strong> en España.
+  </p>
+
+  <div class="pillrow">
+    <span class="pill ok">Enfoque: comprensión + defensa</span>
+    <span class="pill warn">Entorno: laboratorio autorizado</span>
+    <span class="pill bad">No incluye pasos de ataque</span>
+  </div>
+
+  <div class="note">
+    <strong>Idea clave:</strong> esta pantalla es un “escáner” RF: muestra <em>quién emite</em>, <em>en qué canal</em>,
+    <em>con qué cifrado</em> y <em>cuánta actividad</em> (beacons/datos) está captando tu adaptador.
+  </div>
+</header>
+
+<main>
+  <section class="grid">
+    <article class="card span-4 toc">
+      <h2>Índice</h2>
+      <a href="#pantalla">1) Qué estás viendo en pantalla</a>
+      <a href="#ch108">2) “CH 100” y “108”: qué significa realmente</a>
+      <a href="#columnas-ap">3) Columnas de AP (tabla superior)</a>
+      <a href="#stations">4) Tabla de clientes (STATION)</a>
+      <a href="#canales">5) Canales en España: 2.4 GHz vs 5 GHz</a>
+      <a href="#dfs">6) DFS en 5 GHz (por qué a veces cambia de canal)</a>
+      <a href="#80mhz">7) 80 MHz: qué implica (rendimiento y canales)</a>
+      <a href="#lectura">8) Cómo analizar tu laboratorio paso a paso (sin atacar)</a>
+      <a href="#conclusiones">9) Conclusiones útiles para el dossier</a>
+    </article>
+
+    <article class="card span-8" id="pantalla">
+      <h2>1) Qué estás viendo en pantalla</h2>
+      <p>
+        La pantalla se divide en dos zonas:
+      </p>
+      <ul>
+        <li><strong>Zona superior:</strong> lista de <strong>APs</strong> (puntos de acceso) detectados.</li>
+        <li><strong>Zona inferior:</strong> lista de <strong>STATION</strong> (clientes: móviles/PCs) asociados a un AP.</li>
+      </ul>
+      <p class="muted">
+        Piensa en ello como un “mapa de radio”: cada fila es una entidad (AP o cliente) y las columnas te dan
+        pistas de señal, canal, cifrado y actividad.
+      </p>
+
+      <div class="warnbox">
+        <strong>Nota:</strong> si ves el mismo nombre de red (ESSID) repetido con varios BSSID, es normal:
+        puede ser un <em>mesh</em>, repetidores, o el router emitiendo con diferentes radios/segmentos.
+      </div>
+    </article>
+  </section>
+
+  <section class="grid" id="ch108">
+    <article class="card span-12">
+      <h2>2) “CH 100” y “108”: qué significa realmente</h2>
+      <ul>
+        <li><strong><code>CH 100</code> (arriba):</strong> es el <strong>canal en el que tu tarjeta está escuchando ahora mismo</strong>.</li>
+        <li><strong><code>CH</code> (columna):</strong> es el <strong>canal real</strong> en el que está emitiendo ese AP.</li>
+        <li><strong><code>108</code>:</strong> es el <strong>canal 108</strong> (5 GHz). <strong>No significa “108 redes”</strong>.</li>
+      </ul>
+
+      <div class="note">
+        <strong>Ejemplo (5 GHz):</strong> canales como 36/40/44/48 o 100/104/108/112… son normales en 5 GHz.
+        En tu caso, ver <code>100</code> y <code>108</code> indica claramente banda de <strong>5 GHz</strong>.
+      </div>
+    </article>
+  </section>
+
+  <section class="grid" id="columnas-ap">
+    <article class="card span-12">
+      <h2>3) Tabla superior (APs): significado de columnas</h2>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Columna</th>
+            <th>Qué es</th>
+            <th>Cómo interpretarla</th>
+            <th>Pista útil en lab</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>BSSID</strong></td>
+            <td>MAC del punto de acceso (router/AP/mesh)</td>
+            <td>Identifica de forma única la radio del AP</td>
+            <td>Si un ESSID aparece con varios BSSID → mesh/repetidores o varias radios</td>
+          </tr>
+          <tr>
+            <td><strong>PWR</strong></td>
+            <td>Señal recibida (dBm aprox.)</td>
+            <td>Más cerca de 0 = mejor (ej. -11 fuerte, -70 débil)</td>
+            <td>Sirve para estimar cercanía/posicionamiento del AP del lab</td>
+          </tr>
+          <tr>
+            <td><strong>Beacons</strong></td>
+            <td>“Anuncios” periódicos del AP</td>
+            <td>Cuantos más, más tiempo lo has estado escuchando</td>
+            <td>Útil para confirmar estabilidad de detección en un canal</td>
+          </tr>
+          <tr>
+            <td><strong>#Data</strong> / <strong>#/s</strong></td>
+            <td>Datos capturados / tasa por segundo</td>
+            <td>Indica actividad real (clientes transmitiendo)</td>
+            <td>En tu lab, un cliente conectado debería aumentar #Data</td>
+          </tr>
+          <tr>
+            <td><strong>CH</strong></td>
+            <td>Canal del AP</td>
+            <td>Ej. 108 = 5 GHz; 1/6/11 = 2.4 GHz</td>
+            <td>Te permite localizar tu AP del lab y confirmar si está en DFS</td>
+          </tr>
+          <tr>
+            <td><strong>MB</strong></td>
+            <td>Velocidad máxima anunciada (indicativa)</td>
+            <td>Valores altos suelen reflejar 802.11ac/ax y anchos grandes</td>
+            <td>Si ves ~1733 Mbps suele encajar con 802.11ac 80 MHz (varios streams)</td>
+          </tr>
+          <tr>
+            <td><strong>ENC</strong></td>
+            <td>Tipo de cifrado</td>
+            <td>WPA2/WPA3/WEP, etc.</td>
+            <td>En lab: valida que tu AP está en WPA2-AES o WPA3</td>
+          </tr>
+          <tr>
+            <td><strong>CIPHER</strong></td>
+            <td>Algoritmo del cifrado</td>
+            <td><strong>CCMP</strong> = AES (recomendado); <strong>TKIP</strong> = legado</td>
+            <td>Si aparece TKIP, conviene desactivarlo (seguridad y rendimiento)</td>
+          </tr>
+          <tr>
+            <td><strong>AUTH</strong></td>
+            <td>Autenticación</td>
+            <td>PSK = clave compartida; Enterprise = 802.1X</td>
+            <td>En casa/lab lo normal es PSK; en empresas, Enterprise</td>
+          </tr>
+          <tr>
+            <td><strong>ESSID</strong></td>
+            <td>Nombre de la red (SSID)</td>
+            <td>Si aparece <code>&lt;length: X&gt;</code> → SSID oculto</td>
+            <td>SSID oculto no añade seguridad real (solo “oculta” el nombre)</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="warnbox">
+        <strong>Sobre “MB 1733”:</strong> suele ser una pista de que esa red está usando
+        Wi-Fi AC con ancho alto (p. ej. 80 MHz) y varias “streams”. No es “velocidad real garantizada”,
+        sino un indicador del modo máximo teórico negociable.
+      </div>
+    </article>
+  </section>
+
+  <section class="grid" id="stations">
+    <article class="card span-12">
+      <h2>4) Tabla inferior (STATION): qué representa</h2>
+      <p>
+        Aquí aparecen <strong>clientes</strong> (móvil, portátil, IoT) y, cuando es posible, a qué AP están asociados.
+      </p>
+      <ul>
+        <li><strong>STATION:</strong> MAC del cliente.</li>
+        <li><strong>BSSID:</strong> el AP al que se conecta ese cliente.</li>
+        <li><strong>PWR:</strong> señal del cliente (igual: más cerca de 0 = más fuerte).</li>
+        <li><strong>Rate / Lost / Frames:</strong> estadísticas de enlace y tráfico (pérdidas, tramas).</li>
+      </ul>
+
+      <div class="note">
+        <strong>Uso en laboratorio:</strong> si conectas un cliente a tu AP de lab, deberías poder
+        observarlo aquí y ver aumentar la actividad (<em>Frames/#Data</em>) en la zona superior.
+      </div>
+    </article>
+  </section>
+
+  <section class="grid" id="canales">
+    <article class="card span-12">
+      <h2>5) Canales en España: 2.4 GHz vs 5 GHz (visión práctica)</h2>
+
+      <div class="grid" style="margin-top:0">
+        <div class="card span-6">
+          <h3>2.4 GHz (EU)</h3>
+          <ul>
+            <li>Canales habituales: <strong>1–13</strong>.</li>
+            <li>Se solapan mucho; los “clásicos” para reducir solape: <strong>1 / 6 / 11</strong>.</li>
+            <li>Ventajas: más alcance.</li>
+            <li>Desventajas: más congestión y menos rendimiento.</li>
+          </ul>
+        </div>
+
+        <div class="card span-6">
+          <h3>5 GHz (EU)</h3>
+          <ul>
+            <li>Canales típicos: <strong>36–48</strong>, <strong>52–64</strong>, <strong>100–144</strong>.</li>
+            <li>Ventajas: más capacidad, menos solape, mejor rendimiento.</li>
+            <li>Desventajas: algo menos de alcance; <strong>DFS</strong> en muchos canales.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="note">
+        <strong>Tu caso:</strong> ver <code>CH 100</code> y APs en <code>CH 108</code> confirma que estás
+        trabajando en <strong>5 GHz</strong>.
+      </div>
+    </article>
+  </section>
+
+  <section class="grid" id="dfs">
+    <article class="card span-12">
+      <h2>6) DFS en 5 GHz: qué es y por qué importa en laboratorio</h2>
+      <p>
+        <strong>DFS (Dynamic Frequency Selection)</strong> es una regulación que obliga a ciertos canales
+        de 5 GHz (habitualmente <strong>52–64</strong> y <strong>100–144</strong>) a detectar radares y,
+        si se detecta actividad, <strong>cambiar de canal</strong>.
+      </p>
+
+      <h3>Qué puede provocar</h3>
+      <ul>
+        <li>El AP “salta” de canal inesperadamente (por detección real o por falsos positivos).</li>
+        <li>Escaneos que parecen “inestables” si tu tarjeta no está siguiendo el canal correcto.</li>
+        <li>En entornos reales, cambios temporales de rendimiento por reconfiguración.</li>
+      </ul>
+
+      <h3>Qué sacar en el dossier (defensivo)</h3>
+      <ul>
+        <li>DFS afecta a la <strong>operación</strong> (no es un ataque; es una condición regulatoria).</li>
+        <li>En lab conviene elegir un canal y comprobar si está en rango DFS.</li>
+        <li>La monitorización Wi-Fi profesional suele tener sensores que cubren múltiples canales.</li>
+      </ul>
+
+      <div class="warnbox">
+        <strong>Consejo de práctica:</strong> si tu AP de lab está en un canal DFS (p. ej. 100/108),
+        documenta si alguna vez cambia de canal y cómo lo ves reflejado en el escáner.
+      </div>
+    </article>
+  </section>
+
+  <section class="grid" id="80mhz">
+    <article class="card span-12">
+      <h2>7) 80 MHz: qué implica (rendimiento y canales)</h2>
+      <p>
+        El “ancho de canal” determina cuánta porción del espectro usa una red.
+        En 5 GHz es muy común:
+      </p>
+      <ul>
+        <li><strong>20 MHz:</strong> más compatible y menos interferencias, pero menor throughput.</li>
+        <li><strong>40 MHz:</strong> equilibrio.</li>
+        <li><strong>80 MHz:</strong> alto rendimiento (tu caso).</li>
+        <li><strong>160 MHz:</strong> muy alto rendimiento, pero más propenso a congestión y compatibilidad.</li>
+      </ul>
+
+      <h3>Cómo se relaciona con los canales (idea sencilla)</h3>
+      <p class="small">
+        Un canal “80 MHz” realmente agrupa varios subcanales de 20 MHz. Por eso, cuando usas 80 MHz:
+      </p>
+      <ul>
+        <li>Es más fácil “ocupar” el espectro y topar con otras redes cercanas.</li>
+        <li>El rendimiento puede ser excelente si el entorno está poco congestionado.</li>
+        <li>Los canales DFS (100–144) son frecuentes para 80 MHz por disponibilidad.</li>
+      </ul>
+
+      <div class="note">
+        <strong>Tu lectura en pantalla:</strong> valores altos en <code>MB</code> (por ejemplo ~1733) suelen
+        encajar con modos 802.11ac en 80 MHz. No es garantía de velocidad real, pero sí una pista.
+      </div>
+    </article>
+  </section>
+
+  <section class="grid" id="lectuo">
+    <article class="card span-12">
+      <h2>8) Cómo analizar tu laboratorio paso a paso (sin atacar)</h2>
+      <p class="muted">
+        En vez de “hacer cosas”, enfócate en observar y explicar.
+        Esto es ideal para un dossier profesional.
+      </p>
+
+      <h3>Checklist de observación</h3>
+      <ul>
+        <li><strong>Identifica tu AP del lab</strong>: por ESSID o por señal <code>PWR</code> si estás cerca.</li>
+        <li><strong>Verifica el canal</strong>: confirma que coincide con la configuración del AP (p. ej. 100/108).</li>
+        <li><strong>Confirma el cifrado</strong>: idealmente <strong>WPA2-CCMP</strong> o <strong>WPA3</strong>.</li>
+        <li><strong>Conecta un cliente</strong> al AP del lab y observa:
+          <ul>
+            <li>Si aparece en <strong>STATION</strong>.</li>
+            <li>Si aumenta <code>#Data</code> en la fila del AP.</li>
+          </ul>
+        </li>
+        <li><strong>Evalúa el “ruido”</strong>: cuántas redes hay en el mismo rango de canales 5 GHz.</li>
+      </ul>
+
+      <div class="warnbox">
+        <strong>Interpretación de “muchas redes”:</strong> en edificios es normal encontrar múltiples APs/mesh.
+        Lo importante es analizar <em>solape de canales</em>, potencia y congestión, no solo el número.
+      </div>
+    </article>
+  </section>
+
+  <section class="grid" id="conclusiones">
+    <article class="card span-12">
+      <h2>9) Conclusiones útiles para el dossier</h2>
+      <ul>
+        <li><code>CH</code> indica canal: <strong>108 es un canal 5 GHz</strong>, no “108 redes”.</li>
+        <li><code>PWR</code> te orienta sobre proximidad y cobertura (más cerca de 0 = más fuerte).</li>
+        <li><code>Beacons</code> y <code>#Data</code> reflejan presencia y actividad.</li>
+        <li>Para un AP en <strong>5 GHz y 80 MHz</strong>, ver <code>MB</code> alto suele indicar modo de alto rendimiento (802.11ac/ax).</li>
+        <li>Canales como 100/108 suelen estar en <strong>DFS</strong>: documenta si hay cambios de canal.</li>
+      </ul>
+
+      <div class="note">
+        Si quieres, en el siguiente HTML podemos añadir:
+        <ul>
+          <li>Una tabla rápida de canales 5 GHz con bloques (36–48, 52–64, 100–144) y nota DFS.</li>
+          <li>Un glosario (BSSID/SSID/ESSID, CCMP/TKIP, PSK/Enterprise).</li>
+          <li>Un apartado de “errores típicos” de principiantes al interpretar airodump.</li>
+        </ul>
+      </div>
+    </article>
+  </section>
+</main>
+
+<footer style="max-width:1100px;margin:0 auto;padding:0 18px 30px;color:var(--muted);font-size:.95rem">
+  Documento educativo para laboratorio autorizado (España). Recomendación: guarda capturas del “radar” y describe
+  el escenario (canal, ancho, cifrado, número de clientes) como evidencia.
+           <p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+
+</footer>
+
+</body>
+</html>

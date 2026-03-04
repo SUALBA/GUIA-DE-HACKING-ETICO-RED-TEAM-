@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bash Operational Handbook · SOC Edition</title>
+
+<style>
+:root {
+  --bg: #0b1020;
+  --sidebar: #0f172a;
+  --card: #111827;
+  --accent: #00ff88;
+  --accent2: #00e4ff;
+  --text: #e5e7eb;
+  --soft: #9ca3af;
+  --border: #1f2937;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin:0;
+  font-family: "Fira Code", monospace;
+  background: var(--bg);
+  color: var(--text);
+  display:flex;
+}
+
+aside {
+  width:260px;
+  background: var(--sidebar);
+  padding:20px;
+  border-right:1px solid var(--border);
+  height:100vh;
+  position:fixed;
+  overflow-y:auto;
+}
+
+aside h2 {
+  font-size:1rem;
+  color:var(--accent);
+  margin-bottom:15px;
+}
+
+aside a {
+  display:block;
+  text-decoration:none;
+  color:var(--soft);
+  padding:6px 0;
+  font-size:0.85rem;
+}
+
+aside a:hover {
+  color:var(--accent);
+}
+
+main {
+  margin-left:260px;
+  padding:30px;
+  width:100%;
+}
+
+section {
+  margin-bottom:50px;
+}
+
+h1 {
+  font-size:1.8rem;
+  color:var(--accent);
+}
+
+h2 {
+  font-size:1.1rem;
+  color:var(--accent2);
+  margin-top:20px;
+}
+
+.card {
+  background:var(--card);
+  border:1px solid var(--border);
+  padding:15px;
+  border-radius:8px;
+  margin-top:10px;
+}
+
+pre {
+  background:#0f172a;
+  padding:12px;
+  overflow-x:auto;
+  border-radius:6px;
+  font-size:0.8rem;
+}
+
+.badge {
+  display:inline-block;
+  font-size:0.7rem;
+  padding:3px 8px;
+  border-radius:20px;
+  border:1px solid var(--accent);
+  color:var(--accent);
+  margin-bottom:10px;
+}
+
+footer {
+  margin-top:60px;
+  font-size:0.75rem;
+  color:var(--soft);
+  border-top:1px solid var(--border);
+  padding-top:15px;
+}
+</style>
+</head>
+<body>
+
+<aside>
+<h2>Bash Operational Handbook</h2>
+<a href="#filosofia">00 · Filosofía Operativa</a>
+<a href="#basico">01 · Fundamentos</a>
+<a href="#estructura">02 · Estructura Profesional</a>
+<a href="#seguridad">03 · Seguridad en Scripts</a>
+<a href="#recon">04 · Automatización SOC</a>
+<a href="#parsing">05 · Parsing & Logs</a>
+<a href="#devops">06 · DevOps & CI/CD</a>
+<a href="#anti">07 · Anti-Patterns</a>
+<a href="#plantilla">08 · Plantilla Oficial</a>
+</aside>
+
+<main>
+
+<section>
+<h1>📘 Bash Operational Handbook · SOC Edition</h1>
+<span class="badge">Internal Use · SecOps Team</span>
+<p>Manual operativo para scripting Bash en entornos SOC, Red Team y DevOps.</p>
+</section>
+
+<section id="filosofia">
+<h2>00 · Filosofía Operativa</h2>
+<div class="card">
+<ul>
+<li>Siempre usar <strong>set -euo pipefail</strong></li>
+<li>Siempre validar entrada de usuario</li>
+<li>Siempre usar comillas en variables "$var"</li>
+<li>Nunca usar eval con input externo</li>
+<li>Todo script debe tener logging</li>
+</ul>
+</div>
+</section>
+
+<section id="basico">
+<h2>01 · Fundamentos Clave</h2>
+<div class="card">
+<pre><code>#!/usr/bin/env bash
+
+nombre="Carlos"
+echo "$nombre"
+
+if [[ "$1" -eq 5 ]]; then
+  echo "Es 5"
+fi
+
+for i in {1..3}; do
+  echo "$i"
+done</code></pre>
+</div>
+</section>
+
+<section id="estructura">
+<h2>02 · Estructura Profesional</h2>
+<div class="card">
+<pre><code>project/
+ ├── scripts/
+ ├── lib/
+ ├── logs/
+ ├── tests/
+ └── README.md</code></pre>
+</div>
+
+<div class="card">
+<pre><code>main() {
+  echo "Ejecución principal"
+}
+
+if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
+  main "$@"
+fi</code></pre>
+</div>
+</section>
+
+<section id="seguridad">
+<h2>03 · Seguridad en Scripts</h2>
+<div class="card">
+<pre><code>set -euo pipefail
+IFS=$'\n\t'
+
+tmp=$(mktemp)
+trap 'rm -f "$tmp"' EXIT</code></pre>
+</div>
+</section>
+
+<section id="recon">
+<h2>04 · Automatización SOC</h2>
+<div class="card">
+<pre><code>for i in {1..254}; do
+  ping -c1 -W1 192.168.1.$i &>/dev/null &
+done
+wait</code></pre>
+</div>
+
+<div class="card">
+<pre><code>nmap -Pn -sS 192.168.1.0/24 -oN scan.txt</code></pre>
+</div>
+</section>
+
+<section id="parsing">
+<h2>05 · Parsing & Logs</h2>
+<div class="card">
+<pre><code>grep "Failed password" /var/log/auth.log \
+ | awk '{print $(NF-3)}' \
+ | sort | uniq -c | sort -nr | head</code></pre>
+</div>
+</section>
+
+<section id="devops">
+<h2>06 · DevOps & CI/CD</h2>
+<div class="card">
+<pre><code>ENV="${ENV:-dev}"
+
+if [[ "$CI" == "true" ]]; then
+  echo "Running in CI"
+fi</code></pre>
+</div>
+</section>
+
+<section id="anti">
+<h2>07 · Anti-Patterns</h2>
+<div class="card">
+❌ <code>rm -rf $dir</code> sin validar  
+<br>
+❌ <code>eval "$user_input"</code>  
+<br>
+❌ No usar comillas  
+<br>
+❌ No usar modo estricto
+</div>
+</section>
+
+<section id="plantilla">
+<h2>08 · Plantilla Oficial SOC</h2>
+<div class="card">
+<pre><code>#!/usr/bin/env bash
+set -euo pipefail
+IFS=$'\n\t'
+
+log() {
+  echo "[$(date +%F_%T)] $1"
+}
+
+usage() {
+  echo "Uso: $0 -t &lt;target&gt;"
+  exit 1
+}
+
+while getopts ":t:" opt; do
+  case "$opt" in
+    t) target="$OPTARG" ;;
+    *) usage ;;
+  esac
+done
+
+[ -z "${target:-}" ] && usage
+
+log "Trabajando con $target"</code></pre>
+</div>
+</section>
+
+<footer>
+Version 1.0 · SecOps Internal Documentation · 2026  
+Revisión obligatoria anual.
+<p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+</footer>
+
+</main>
+</body>
+</html>

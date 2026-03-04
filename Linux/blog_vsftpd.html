@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog de Ciberseguridad: vsftpd - El Guardián Silencioso de la Transferencia de Archivos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #06b6d4;
+            --primary-dark: #0891b2;
+            --bg-dark: #0f172a;
+            --bg-darker: #020617;
+            --bg-card: #1e293b;
+            --text-light: #f1f5f9;
+            --text-muted: #cbd5e1;
+            --border-color: #334155;
+            --accent-red: #ef4444;
+            --accent-green: #22c55e;
+            --accent-yellow: #eab308;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, var(--bg-darker) 0%, var(--bg-dark) 100%);
+            color: var(--text-light);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Header Navigation */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            background: rgba(15, 23, 42, 0.8);
+            border-bottom: 1px solid rgba(51, 65, 85, 0.5);
+            padding: 1rem 0;
+        }
+
+        .header-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-light);
+        }
+
+        .logo svg {
+            width: 28px;
+            height: 28px;
+            stroke: var(--primary);
+            stroke-width: 2;
+            fill: none;
+        }
+
+        nav {
+            display: flex;
+            gap: 2rem;
+        }
+
+        nav a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: color 0.3s ease;
+        }
+
+        nav a:hover {
+            color: var(--primary);
+        }
+
+        @media (max-width: 768px) {
+            nav {
+                display: none;
+            }
+        }
+
+        /* Hero Section */
+        .hero {
+            position: relative;
+            overflow: hidden;
+            padding: 5rem 2rem;
+            text-align: center;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600"><defs><pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="%23334155" stroke-width="0.5" opacity="0.1"/></pattern></defs><rect width="1200" height="600" fill="url(%23grid)"/></svg>');
+            opacity: 0.5;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(6, 182, 212, 0.1);
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            color: var(--primary);
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            line-height: 1.1;
+            background: linear-gradient(135deg, var(--text-light) 0%, var(--primary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            line-height: 1.8;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-bottom: 3rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.75rem 2rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            font-size: 1rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: var(--bg-dark);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(6, 182, 212, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(6, 182, 212, 0.1);
+        }
+
+        .hero-features {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .hero-feature {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .hero-feature::before {
+            content: '✓';
+            color: var(--accent-green);
+            font-weight: 700;
+            font-size: 1.25rem;
+        }
+
+        /* Main Content */
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        section {
+            padding: 4rem 0;
+            border-top: 1px solid var(--border-color);
+        }
+
+        section:first-of-type {
+            border-top: none;
+        }
+
+        h2 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        h2 svg {
+            width: 32px;
+            height: 32px;
+            stroke: var(--primary);
+            stroke-width: 2;
+            fill: none;
+        }
+
+        h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        p {
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+            font-size: 1.05rem;
+            line-height: 1.8;
+        }
+
+        strong {
+            color: var(--text-light);
+            font-weight: 600;
+        }
+
+        em {
+            color: var(--primary);
+            font-style: italic;
+        }
+
+        /* Cards Grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .card {
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: var(--primary);
+            background: rgba(30, 41, 59, 0.8);
+            transform: translateY(-4px);
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            margin-bottom: 1rem;
+            stroke: var(--primary);
+            stroke-width: 2;
+            fill: none;
+        }
+
+        .card h4 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            color: var(--text-light);
+        }
+
+        .card p {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        /* Alert Box */
+        .alert {
+            background: rgba(239, 68, 68, 0.1);
+            border-left: 4px solid var(--accent-red);
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            margin: 2rem 0;
+            display: flex;
+            gap: 1rem;
+        }
+
+        .alert-icon {
+            width: 24px;
+            height: 24px;
+            stroke: var(--accent-red);
+            stroke-width: 2;
+            fill: none;
+            flex-shrink: 0;
+            margin-top: 0.25rem;
+        }
+
+        .alert p {
+            margin: 0;
+            font-size: 0.95rem;
+        }
+
+        /* Code Block */
+        .code-block {
+            background: var(--bg-darker);
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            overflow-x: auto;
+        }
+
+        .code-block code {
+            font-family: 'Geist Mono', monospace;
+            color: #22c55e;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        /* Expandable Section */
+        .expandable {
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            margin: 1.5rem 0;
+            overflow: hidden;
+        }
+
+        .expandable-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem;
+            cursor: pointer;
+            background: rgba(30, 41, 59, 0.5);
+            transition: background 0.3s ease;
+            user-select: none;
+        }
+
+        .expandable-header:hover {
+            background: rgba(30, 41, 59, 0.8);
+        }
+
+        .expandable-header h4 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-light);
+            margin: 0;
+        }
+
+        .expandable-toggle {
+            width: 20px;
+            height: 20px;
+            stroke: var(--primary);
+            stroke-width: 2;
+            fill: none;
+            transition: transform 0.3s ease;
+        }
+
+        .expandable.active .expandable-toggle {
+            transform: rotate(180deg);
+        }
+
+        .expandable-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .expandable.active .expandable-content {
+            max-height: 2000px;
+        }
+
+        .expandable-content-inner {
+            padding: 1.5rem;
+        }
+
+        /* Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 2rem 0;
+            font-size: 0.95rem;
+        }
+
+        th {
+            background: rgba(30, 41, 59, 0.8);
+            padding: 1rem;
+            text-align: left;
+            font-weight: 700;
+            border-bottom: 2px solid var(--primary);
+            color: var(--text-light);
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-muted);
+        }
+
+        tr:hover {
+            background: rgba(30, 41, 59, 0.5);
+        }
+
+        /* List */
+        ul, ol {
+            margin: 1.5rem 0;
+            padding-left: 2rem;
+            color: var(--text-muted);
+        }
+
+        li {
+            margin-bottom: 0.75rem;
+            line-height: 1.8;
+        }
+
+        li strong {
+            color: var(--text-light);
+        }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid var(--border-color);
+            background: rgba(15, 23, 42, 0.5);
+            padding: 3rem 2rem;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-section h4 {
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--text-light);
+        }
+
+        .footer-section p, .footer-section a {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            line-height: 1.8;
+        }
+
+        .footer-section a:hover {
+            color: var(--primary);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid var(--border-color);
+            padding-top: 2rem;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .hero p {
+                font-size: 1rem;
+            }
+
+            h2 {
+                font-size: 1.75rem;
+            }
+
+            .hero-buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="header-container">
+            <div class="logo">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/>
+                </svg>
+                Sualba.dev blog
+            </div>
+            <nav>
+                <a href="#introduccion">Introducción</a>
+                <a href="#vulnerabilidad">Vulnerabilidad</a>
+                <a href="#instalacion">Instalación</a>
+                <a href="#riesgos">Riesgos</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="badge">Ciberseguridad Avanzada</div>
+            <h1>El Guardián Silencioso de la Transferencia de Archivos</h1>
+            <p>Análisis profundo de <strong>vsftpd</strong>, el servidor FTP más seguro de Linux. Descubre cómo configurarlo correctamente, evita vulnerabilidades críticas y maximiza su potencial.</p>
+            <div class="hero-buttons">
+                <button class="btn btn-primary" onclick="document.getElementById('introduccion').scrollIntoView({behavior: 'smooth'})">Leer Artículo Completo</button>
+                <a href="#" class="btn btn-secondary">Descargar PDF</a>
+            </div>
+            <div class="hero-features">
+                <div class="hero-feature">Guía Completa</div>
+                <div class="hero-feature">Ejemplos Prácticos</div>
+                <div class="hero-feature">Mejores Prácticas</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Introducción -->
+        <section id="introduccion">
+            <h2>
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/>
+                </svg>
+                Introducción: La Necesidad de un FTP Seguro
+            </h2>
+            <p>El Protocolo de Transferencia de Archivos (<strong>FTP</strong>) ha sido durante décadas el estándar de facto para mover archivos entre sistemas. Sin embargo, su diseño original, que a menudo transmite credenciales y datos en texto plano, lo convierte en un objetivo principal en el ámbito de la ciberseguridad.</p>
+            <p>En este contexto, surge <strong style="color: var(--primary);">vsftpd</strong> (Very Secure FTP Daemon), un servidor FTP diseñado desde cero con la seguridad como su máxima prioridad. vsftpd no solo es conocido por su robustez y velocidad, sino también por ser el servidor FTP predeterminado en la mayoría de las distribuciones de Linux más populares, incluyendo Ubuntu, CentOS y Fedora.</p>
+
+            <h3>vsftpd: El Demonio FTP Muy Seguro</h3>
+            <p>vsftpd se ha ganado su reputación gracias a una filosofía de diseño minimalista y enfocada en la seguridad. A diferencia de otros servidores FTP más complejos, vsftpd busca reducir la superficie de ataque al limitar las funcionalidades a lo esencial.</p>
+
+            <div class="cards-grid">
+                <div class="card">
+                    <svg class="card-icon" viewBox="0 0 24 24">
+                        <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/>
+                    </svg>
+                    <h4>Diseño Minimalista</h4>
+                    <p>Código base pequeño y optimizado para reducir vulnerabilidades potenciales.</p>
+                </div>
+                <div class="card">
+                    <svg class="card-icon" viewBox="0 0 24 24">
+                        <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/>
+                    </svg>
+                    <h4>Aislamiento (chroot)</h4>
+                    <p>Encierra a los usuarios en sus directorios de inicio para limitar acceso.</p>
+                </div>
+                <div class="card">
+                    <svg class="card-icon" viewBox="0 0 24 24">
+                        <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/>
+                    </svg>
+                    <h4>Bajos Privilegios</h4>
+                    <p>El demonio se ejecuta con los mínimos privilegios necesarios.</p>
+                </div>
+                <div class="card">
+                    <svg class="card-icon" viewBox="0 0 24 24">
+                        <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/>
+                    </svg>
+                    <h4>Soporte FTPS</h4>
+                    <p>Permite SSL/TLS para cifrar el canal de control y datos.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Vulnerabilidad -->
+        <section id="vulnerabilidad">
+            <h2>
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+                </svg>
+                CVE-2011-2523: La Puerta Trasera Maliciosa
+            </h2>
+
+            <div class="alert">
+                <svg class="alert-icon" viewBox="0 0 24 24">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+                </svg>
+                <div>
+                    <p><strong>A pesar de su nombre y reputación, vsftpd fue el protagonista de uno de los incidentes de seguridad más notorios en la historia del software de código abierto.</strong></p>
+                </div>
+            </div>
+
+            <h3>Detalles de la Vulnerabilidad</h3>
+            <ul>
+                <li><strong>Versión Afectada:</strong> vsftpd 2.3.4 (solo descargas entre 30 de junio y 3 de julio de 2011)</li>
+                <li><strong>Mecanismo:</strong> Se activaba cuando un usuario intentaba iniciar sesión con un nombre de usuario que contenía <code style="background: var(--bg-darker); padding: 0.25rem 0.5rem; border-radius: 0.25rem; color: var(--primary);">:)</code></li>
+                <li><strong>Consecuencia:</strong> Abría un shell de comandos en el puerto TCP <code style="background: var(--bg-darker); padding: 0.25rem 0.5rem; border-radius: 0.25rem; color: var(--primary);">6200</code>, otorgando acceso de <code style="background: var(--bg-darker); padding: 0.25rem 0.5rem; border-radius: 0.25rem; color: var(--primary);">root</code></li>
+            </ul>
+
+            <div style="background: rgba(234, 179, 8, 0.1); border-left: 4px solid var(--accent-yellow); padding: 1.5rem; border-radius: 0.5rem; margin: 2rem 0;">
+                <p><strong style="color: var(--accent-yellow);">Lección de Ciberseguridad:</strong> Este incidente no fue un fallo de diseño de vsftpd, sino un ataque a la cadena de suministro. Sirve como un recordatorio crítico de que la seguridad depende de la integridad de cada componente.</p>
+            </div>
+        </section>
+
+        <!-- Instalación -->
+        <section id="instalacion">
+            <h2>
+                <svg viewBox="0 0 24 24">
+                    <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/>
+                </svg>
+                Guía Práctica: Instalación y Configuración
+            </h2>
+
+            <h3>Instalación en Debian/Ubuntu</h3>
+            <div class="expandable">
+                <div class="expandable-header" onclick="toggleExpandable(this)">
+                    <h4>Pasos de Instalación</h4>
+                    <svg class="expandable-toggle" viewBox="0 0 24 24">
+                        <path d="M7 10l5 5 5-5z"/>
+                    </svg>
+                </div>
+                <div class="expandable-content">
+                    <div class="expandable-content-inner">
+                        <div class="code-block"><code># 1. Actualizar la lista de paquetes
+sudo apt update
+
+# 2. Instalar vsftpd
+sudo apt install vsftpd
+
+# 3. Habilitar e iniciar el servicio
+sudo systemctl enable vsftpd
+sudo systemctl start vsftpd</code></div>
+                        <p>Estos comandos instalarán la última versión estable de vsftpd desde los repositorios oficiales de tu distribución.</p>
+                    </div>
+                </div>
+            </div>
+
+            <h3>Configuración de Seguridad Esencial</h3>
+            <div class="expandable">
+                <div class="expandable-header" onclick="toggleExpandable(this)">
+                    <h4>Directivas Clave de Configuración</h4>
+                    <svg class="expandable-toggle" viewBox="0 0 24 24">
+                        <path d="M7 10l5 5 5-5z"/>
+                    </svg>
+                </div>
+                <div class="expandable-content">
+                    <div class="expandable-content-inner">
+                        <p>El archivo de configuración principal es <code style="background: var(--bg-darker); padding: 0.25rem 0.5rem; border-radius: 0.25rem; color: var(--primary);">/etc/vsftpd.conf</code>. Edítalo con:</p>
+                        <div class="code-block"><code>sudo nano /etc/vsftpd.conf</code></div>
+
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Directiva</th>
+                                    <th>Valor</th>
+                                    <th>Descripción</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><code style="color: var(--primary);">anonymous_enable</code></td>
+                                    <td><code style="color: var(--primary);">NO</code></td>
+                                    <td>Deshabilita acceso anónimo. <strong>CRÍTICO</strong></td>
+                                </tr>
+                                <tr>
+                                    <td><code style="color: var(--primary);">local_enable</code></td>
+                                    <td><code style="color: var(--primary);">YES</code></td>
+                                    <td>Permite usuarios locales del sistema</td>
+                                </tr>
+                                <tr>
+                                    <td><code style="color: var(--primary);">chroot_local_user</code></td>
+                                    <td><code style="color: var(--primary);">YES</code></td>
+                                    <td>Encierra usuarios en sus directorios. <strong>CRÍTICO</strong></td>
+                                </tr>
+                                <tr>
+                                    <td><code style="color: var(--primary);">ssl_enable</code></td>
+                                    <td><code style="color: var(--primary);">YES</code></td>
+                                    <td>Habilita cifrado SSL/TLS. <strong>CRÍTICO</strong></td>
+                                </tr>
+                                <tr>
+                                    <td><code style="color: var(--primary);">pasv_min_port</code></td>
+                                    <td><code style="color: var(--primary);">40000</code></td>
+                                    <td>Define rango de puertos pasivos</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <h4 style="margin-top: 2rem;">Configuración del Firewall:</h4>
+                        <div class="code-block"><code># Puerto de control FTP
+sudo ufw allow 20/tcp
+sudo ufw allow 21/tcp
+
+# Rango de puertos pasivos
+sudo ufw allow 40000:50000/tcp</code></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Riesgos -->
+        <section id="riesgos">
+            <h2>
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+                </svg>
+                El Panorama de Riesgos: Vulnerabilidades Comunes
+            </h2>
+
+            <p>Aunque vsftpd mitiga muchos riesgos, el protocolo FTP en sí mismo presenta debilidades inherentes que deben ser abordadas. Un servidor FTP mal configurado es un vector de ataque común.</p>
+
+            <div style="display: grid; gap: 1.5rem; margin: 2rem 0;">
+                <div style="background: rgba(30, 41, 59, 0.5); border: 1px solid var(--border-color); border-radius: 0.75rem; padding: 1.5rem;">
+                    <h4 style="color: var(--text-light); margin-bottom: 0.75rem;">🔴 Autenticación en Texto Plano</h4>
+                    <p style="margin-bottom: 1rem;">Las credenciales de usuario se transmiten sin cifrar, permitiendo a un atacante capturarlas fácilmente mediante <em>sniffing</em>.</p>
+                    <p style="color: var(--primary); font-size: 0.9rem; margin: 0;"><strong>Mitigación:</strong> Habilitar FTPS (<code style="background: var(--bg-darker); padding: 0.25rem 0.5rem; border-radius: 0.25rem;">ssl_enable=YES</code>) para cifrar todo el tráfico.</p>
+                </div>
+
+                <div style="background: rgba(30, 41, 59, 0.5); border: 1px solid var(--border-color); border-radius: 0.75rem; padding: 1.5rem;">
+                    <h4 style="color: var(--text-light); margin-bottom: 0.75rem;">🔴 Acceso Anónimo Irrestricto</h4>
+                    <p style="margin-bottom: 1rem;">Permitir que cualquier persona acceda y, peor aún, suba archivos sin autenticación.</p>
+                    <p style="color: var(--primary); font-size: 0.9rem; margin: 0;"><strong>Mitigación:</strong> Deshabilitar el acceso anónimo (<code style="background: var(--bg-darker); padding: 0.25rem 0.5rem; border-radius: 0.25rem;">anonymous_enable=NO</code>).</p>
+                </div>
+
+                <div style="background: rgba(30, 41, 59, 0.5); border: 1px solid var(--border-color); border-radius: 0.75rem; padding: 1.5rem;">
+                    <h4 style="color: var(--text-light); margin-bottom: 0.75rem;">🔴 Ataques de Fuerza Bruta</h4>
+                    <p style="margin-bottom: 1rem;">Intentos repetidos de adivinar contraseñas mediante automatización.</p>
+                    <p style="color: var(--primary); font-size: 0.9rem; margin: 0;"><strong>Mitigación:</strong> Implementar <em>fail2ban</em> o herramientas similares para bloquear IPs con intentos fallidos.</p>
+                </div>
+
+                <div style="background: rgba(30, 41, 59, 0.5); border: 1px solid var(--border-color); border-radius: 0.75rem; padding: 1.5rem;">
+                    <h4 style="color: var(--text-light); margin-bottom: 0.75rem;">🔴 Recorrido de Directorios</h4>
+                    <p style="margin-bottom: 1rem;">Un usuario puede navegar fuera de su directorio asignado mediante técnicas de <em>directory traversal</em>.</p>
+                    <p style="color: var(--primary); font-size: 0.9rem; margin: 0;"><strong>Mitigación:</strong> Habilitar <code style="background: var(--bg-darker); padding: 0.25rem 0.5rem; border-radius: 0.25rem;">chroot</code> para confinar a los usuarios.</p>
+                </div>
+            </div>
+
+            <h3>Maximizando el Potencial de vsftpd</h3>
+
+            <div style="background: rgba(6, 182, 212, 0.1); border: 1px solid rgba(6, 182, 212, 0.3); border-radius: 0.75rem; padding: 1.5rem; margin: 1.5rem 0;">
+                <h4 style="color: var(--text-light); margin-bottom: 1rem;">🔒 Uso de FTPS (FTP sobre SSL/TLS)</h4>
+                <p>Esta es la forma más importante de "sacar partido" a vsftpd. Al cifrar las conexiones, se transforma un protocolo inseguro en una herramienta de transferencia de archivos robusta.</p>
+                <p><strong>Pasos Clave:</strong></p>
+                <ol>
+                    <li>Generar un certificado SSL/TLS (autofirmado o emitido por una CA)</li>
+                    <li>Configurar <code style="background: var(--bg-darker); padding: 0.25rem 0.5rem; border-radius: 0.25rem; color: var(--primary);">rsa_cert_file</code> y <code style="background: var(--bg-darker); padding: 0.25rem 0.5rem; border-radius: 0.25rem; color: var(--primary);">rsa_private_key_file</code></li>
+                    <li>Asegurar que <code style="background: var(--bg-darker); padding: 0.25rem 0.5rem; border-radius: 0.25rem; color: var(--primary);">ssl_enable=YES</code> esté activo</li>
+                </ol>
+            </div>
+
+            <div style="background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.3); border-radius: 0.75rem; padding: 1.5rem; margin: 1.5rem 0;">
+                <h4 style="color: var(--text-light); margin-bottom: 1rem;">🖥️ Usuarios Virtuales</h4>
+                <p>En lugar de usar cuentas de usuario del sistema operativo, vsftpd permite crear <strong>usuarios virtuales</strong> que solo existen dentro del contexto del servidor FTP.</p>
+                <p><strong>Ventajas:</strong></p>
+                <ul style="margin: 1rem 0;">
+                    <li>Aislamiento: Las credenciales comprometidas no otorgan acceso al shell del sistema</li>
+                    <li>Gestión: Permite gestionar miles de usuarios sin saturar <code style="background: var(--bg-darker); padding: 0.25rem 0.5rem; border-radius: 0.25rem; color: var(--primary);">/etc/passwd</code></li>
+                </ul>
+            </div>
+
+            <div style="background: rgba(168, 85, 247, 0.1); border: 1px solid rgba(168, 85, 247, 0.3); border-radius: 0.75rem; padding: 1.5rem; margin: 1.5rem 0;">
+                <h4 style="color: var(--text-light); margin-bottom: 1rem;">🛡️ Restricción de Acceso por IP</h4>
+                <p>Utilizar el firewall del sistema para restringir el acceso al puerto 21 solo a direcciones IP conocidas o redes de confianza.</p>
+                <div class="code-block"><code># Permitir acceso solo desde la IP 192.168.1.100
+sudo ufw allow from 192.168.1.100 to any port 21 proto tcp</code></div>
+            </div>
+        </section>
+
+        <!-- Conclusión -->
+        <section>
+            <h2>Conclusión</h2>
+            <div style="background: rgba(30, 41, 59, 0.5); border: 1px solid var(--border-color); border-radius: 0.75rem; padding: 1.5rem;">
+                <p>vsftpd es un pilar de la transferencia de archivos segura en el ecosistema Linux. Su reputación de seguridad es bien merecida, pero como demuestra el caso de la versión 2.3.4, la vigilancia constante y la configuración adecuada son indispensables. Al adoptar FTPS, deshabilitar el acceso anónimo y confinar a los usuarios con <code style="background: var(--bg-darker); padding: 0.25rem 0.5rem; border-radius: 0.25rem; color: var(--primary);">chroot</code>, se transforma un protocolo antiguo en una herramienta moderna y segura, digna de un blog de alta excelencia en ciberseguridad.</p>
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-grid">
+                <div class="footer-section">
+                    <h4>Sobre Este Blog</h4>
+                    <p>Contenido de ciberseguridad de alta excelencia, enfocado en educación y mejores prácticas para profesionales de TI y estudiantes de seguridad informática.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Referencias</h4>
+                    <p><a href="https://docs.redhat.com">Red Hat Documentation</a></p>
+                    <p><a href="https://nvd.nist.gov/vuln/detail/CVE-2011-2523">CVE-2011-2523 - NVD</a></p>
+                    <p><a href="https://www.rapid7.com">Rapid7 Vulnerability Database</a></p>
+                </div>
+                <div class="footer-section">
+                    <h4>Contacto</h4>
+                    <p>Para preguntas o sugerencias sobre este artículo, contacta a través de nuestro formulario de contacto.</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; sualba.dev  @2025 Blog. Todos los derechos reservados. 
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        function toggleExpandable(header) {
+            const expandable = header.parentElement;
+            expandable.classList.toggle('active');
+        }
+
+        // Smooth scroll for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+    
+</body>
+</html>

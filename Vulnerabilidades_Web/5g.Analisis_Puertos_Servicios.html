@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía Profesional de Análisis de Puertos - Cheat Sheet Ciberseguridad</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #fdfdfd;
+            color: #1b1b1b;
+            padding: 20px;
+            max-width: 1200px;
+            margin: auto;
+        }
+        h1, h2, h3 {
+            color: #003366;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background-color: #003366;
+            color: white;
+        }
+        pre, code {
+            background-color: #f0f0f0;
+            padding: 8px;
+            border-radius: 5px;
+            display: block;
+            margin-bottom: 20px;
+        }
+        ul {
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+<h1>🔐 Guía Profesional de Análisis de Puertos</h1>
+
+<!-- Contenido previo omitido para brevedad -->
+
+<h2>🔍 Detección de Vulnerabilidades con Nmap NSE Scripts</h2>
+<p>Los scripts NSE (Nmap Scripting Engine) permiten automatizar tareas avanzadas como detección de vulnerabilidades, extracción de información, explotación básica, autenticación de servicios, etc.</p>
+
+<h3>🧪 Ejemplos de Comandos NSE Comunes</h3>
+<pre><code>nmap -sV --script=vuln IP</code></pre>
+<p>Analiza servicios detectados en busca de vulnerabilidades conocidas.</p>
+
+<pre><code>nmap -p 21 --script=ftp-anon IP</code></pre>
+<p>Verifica si el servidor FTP permite acceso anónimo.</p>
+
+<pre><code>nmap -p 139,445 --script=smb-vuln* IP</code></pre>
+<p>Escanea vulnerabilidades SMB como EternalBlue, ms17-010, etc.</p>
+
+<pre><code>nmap -sV --script=http-vuln* -p 80,8080 IP</code></pre>
+<p>Detecta vulnerabilidades HTTP como XSS, inyecciones y bypasses.</p>
+
+<pre><code>nmap --script=ssl-heartbleed -p 443 IP</code></pre>
+<p>Comprueba si el servidor es vulnerable a Heartbleed (CVE-2014-0160).</p>
+
+<pre><code>nmap -p 3306 --script=mysql-empty-password,mysql-info IP</code></pre>
+<p>Detecta si el servicio MySQL permite acceso sin contraseña y muestra versión.</p>
+
+<h3>🔧 Recomendaciones</h3>
+<ul>
+  <li>Siempre usar <code>-sV</code> para detectar servicios correctamente antes de ejecutar scripts.</li>
+  <li>Combinar con <code>-oN</code> o <code>-oA</code> para guardar resultados en informes.</li>
+  <li>Muchos scripts están ubicados en <code>/usr/share/nmap/scripts/</code></li>
+  <li>Consultar su descripción con <code>nmap --script-help script-name</code></li>
+</ul>
+
+<h3>📚 Recursos Útiles</h3>
+<ul>
+  <li><a href="https://nmap.org/nsedoc/" target="_blank">Documentación oficial de NSE</a></li>
+  <li><code>locate *.nse</code> para explorar todos los scripts disponibles</li>
+</ul>
+
+<p>El uso inteligente de scripts NSE acelera auditorías, mejora cobertura y permite escaneos orientados por contexto (servicio, puerto, tecnología).</p>
+    <p> <strong>© 2025 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. </strong>
+
+</body>
+</html>

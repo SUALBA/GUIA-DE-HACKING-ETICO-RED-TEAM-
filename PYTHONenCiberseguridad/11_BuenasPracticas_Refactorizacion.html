@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Tema 11B: Buenas Prácticas en Python</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; margin: 40px; background-color: #fcfcfc; color: #111; line-height: 1.75; }
+    h1, h2, h3 { color: #0d47a1; }
+    code { background: #eeeeee; padding: 2px 6px; border-radius: 4px; font-family: monospace; }
+    pre { background: #eeeeee; padding: 12px; border-left: 4px solid #0d47a1; overflow-x: auto; border-radius: 5px; }
+    .highlight { background-color: #e3f2fd; border-left: 5px solid #0d47a1; padding: 15px; border-radius: 5px; margin-top: 20px; }
+    section { margin-bottom: 50px; }
+  </style>
+</head>
+<body>
+  <h1>Tema 11B: Buenas Prácticas, Refactorización y Ciberseguridad</h1>
+
+  <section>
+    <h2>11.1 ¿Qué es refactorizar código?</h2>
+    <p>Refactorizar es el proceso de reescribir o mejorar el código sin cambiar su funcionalidad externa, pero haciéndolo más claro, eficiente o mantenible.</p>
+    <ul>
+      <li>Renombrar variables para que sean más descriptivas</li>
+      <li>Dividir funciones largas en funciones pequeñas</li>
+      <li>Eliminar duplicación innecesaria de código</li>
+      <li>Usar estructuras de datos más apropiadas</li>
+    </ul>
+    <pre><code># Antes
+if x == 1:
+    print("Usuario válido")
+if x == 2:
+    print("Usuario válido")
+
+# Después
+if x in [1, 2]:
+    print("Usuario válido")</code></pre>
+  </section>
+
+  <section>
+    <h2>11.2 ¿Por qué y cuándo hacerlo?</h2>
+    <p>Refactorizar mejora:</p>
+    <ul>
+      <li>💡 Legibilidad y comprensión</li>
+      <li>🛠️ Mantenimiento futuro</li>
+      <li>🚫 Prevención de errores y redundancias</li>
+      <li>🔐 Seguridad del código</li>
+    </ul>
+    <p>Es recomendable refactorizar:</p>
+    <ul>
+      <li>Antes de escalar el proyecto</li>
+      <li>Después de detectar código repetitivo o confuso</li>
+      <li>Previo a una auditoría o revisión de seguridad</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>11.3 Relación con ciberseguridad</h2>
+    <p>Un código limpio y bien organizado es mucho más difícil de vulnerar. Al refactorizar:</p>
+    <ul>
+      <li>🚨 Reduces funciones innecesarias que podrían ser explotadas</li>
+      <li>🔐 Facilitas auditorías de seguridad sobre scripts</li>
+      <li>💬 Permites una mejor revisión por otros miembros del equipo (principio de transparencia)</li>
+      <li>🧠 Mejoras la trazabilidad del código para análisis forense</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>11.4 Reglas clave de buenas prácticas</h2>
+    <ul>
+      <li>Usar nombres de variables y funciones significativos</li>
+      <li>Evitar funciones demasiado largas (máximo 50 líneas)</li>
+      <li>Separar lógica por capas: entrada, procesamiento, salida</li>
+      <li>Comentar únicamente donde sea necesario (ni poco, ni demasiado)</li>
+      <li>Evitar hardcodear valores sensibles como contraseñas o rutas</li>
+      <li>Documentar funciones con docstrings</li>
+    </ul>
+    <pre><code>def analizar_log(ruta):
+    """
+    Analiza un archivo de log para buscar eventos críticos.
+    Parámetros:
+      ruta (str): Ruta al archivo
+    Retorna:
+      lista: líneas con eventos críticos
+    """
+    with open(ruta) as f:
+        return [l for l in f if "CRITICAL" in l]</code></pre>
+  </section>
+
+  <section>
+    <h2>11.5 Conclusión</h2>
+    <p>Aplicar buenas prácticas es una inversión a largo plazo en seguridad, mantenibilidad y calidad profesional. En un contexto de ciberseguridad, refactorizar no es sólo una cuestión estética, sino una defensa adicional contra errores, fallos y vulnerabilidades silenciosas.</p>
+  </section>
+   <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+</body>
+</html>

@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>1.6 Enumeración concreta del objetivo (:9000) — Superficie no autenticada</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#0f1a2d;
+      --text:#e8eefc;
+      --muted:#a9b7d6;
+      --accent:#7dd3fc;
+      --accent2:#a78bfa;
+      --border:rgba(255,255,255,.10);
+      --codebg:#081024;
+      --ok:#34d399;
+      --warn:#fbbf24;
+      --bad:#fb7185;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
+      background: radial-gradient(1200px 800px at 20% 0%, rgba(125,211,252,.12), transparent 60%),
+                  radial-gradient(900px 600px at 90% 20%, rgba(167,139,250,.10), transparent 60%),
+                  var(--bg);
+      color:var(--text);
+      line-height:1.55;
+    }
+    .container{max-width:1040px; margin:0 auto; padding:28px 18px 80px;}
+    header{
+      padding:22px 18px;
+      background: linear-gradient(135deg, rgba(125,211,252,.12), rgba(167,139,250,.10));
+      border:1px solid var(--border);
+      border-radius:18px;
+      box-shadow: 0 12px 26px rgba(0,0,0,.25);
+    }
+    h1{margin:0 0 6px; font-size:1.75rem; letter-spacing:.2px;}
+    .subtitle{margin:0; color:var(--muted); font-size:1rem;}
+    .tagrow{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;}
+    .tag{
+      border:1px solid var(--border);
+      background: rgba(15,26,45,.55);
+      padding:6px 10px;
+      border-radius:999px;
+      color:var(--muted);
+      font-size:.85rem;
+    }
+
+    section{
+      margin-top:18px;
+      padding:18px;
+      background: rgba(15,26,45,.65);
+      border:1px solid var(--border);
+      border-radius:16px;
+    }
+    h2{margin:0 0 10px; font-size:1.25rem;}
+    h3{margin:16px 0 8px; font-size:1.05rem;}
+    p{margin:10px 0; color:var(--text);}
+    ul,ol{margin:10px 0 10px 20px; color:var(--text);}
+    li{margin:6px 0;}
+    .muted{color:var(--muted)}
+    .callout{
+      border-left:4px solid var(--accent);
+      background: rgba(8,16,36,.65);
+      padding:12px 12px 12px 14px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      margin:12px 0;
+    }
+    .callout.warn{border-left-color: var(--warn);}
+    .callout.ok{border-left-color: var(--ok);}
+    .callout.bad{border-left-color: var(--bad);}
+
+    pre{
+      margin:12px 0;
+      background: var(--codebg);
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:12px 14px;
+      overflow:auto;
+    }
+    code{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;}
+
+    .grid{display:grid; gap:12px;}
+    @media(min-width:920px){ .grid.two{grid-template-columns: 1fr 1fr;} }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      margin-top:10px;
+      overflow:hidden;
+      border-radius:14px;
+      border:1px solid var(--border);
+    }
+    th, td{
+      padding:10px 12px;
+      border-bottom:1px solid var(--border);
+      vertical-align:top;
+    }
+    th{
+      text-align:left;
+      background: rgba(8,16,36,.75);
+      color: var(--muted);
+      font-weight:600;
+    }
+    tr:last-child td{border-bottom:none;}
+    .hr{height:1px; background: var(--border); margin:14px 0;}
+    .pill{
+      display:inline-block;
+      padding:3px 8px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background: rgba(8,16,36,.65);
+      color:var(--muted);
+      font-size:.85rem;
+      margin-right:6px;
+      margin-top:6px;
+      white-space:nowrap;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <h1>1.6 Enumeración concreta del objetivo en <code>:9000</code></h1>
+      <p class="subtitle">Mapeo de superficie web no autenticada (sin cookies/sin login) y análisis técnico de hallazgos: rutas sensibles, listados, redirecciones y exposición de backups.</p>
+      <div class="tagrow">
+        <span class="tag">Enumeración no autenticada</span>
+        <span class="tag">Feroxbuster • Gobuster</span>
+        <span class="tag">Rutas sensibles</span>
+        <span class="tag">Directory listing</span>
+        <span class="tag">Backups .bak</span>
+      </div>
+    </header>
+
+    <section id="contexto">
+      <h2>Contexto y alcance</h2>
+      <p>
+        En esta fase se realiza <strong>enumeración web sin autenticación</strong>, es decir, sin iniciar sesión y sin cookies
+        de sesión. El objetivo es identificar la <strong>superficie pública</strong> expuesta por el servicio web
+        accesible en el puerto <code>:9000</code>.
+      </p>
+
+      <div class="callout warn">
+        <strong>Principio profesional:</strong> separar claramente “superficie pública” (no autenticada) de “superficie autenticada”.
+        Esto evita mezclar hallazgos y facilita priorización y reproducción.
+      </div>
+
+      <h3>Objetivos de esta fase</h3>
+      <ul>
+        <li>Identificar directorios y endpoints accesibles sin login.</li>
+        <li>Clasificar recursos: estáticos (CSS/JS/imagenes) vs dinámicos (PHP/endpoints).</li>
+        <li>Detectar rutas sensibles y misconfiguraciones (autoindex, backups expuestos, status pages).</li>
+        <li>Generar evidencias reproducibles para el dossier (status, tamaños, headers).</li>
+      </ul>
+    </section>
+
+    <section id="metodologia">
+      <h2>Metodología aplicada (resumen)</h2>
+
+      <div class="grid two">
+        <div class="callout">
+          <strong>Herramientas usadas (ejemplo)</strong>
+          <ul>
+            <li><strong>gobuster</strong> para barrido rápido de directorios y endpoints.</li>
+            <li><strong>feroxbuster</strong> para recursión, extracción de enlaces y detección de listados.</li>
+          </ul>
+        </div>
+        <div class="callout ok">
+          <strong>Validación de hallazgos</strong>
+          <ul>
+            <li>Confirmación mínima con <code>curl -I</code> (status y headers).</li>
+            <li>Revisión en navegador cuando el recurso es sensible o dinámico.</li>
+            <li>Registro de evidencias: ruta, código HTTP, tamaño/líneas/palabras.</li>
+          </ul>
+        </div>
+      </div>
+
+      <p class="muted">
+        Nota: se recomienda archivar outputs con <code>-o</code> para trazabilidad: <code>gobuster_root.txt</code>, <code>ferox_root.txt</code>, etc.
+      </p>
+    </section>
+
+    <section id="hallazgos">
+      <h2>Hallazgos observados (sin autenticación)</h2>
+      <p>
+        A partir de los outputs obtenidos, se identificaron rutas y recursos típicos del objetivo.
+        Se clasifican por tipo para facilitar lectura y priorización.
+      </p>
+
+      <h3>1) Directorios “estructura” (contenido estático)</h3>
+      <p class="muted">Normalmente son rutas esperables y sirven para confirmar estructura y tecnología.</p>
+      <ul>
+        <li><code>/images/</code></li>
+        <li><code>/js/</code></li>
+        <li><code>/documents/</code></li>
+        <li><code>/fonts/</code></li>
+        <li><code>/stylesheets/</code></li>
+      </ul>
+
+      <div class="callout">
+        <strong>Lectura:</strong> aunque estas carpetas sean “normales”, pueden contener
+        <em>filtraciones involuntarias</em> (documentos internos, backups, versiones antiguas) si existe <strong>directory listing</strong>.
+      </div>
+
+      <h3>2) Rutas sensibles por nombre (alto interés)</h3>
+      <ul>
+        <li><code>/admin/</code> <span class="pill">panel</span> <span class="pill">control de acceso</span></li>
+        <li><code>/passwords/</code> <span class="pill">datos sensibles</span> <span class="pill">misconfiguración</span></li>
+        <li><code>/soap/</code> <span class="pill">servicio</span> <span class="pill">errores 500</span></li>
+      </ul>
+
+      <div class="callout warn">
+        <strong>Prioridad:</strong> rutas como <code>/admin/</code> y <code>/passwords/</code> se consideran “puntos de control”
+        porque suelen estar ligadas a permisos, exposición de información o configuraciones inseguras.
+      </div>
+
+      <h3>3) Endpoints dinámicos / recursos específicos</h3>
+      <p class="muted">Rutas que sugieren lógica de aplicación (no solo estáticos).</p>
+      <ul>
+        <li><code>portal.php</code></li>
+        <li><code>message</code></li>
+        <li><code>bugs</code></li>
+        <li><code>robots</code> (típicamente <code>robots.txt</code> o recurso asociado)</li>
+        <li><code>server-status</code></li>
+        <li><code>666</code> (ruta no estándar, requiere revisión)</li>
+      </ul>
+
+      <div class="callout ok">
+        <strong>Recomendación:</strong> validar estos endpoints con <code>curl -I</code> y, si son HTML, revisar título y contenido.
+        Endpoints como <code>server-status</code> pueden exponer información operacional si no están restringidos.
+      </div>
+
+      <h3>4) PDFs y ficheros <code>.bak</code> (exposición de backups)</h3>
+      <p>
+        Durante la enumeración se observaron recursos de documentación (<strong>PDF</strong>) y archivos de respaldo (<strong><code>.bak</code></strong>)
+        como ejemplos típicos:
+      </p>
+      <ul>
+        <li><code>web_config.bak</code></li>
+        <li><code>wp-config.bak</code></li>
+        <li>Archivos PDF dentro de rutas como <code>/documents/</code></li>
+      </ul>
+
+      <div class="callout bad">
+        <strong>Hallazgo relevante:</strong> la presencia de backups en el webroot suele indicar <strong>misconfiguración</strong>.
+        Aunque el contenido exacto varía, en auditoría se considera de alto riesgo potencial (puede contener credenciales o configuración).
+      </div>
+    </section>
+
+    <section id="redirecciones-301">
+      <h2>Explicación técnica: redirecciones 301 a directorios con “/”</h2>
+      <p>
+        En el output de enumeración se observaron entradas como <code>/admin</code> (o <code>admin</code>) devolviendo <strong>301</strong>.
+        Esto es habitual cuando el servidor fuerza el formato de directorio con barra final:
+      </p>
+
+      <pre><code>GET /admin   → 301 Moved Permanently → /admin/
+GET /images  → 301 Moved Permanently → /images/</code></pre>
+
+      <p>
+        <strong>Interpretación:</strong> un <code>301</code> en rutas de carpeta suele significar “existe el directorio y el servidor redirige
+        a la versión canonical con <code>/</code>”.
+      </p>
+
+      <div class="callout ok">
+        <strong>Cómo documentarlo:</strong> en el dossier se recomienda registrar la ruta original y el destino final, porque el destino
+        es el recurso real que se debe validar (<code>/admin/</code>).
+      </div>
+
+      <h3>Validación mínima con HEAD</h3>
+      <pre><code>curl -I http://bwapp.je:9000/admin
+curl -I http://bwapp.je:9000/admin/</code></pre>
+      <p class="muted">
+        La cabecera <code>Location:</code> en la respuesta 301 confirma el destino.
+      </p>
+    </section>
+
+    <section id="dir-listing">
+      <h2>“Directory listing” como hallazgo relevante para informe</h2>
+      <p>
+        Un <strong>directory listing</strong> (autoindex) ocurre cuando el servidor lista el contenido de una carpeta al acceder a ella.
+        Esto reduce el esfuerzo de enumeración y puede exponer recursos internos.
+      </p>
+
+      <div class="grid two">
+        <div class="callout">
+          <strong>Por qué es crítico</strong>
+          <ul>
+            <li>Revela nombres exactos de archivos y estructura interna.</li>
+            <li>Facilita descubrir backups (<code>.bak</code>, <code>.old</code>) y documentos internos.</li>
+            <li>Aumenta riesgo de fuga de información (configuración, rutas, versiones).</li>
+          </ul>
+        </div>
+        <div class="callout warn">
+          <strong>Cómo se evidencia</strong>
+          <ul>
+            <li>Captura del listado (pantallazo) mostrando nombres de archivos.</li>
+            <li>Validación con <code>curl</code> y revisión de HTML (presencia de índice).</li>
+            <li>Registrar URL exacta y timestamp en el dossier.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>Validación rápida (conceptual)</h3>
+      <pre><code>curl -s http://bwapp.je:9000/documents/ | head -n 30</code></pre>
+
+      <div class="callout ok">
+        <strong>Buenas prácticas:</strong> documenta el hallazgo sin descargar contenido sensible si no es necesario.
+        En laboratorio se puede revisar el contenido para aprendizaje, pero en entornos reales se minimiza la exposición.
+      </div>
+    </section>
+
+    <section id="recomendaciones">
+      <h2>Recomendaciones de siguiente paso (sin autenticación)</h2>
+      <ol>
+        <li><strong>Validar endpoints dinámicos</strong> (<code>portal.php</code>, <code>message</code>, <code>bugs</code>) con HEAD y navegador.</li>
+        <li><strong>Profundizar por carpetas sensibles</strong> (<code>/admin/</code>, <code>/passwords/</code>) con listas de archivos + extensiones.</li>
+        <li><strong>Analizar <code>/soap/</code></strong> si devuelve <code>500</code> reproducibles: documentar rutas exactas y condiciones.</li>
+        <li><strong>Verificar <code>server-status</code></strong>: si muestra información operacional, documentar como misconfiguración.</li>
+        <li><strong>Recopilar evidencias</strong> con tabla de hallazgos: ruta, código, tamaño, validación, impacto potencial.</li>
+      </ol>
+
+      <div class="callout warn">
+        <strong>Transición a fase autenticada:</strong> cuando se disponga de login, se repite enumeración en contexto de sesión
+        para descubrir superficie interna (siempre bajo autorización del lab).
+      </div>
+    </section>
+
+    <section id="tabla-hallazgos">
+      <h2>Plantilla de tabla de hallazgos (para el dossier)</h2>
+      <p class="muted">Rellena con tus evidencias reales (status/tamaño/headers) a partir de los outputs guardados.</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Recurso</th>
+            <th>Tipo</th>
+            <th>Status</th>
+            <th>Señal</th>
+            <th>Acción de validación</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>/admin/</code></td>
+            <td>Panel / Sensible</td>
+            <td>301/200/403</td>
+            <td>Control de acceso</td>
+            <td><code>curl -I</code> + revisión de contenido</td>
+          </tr>
+          <tr>
+            <td><code>/passwords/</code></td>
+            <td>Sensible</td>
+            <td>301/200</td>
+            <td>Exposición / Misconfiguración</td>
+            <td>Validar si hay listing + recursos <code>.bak</code></td>
+          </tr>
+          <tr>
+            <td><code>/soap/</code></td>
+            <td>Servicio</td>
+            <td>500</td>
+            <td>Error interno reproducible</td>
+            <td>Registrar rutas exactas + condiciones</td>
+          </tr>
+          <tr>
+            <td><code>server-status</code></td>
+            <td>Info operacional</td>
+            <td>200</td>
+            <td>Posible fuga de info</td>
+            <td>Captura del contenido + headers</td>
+          </tr>
+          <tr>
+            <td><code>web_config.bak</code></td>
+            <td>Backup</td>
+            <td>200</td>
+            <td>Alto riesgo potencial</td>
+            <td>Documentar existencia (minimizar exposición)</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout ok">
+        <strong>Cierre senior:</strong> esta sección debe dejar un “mapa de superficie” claro: qué existe, qué es sensible,
+        qué es misconfiguración y qué requiere validación adicional (fuzzing, autenticación, etc.).
+      </div>
+    </section>
+         <p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+
+  </div>
+</body>
+</html>

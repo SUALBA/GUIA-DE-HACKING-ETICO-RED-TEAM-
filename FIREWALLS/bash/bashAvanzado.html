@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Cheat Sheet Bash - Avanzado & Ciberseguridad</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root {
+      --bg: #050816;
+      --bg-alt: #0b1020;
+      --accent: #00ff88;
+      --accent-soft: rgba(0, 255, 136, 0.15);
+      --accent-strong: #00d474;
+      --accent-2: #00e4ff;
+      --text: #f4f4f4;
+      --text-soft: #b5bdd5;
+      --code-bg: #0d1324;
+      --border: #222a3d;
+      --shadow: 0 18px 45px rgba(0, 0, 0, 0.7);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Mono",
+                   "Fira Code", Consolas, monospace;
+      background: radial-gradient(circle at top, #151b3b 0, #050816 40%, #02010b 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 32px 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1080px;
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 0.96));
+      border-radius: 16px;
+      padding: 28px 26px 30px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .container::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top right, rgba(0, 255, 136, 0.09), transparent 55%);
+      opacity: 0.8;
+      pointer-events: none;
+    }
+
+    header {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .title-block { max-width: 640px; }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 2.05rem;
+      letter-spacing: 0.03em;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    h1 span.logo-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: radial-gradient(circle at top left, rgba(0, 255, 136, 0.35), transparent 55%);
+      font-size: 0.8rem;
+      color: var(--accent);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text-soft);
+    }
+
+    .badge-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      color: var(--text-soft);
+      background: rgba(15, 23, 42, 0.8);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.6);
+    }
+
+    .kbd-pill {
+      font-size: 0.78rem;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      color: var(--text-soft);
+      background: rgba(15, 23, 42, 0.8);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .kbd-pill code {
+      background: rgba(15, 23, 42, 0.9);
+      padding: 2px 6px;
+      border-radius: 6px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      font-size: 0.76rem;
+      color: var(--accent-2);
+    }
+
+    main {
+      position: relative;
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 840px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    .section-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .section-card {
+      background: radial-gradient(circle at top left, rgba(56, 189, 248, 0.11), transparent 60%);
+      border-radius: 14px;
+      padding: 14px 14px 13px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .section-card.accent {
+      border-color: rgba(45, 212, 191, 0.8);
+      background: radial-gradient(circle at top left, rgba(45, 212, 191, 0.18), rgba(15, 23, 42, 0.98));
+      box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.4);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+
+    .section-title h2 {
+      margin: 0;
+      font-size: 0.98rem;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .section-title small {
+      font-size: 0.76rem;
+      color: var(--text-soft);
+      opacity: 0.85;
+    }
+
+    .section-desc {
+      font-size: 0.84rem;
+      color: var(--text-soft);
+      margin-bottom: 8px;
+    }
+
+    pre {
+      margin: 0;
+      padding: 9px 10px;
+      background: var(--code-bg);
+      color: var(--text);
+      border-radius: 10px;
+      font-size: 0.78rem;
+      overflow-x: auto;
+      border: 1px solid rgba(15, 23, 42, 0.9);
+      box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.8);
+    }
+
+    pre code {
+      font-family: "Fira Code", "JetBrains Mono", Consolas, "SF Mono", monospace;
+    }
+
+    .code-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.7rem;
+      margin-bottom: 3px;
+      color: var(--text-soft);
+    }
+
+    .code-label span {
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .pill-mini {
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      font-size: 0.68rem;
+      color: var(--text-soft);
+    }
+
+    ul {
+      margin: 4px 0 0 0;
+      padding-left: 16px;
+      font-size: 0.8rem;
+      color: var(--text-soft);
+    }
+
+    ul li { margin-bottom: 2px; }
+
+    .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tip-card {
+      background: radial-gradient(circle at top left, rgba(37, 99, 235, 0.18), rgba(15, 23, 42, 0.98));
+      border-radius: 14px;
+      padding: 14px 14px 12px;
+      border: 1px solid rgba(37, 99, 235, 0.8);
+      color: var(--text-soft);
+      font-size: 0.82rem;
+    }
+
+    .tip-card h3 {
+      margin: 0 0 6px;
+      font-size: 0.92rem;
+      color: var(--accent-2);
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .tip-card code {
+      background: rgba(15, 23, 42, 0.9);
+      padding: 2px 4px;
+      border-radius: 4px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      font-size: 0.76rem;
+      color: var(--accent);
+    }
+
+    .footer-note {
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--text-soft);
+      text-align: right;
+      opacity: 0.85;
+    }
+
+    mark {
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 0 4px;
+      border-radius: 4px;
+    }
+
+    .warn {
+      color: #f87171;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-block">
+        <h1>
+          Cheat Sheet Bash
+          <span class="logo-pill">
+            <span class="badge-dot"></span>
+            Avanzado · Ciberseguridad
+          </span>
+        </h1>
+        <p class="subtitle">
+          Anexo del nivel básico: arrays, funciones avanzadas, parsing, recon automatizado y buenas prácticas de seguridad al escribir scripts en Bash.
+        </p>
+        <div class="badge-strip">
+          <div class="badge">
+            <span class="badge-dot"></span>
+            Solo para uso ético / laboratorios
+          </div>
+          <div class="badge">
+            Añadir a: <code>bash-cheatsheet.html</code>
+          </div>
+        </div>
+      </div>
+      <div class="kbd-pill">
+        Modo estricto recomendado:
+        <code>set -euo pipefail</code>
+      </div>
+    </header>
+
+    <main>
+      <section class="section-grid">
+        <!-- 1. Arrays -->
+        <article class="section-card accent">
+          <div class="section-title">
+            <h2>01 · Arrays</h2>
+            <small>Listas de valores (IPs, puertos…)</small>
+          </div>
+          <p class="section-desc">
+            Útiles para manejar listas de objetivos, puertos o rutas en un solo script.
+          </p>
+          <div class="code-label">
+            <span>EJEMPLO</span>
+            <span class="pill-mini">shell</span>
+          </div>
+          <pre><code>targets=("10.10.10.10" "10.10.10.11")
+ports=(22 80 443)
+
+echo "Primer host: ${targets[0]}"
+echo "Número de puertos: ${#ports[@]}"
+
+for ip in "${targets[@]}"; do
+  echo "Probando $ip"
+done</code></pre>
+          <ul>
+            <li><code>${array[@]}</code> todos los elementos.</li>
+            <li><code>${#array[@]}</code> tamaño del array.</li>
+          </ul>
+        </article>
+
+        <!-- 2. Funciones + flags -->
+        <article class="section-card">
+          <div class="section-title">
+            <h2>02 · Funciones & flags</h2>
+            <small>Scripts tipo herramienta</small>
+          </div>
+          <p class="section-desc">
+            Usa funciones para separar tareas y flags para activar/desactivar partes del script.
+          </p>
+          <div class="code-label">
+            <span>PLANTILLA</span>
+            <span class="pill-mini">shell</span>
+          </div>
+          <pre><code>usage() {
+  echo "Uso: $0 -t &lt;target&gt; [-p puertos]"
+  exit 1
+}
+
+scan_ports() {
+  local target="$1"
+  local ports="$2"
+  nmap -Pn -sV -p "$ports" "$target"
+}
+
+while getopts ":t:p:" opt; do
+  case "$opt" in
+    t) target="$OPTARG" ;;
+    p) ports="$OPTARG" ;;
+    *) usage ;;
+  esac
+done
+
+[ -z "${target:-}" ] && usage
+ports="${ports:-1-1024}"
+
+scan_ports "$target" "$ports"</code></pre>
+          <ul>
+            <li><code>getopts</code> para procesar opciones tipo <code>-t</code>, <code>-p</code>.</li>
+          </ul>
+        </article>
+
+        <!-- 3. Loops para recon -->
+        <article class="section-card accent">
+          <div class="section-title">
+            <h2>03 · Recon básico</h2>
+            <small>Enumeración de red</small>
+          </div>
+          <p class="section-desc warn">
+            Usar solo en entornos donde tengas permiso (laboratorios, CTF, auditorías autorizadas).
+          </p>
+          <div class="code-label">
+            <span>PING SWEEP /24</span>
+            <span class="pill-mini">shell</span>
+          </div>
+          <pre><code>#!/bin/bash
+# Descubrir hosts vivos en 192.168.1.0/24
+
+for i in {1..254}; do
+  ip="192.168.1.$i"
+  ping -c 1 -W 1 "$ip" &gt;/dev/null 2&gt;&1 &amp;
+done
+wait
+echo "Scan completo."</code></pre>
+
+          <div class="code-label" style="margin-top:6px;">
+            <span>WRAP NMAP</span>
+            <span class="pill-mini">shell</span>
+          </div>
+          <pre><code>subnet="192.168.1.0/24"
+nmap -Pn -sS -T4 "$subnet" -oN scan-red.txt</code></pre>
+        </article>
+
+        <!-- 4. Parsing resultados -->
+        <article class="section-card">
+          <div class="section-title">
+            <h2>04 · Parsing resultados</h2>
+            <small>Extraer info útil</small>
+          </div>
+          <p class="section-desc">
+            Usa <mark>grep</mark>, <mark>awk</mark>, <mark>cut</mark> para quedarte solo con lo interesante.
+          </p>
+          <div class="code-label">
+            <span>PUERTOS ABIERTOS NMAP</span>
+            <span class="pill-mini">shell</span>
+          </div>
+          <pre><code># Extraer líneas con "open" y solo el puerto
+grep "open" scan-red.txt | awk '{print $1}'</code></pre>
+
+          <div class="code-label" style="margin-top:6px;">
+            <span>SUBDOMINIOS DESDE LISTA</span>
+            <span class="pill-mini">shell</span>
+          </div>
+          <pre><code># Construir URLs desde un wordlist de subdominios
+while read -r sub; do
+  echo "https://$sub.ejemplo.com"
+done &lt; subdomains.txt &gt; urls.txt</code></pre>
+        </article>
+
+        <!-- 5. Curl / HTTP -->
+        <article class="section-card accent">
+          <div class="section-title">
+            <h2>05 · HTTP con curl</h2>
+            <small>Chequear endpoints</small>
+          </div>
+          <p class="section-desc">
+            Perfecto para probar respuestas HTTP, detectar directorios o monitorizar servicios.
+          </p>
+          <div class="code-label">
+            <span>STATUS CODE</span>
+            <span class="pill-mini">shell</span>
+          </div>
+          <pre><code>url="https://ejemplo.com"
+code=$(curl -k -s -o /dev/null -w "%{http_code}" "$url")
+echo "Código HTTP: $code"</code></pre>
+
+          <div class="code-label" style="margin-top:6px;">
+            <span>FUZZING SIMPLE DE RUTAS</span>
+            <span class="pill-mini">shell</span>
+          </div>
+          <pre><code># Probar rutas desde wordlist
+target="https://ejemplo.com"
+while read -r path; do
+  code=$(curl -k -s -o /dev/null -w "%{http_code}" \
+    "$target/$path")
+  echo "$target/$path -&gt; $code"
+done &lt; wordlist.txt</code></pre>
+        </article>
+
+        <!-- 6. Buenas prácticas seguridad -->
+        <article class="section-card">
+          <div class="section-title">
+            <h2>06 · Seguridad en scripts</h2>
+            <small>Evitar liarla con Bash</small>
+          </div>
+          <p class="section-desc">
+            Pequeños detalles marcan la diferencia entre un script seguro y uno peligroso.
+          </p>
+          <div class="code-label">
+            <span>MODO ESTRICTO</span>
+            <span class="pill-mini">shell</span>
+          </div>
+          <pre><code>#!/bin/bash
+set -euo pipefail
+IFS=$'\n\t'</code></pre>
+          <ul>
+            <li><code>set -e</code>: salir si hay error.</li>
+            <li><code>set -u</code>: error si variable no definida.</li>
+            <li><code>set -o pipefail</code>: falla si falla algún comando en el pipe.</li>
+          </ul>
+
+          <div class="code-label" style="margin-top:6px;">
+            <span>TRAP LIMPIEZA</span>
+            <span class="pill-mini">shell</span>
+          </div>
+          <pre><code>tmpfile=$(mktemp)
+trap 'rm -f "$tmpfile"' EXIT
+
+echo "datos sensibles" &gt; "$tmpfile"</code></pre>
+        </article>
+
+        <!-- 7. Búsqueda en logs -->
+        <article class="section-card accent">
+          <div class="section-title">
+            <h2>07 · Logs & monitoreo</h2>
+            <small>Buscar patrones sospechosos</small>
+          </div>
+          <p class="section-desc">
+            Útil para detectar intentos de fuerza bruta, errores o actividad rara.
+          </p>
+          <div class="code-label">
+            <span>SSH AUTH LOG</span>
+            <span class="pill-mini">shell</span>
+          </div>
+          <pre><code># Intentos fallidos de login SSH
+grep "Failed password" /var/log/auth.log | tail -n 20</code></pre>
+
+          <div class="code-label" style="margin-top:6px;">
+            <span>AGRUPAR POR IP</span>
+            <span class="pill-mini">shell</span>
+          </div>
+          <pre><code>grep "Failed password" /var/log/auth.log \
+  | awk '{print $(NF-3)}' \
+  | sort | uniq -c | sort -nr | head</code></pre>
+        </article>
+
+        <!-- 8. Script mini recon HTTP -->
+        <article class="section-card">
+          <div class="section-title">
+            <h2>08 · Mini recon HTTP</h2>
+            <small>Checklist rápido por host</small>
+          </div>
+          <p class="section-desc">
+            Combina <mark>curl</mark> y pequeños checks para automatizar una primera vista de un host web.
+          </p>
+          <div class="code-label">
+            <span>EJEMPLO</span>
+            <span class="pill-mini">shell</span>
+          </div>
+          <pre><code>#!/bin/bash
+target="${1:-https://ejemplo.com}"
+
+echo "[+] Probando $target"
+
+# Código HTTP
+curl -k -s -o /dev/null -w "Status: %{http_code}\n" "$target"
+
+# Cabeceras interesantes
+echo "[+] Cabeceras:"
+curl -k -s -I "$target" | egrep -i "server:|x-powered-by:|set-cookie:"
+
+# robots.txt
+echo "[+] robots.txt:"
+curl -k -s "$target/robots.txt" | head</code></pre>
+        </article>
+      </section>
+
+      <aside class="right-column">
+        <div class="tip-card">
+          <h3>Checklist rápido de hardening</h3>
+          <ul>
+            <li>Usa siempre comillas: <code>"$var"</code> para evitar expansión rara.</li>
+            <li>No ejecutes entrada de usuario con <code>eval</code>.</li>
+            <li>Comprueba rutas antes de borrar: <code>rm -rf "$dir"</code> solo si no está vacío/extraño.</li>
+            <li>Evita rutas en <code>/tmp</code> sin <code>mktemp</code> y sin comprobar symlinks.</li>
+          </ul>
+        </div>
+
+        <div class="tip-card">
+          <h3>Plantilla de script “seguro”</h3>
+          <pre><code>#!/bin/bash
+set -euo pipefail
+IFS=$'\n\t'
+
+usage() {
+  echo "Uso: $0 -t &lt;target&gt;"
+  exit 1
+}
+
+while getopts ":t:" opt; do
+  case "$opt" in
+    t) target="$OPTARG" ;;
+    *) usage ;;
+  esac
+done
+
+[ -z "${target:-}" ] && usage
+
+echo "[+] Trabajando con $target"</code></pre>
+        </div>
+
+        <div class="tip-card">
+          <h3>Ética & legalidad</h3>
+          <p class="warn">
+            Usa estos ejemplos solo en:
+          </p>
+          <ul>
+            <li>Laboratorios locales (máquinas tuyas).</li>
+            <li>CTFs y plataformas de entrenamiento.</li>
+            <li>Entornos donde tengas permiso explícito (auditorías).</li>
+          </ul>
+          <p>
+            Documenta siempre el alcance y guarda registros de lo que ejecutas.
+          </p>
+        </div>
+
+        <p class="footer-note">
+          Este anexo complementa el nivel básico: úsalos juntos como referencia de Bash para automatización y ciberseguridad.
+        </p>
+        <p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+      </aside>
+    </main>
+  </div>
+</body>
+</html>

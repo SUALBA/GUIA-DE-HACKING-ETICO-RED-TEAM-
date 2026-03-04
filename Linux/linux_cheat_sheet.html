@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Cheat Sheet de Comandos Linux para Ciberseguridad</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <style>
+    :root {
+      --bg: #020617;
+      --bg-alt: #020617;
+      --panel: #020617;
+      --card: #020617;
+      --card-border: #1e293b;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.15);
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+      --text-strong: #f9fafb;
+      --danger: #f97373;
+      --danger-soft: rgba(248, 113, 113, 0.12);
+      --success: #22c55e;
+      --success-soft: rgba(34, 197, 94, 0.12);
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at top, #0b1120 0, #020617 50%, #000 100%);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .page {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 3rem;
+    }
+
+    h1, h2, h3 {
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    h1 {
+      font-size: 2.15rem;
+      margin-bottom: 0.4rem;
+    }
+
+    h2 {
+      font-size: 1.4rem;
+      margin: 2.5rem 0 0.75rem;
+    }
+
+    h3 {
+      font-size: 1.05rem;
+      margin: 1.4rem 0 0.4rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    p {
+      margin: 0.4rem 0 0.6rem;
+      font-size: 0.95rem;
+    }
+
+    .tagline {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-bottom: 1.2rem;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      padding: 0.15rem 0.8rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      background: rgba(15, 23, 42, 0.7);
+      backdrop-filter: blur(10px);
+    }
+
+    .pill span {
+      font-size: 0.8rem;
+    }
+
+    .index {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 2rem;
+      font-size: 0.9rem;
+    }
+
+    .index a {
+      text-decoration: none;
+      color: var(--accent);
+      border-radius: 9999px;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 0.2rem 0.8rem;
+      background: rgba(15, 23, 42, 0.8);
+    }
+
+    .index a:hover {
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 900px) {
+      .mode-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .mode-card {
+      border-radius: 1rem;
+      border: 1px solid var(--card-border);
+      padding: 1.25rem 1.25rem 1rem;
+      background: radial-gradient(circle at top left, #0f172a 0, #020617 55%);
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.75);
+    }
+
+    .mode-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .mode-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .mode-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+    }
+
+    .mode-sub {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 0.9rem;
+    }
+
+    .table-commands {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      margin: 0.4rem 0 0.5rem;
+    }
+
+    .table-commands th,
+    .table-commands td {
+      border-bottom: 1px solid rgba(30, 64, 175, 0.35);
+      padding: 0.3rem 0.35rem;
+      vertical-align: top;
+    }
+
+    .table-commands th {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .table-commands td:nth-child(1) {
+      width: 26%;
+      white-space: nowrap;
+    }
+
+    code {
+      font-family: "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--accent);
+      padding: 0.08rem 0.3rem;
+      border-radius: 4px;
+    }
+
+    pre {
+      background: rgba(15, 23, 42, 0.95);
+      border-radius: 0.6rem;
+      padding: 0.65rem 0.8rem;
+      font-size: 0.82rem;
+      overflow-x: auto;
+      border: 1px solid rgba(30, 64, 175, 0.6);
+      margin: 0.4rem 0 0.7rem;
+    }
+
+    pre code {
+      background: transparent;
+      padding: 0;
+      color: #d1d5db;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-size: 0.72rem;
+      border-radius: 9999px;
+      padding: 0.1rem 0.6rem;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: rgba(15, 23, 42, 0.9);
+      color: #bae6fd;
+    }
+
+    .badge-danger {
+      border-color: rgba(248, 113, 113, 0.6);
+      color: #fecaca;
+      background: rgba(127, 29, 29, 0.7);
+    }
+
+    .alert,
+    .note {
+      margin: 1.2rem 0;
+      padding: 0.8rem 1rem;
+      border-radius: 0.8rem;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    .alert {
+      background: var(--danger-soft);
+      border-left: 4px solid var(--danger);
+      color: #fee2e2;
+    }
+
+    .note {
+      background: var(--success-soft);
+      border-left: 4px solid var(--success);
+      color: #bbf7d0;
+    }
+
+    .footer-note {
+      margin-top: 2.4rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      border-top: 1px solid rgba(30, 64, 175, 0.6);
+      padding-top: 1rem;
+    }
+
+    .print-hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.4rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <h1>Cheat Sheet Linux para Ciberseguridad</h1>
+      <p class="tagline">
+        Comandos clave organizados por <strong>modo atacante (laboratorio)</strong>,
+        <strong>modo analista SOC</strong> y <strong>modo forense</strong>. Pensado para
+        tenerlo a mano en tus prácticas de hacking ético y defensa.
+      </p>
+
+      <div class="pill-row">
+        <div class="pill"><span>🛡️</span><span>Blue team</span></div>
+        <div class="pill"><span>🕵️</span><span>Red team (lab)</span></div>
+        <div class="pill"><span>🔍</span><span>DFIR / Forense</span></div>
+        <div class="pill"><span>⌨️</span><span>Solo CLI, sin humo</span></div>
+      </div>
+
+      <nav class="index">
+        <a href="#aviso">Aviso legal</a>
+        <a href="#soc">Modo analista SOC</a>
+        <a href="#attacker">Modo atacante (laboratorio)</a>
+        <a href="#forense">Modo forense</a>
+      </nav>
+    </header>
+
+    <section id="aviso">
+      <div class="alert">
+        ⚠️ <strong>Uso responsable:</strong> Estos comandos son herramientas legítimas de
+        trabajo en ciberseguridad. Úsalos solo en:
+        <ul>
+          <li>Laboratorios y máquinas de práctica.</li>
+          <li>Entornos de formación (CTF, retos, etc.).</li>
+          <li>Sistemas donde tengas autorización explícita.</li>
+        </ul>
+        Cualquier uso en sistemas de terceros sin permiso puede ser
+        <strong>ilegal</strong>.
+      </div>
+    </section>
+
+    <!-- MODO ANALISTA SOC -->
+    <section id="soc">
+      <h2>1. Modo Analista SOC (defensa / monitorización)</h2>
+      <p>
+        Comandos para ver qué está pasando en el sistema, revisar logs, detectar
+        actividad rara y entender conexiones y servicios.
+      </p>
+
+      <div class="mode-grid">
+        <article class="mode-card">
+          <div class="mode-header">
+            <div>
+              <div class="mode-title">Logs y eventos</div>
+              <div class="mode-label">Visibilidad del sistema</div>
+            </div>
+            <span class="badge">journalctl · tail · grep</span>
+          </div>
+          <p class="mode-sub">
+            Para un analista SOC, los logs son el “radar”. Aquí tienes el núcleo duro
+            para revisar eventos rápido.
+          </p>
+
+          <table class="table-commands">
+            <thead>
+              <tr>
+                <th>Comando</th>
+                <th>Qué te da</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>journalctl -b</code></td>
+                <td>Eventos desde el último arranque.</td>
+              </tr>
+              <tr>
+                <td><code>journalctl -u ssh</code></td>
+                <td>Logs del servicio SSH.</td>
+              </tr>
+              <tr>
+                <td><code>journalctl -fu ssh</code></td>
+                <td>Logs de SSH en tiempo real (follow).</td>
+              </tr>
+              <tr>
+                <td><code>tail -f /var/log/auth.log</code></td>
+                <td>Autenticaciones (intentos de login) en vivo.</td>
+              </tr>
+              <tr>
+                <td><code>grep "Failed password" /var/log/auth.log</code></td>
+                <td>Buscar intentos de login fallidos.</td>
+              </tr>
+              <tr>
+                <td><code>grep "sudo" /var/log/auth.log</code></td>
+                <td>Actividad con sudo (elevación de privilegios).</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <pre><code># IPs con más intentos fallidos
+grep "Failed password" /var/log/auth.log \
+  | awk '{print $11}' \
+  | sort | uniq -c | sort -nr | head</code></pre>
+        </article>
+
+        <article class="mode-card">
+          <div class="mode-header">
+            <div>
+              <div class="mode-title">Procesos y recursos</div>
+              <div class="mode-label">¿Qué está corriendo?</div>
+            </div>
+            <span class="badge">top · ps · free · df</span>
+          </div>
+          <p class="mode-sub">
+            Cuando un servidor va raro, aquí es donde miras primero.
+          </p>
+
+          <table class="table-commands">
+            <thead>
+              <tr>
+                <th>Comando</th>
+                <th>Uso típico</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>top</code></td>
+                <td>Procesos en tiempo real (CPU, RAM).</td>
+              </tr>
+              <tr>
+                <td><code>ps aux</code></td>
+                <td>Listado completo de procesos.</td>
+              </tr>
+              <tr>
+                <td><code>ps aux | grep nombre</code></td>
+                <td>Buscar un proceso concreto.</td>
+              </tr>
+              <tr>
+                <td><code>free -h</code></td>
+                <td>Uso de memoria.</td>
+              </tr>
+              <tr>
+                <td><code>df -h</code></td>
+                <td>Uso de disco por partición.</td>
+              </tr>
+              <tr>
+                <td><code>du -sh *</code></td>
+                <td>Qué carpetas ocupan más en el directorio actual.</td>
+              </tr>
+            </tbody>
+          </table>
+        </article>
+      </div>
+
+      <div class="mode-grid" style="margin-top: 1.5rem;">
+        <article class="mode-card">
+          <div class="mode-header">
+            <div>
+              <div class="mode-title">Red y conexiones</div>
+              <div class="mode-label">Detección rápida de raro</div>
+            </div>
+            <span class="badge">ss · ip · tcpdump</span>
+          </div>
+          <p class="mode-sub">
+            Para ver puertos en escucha, conexiones sospechosas y tráfico básico.
+          </p>
+          <table class="table-commands">
+            <thead>
+              <tr>
+                <th>Comando</th>
+                <th>Qué muestra</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>ip a</code></td>
+                <td>Interfaces y direcciones IP.</td>
+              </tr>
+              <tr>
+                <td><code>ss -tulpn</code></td>
+                <td>Puertos en escucha y procesos asociados.</td>
+              </tr>
+              <tr>
+                <td><code>ss -tnp</code></td>
+                <td>Conexiones TCP activas.</td>
+              </tr>
+              <tr>
+                <td><code>sudo tcpdump -i eth0</code></td>
+                <td>Tráfico crudo en una interfaz (vista rápida).</td>
+              </tr>
+              <tr>
+                <td><code>sudo tcpdump -i eth0 -w captura.pcap</code></td>
+                <td>Guardar tráfico para abrir luego con Wireshark.</td>
+              </tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article class="mode-card">
+          <div class="mode-header">
+            <div>
+              <div class="mode-title">Servicios y firewall</div>
+              <div class="mode-label">Control y hardening</div>
+            </div>
+            <span class="badge">systemctl · ufw · iptables</span>
+          </div>
+          <p class="mode-sub">
+            Imprescindible para tener controlados servicios y reglas básicas.
+          </p>
+
+          <table class="table-commands">
+            <thead>
+              <tr>
+                <th>Comando</th>
+                <th>Función</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>systemctl status ssh</code></td>
+                <td>Estado de un servicio (ej: SSH).</td>
+              </tr>
+              <tr>
+                <td><code>sudo systemctl start ssh</code></td>
+                <td>Iniciar servicio.</td>
+              </tr>
+              <tr>
+                <td><code>sudo systemctl stop ssh</code></td>
+                <td>Detener servicio.</td>
+              </tr>
+              <tr>
+                <td><code>sudo ufw status verbose</code></td>
+                <td>Estado del firewall UFW.</td>
+              </tr>
+              <tr>
+                <td><code>sudo ufw allow 22/tcp</code></td>
+                <td>Abrir puerto 22 (SSH).</td>
+              </tr>
+              <tr>
+                <td><code>sudo iptables -L -n -v</code></td>
+                <td>Ver reglas de iptables (si se usa).</td>
+              </tr>
+            </tbody>
+          </table>
+        </article>
+      </div>
+    </section>
+
+    <!-- MODO ATACANTE / LAB -->
+    <section id="attacker">
+      <h2>2. Modo Atacante (laboratorio / CTF / hacking ético)</h2>
+      <p>
+        Aquí entran en juego herramientas de reconocimiento, enumeración y explotación
+        <strong>siempre</strong> en entornos controlados y con permiso.
+      </p>
+
+      <div class="mode-grid">
+        <article class="mode-card">
+          <div class="mode-header">
+            <div>
+              <div class="mode-title">Reconocimiento y escaneo</div>
+              <div class="mode-label">Descubriendo la superficie de ataque</div>
+            </div>
+            <span class="badge badge-danger">nmap · gobuster</span>
+          </div>
+          <p class="mode-sub">
+            Primer paso: saber qué hay vivo, qué puertos están abiertos y qué
+            servicios corren.
+          </p>
+
+          <table class="table-commands">
+            <thead>
+              <tr>
+                <th>Comando</th>
+                <th>Para qué lo usas</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>nmap 10.10.10.10</code></td>
+                <td>Escaneo básico de puertos comunes.</td>
+              </tr>
+              <tr>
+                <td><code>nmap -p- 10.10.10.10</code></td>
+                <td>Todos los puertos TCP.</td>
+              </tr>
+              <tr>
+                <td><code>nmap -sV -sC 10.10.10.10</code></td>
+                <td>Detección de versión + scripts básicos.</td>
+              </tr>
+              <tr>
+                <td><code>nmap -A 10.10.10.10</code></td>
+                <td>Escaneo agresivo (solo en laboratorio).</td>
+              </tr>
+              <tr>
+                <td><code>gobuster dir -u http://10.10.10.10 -w wordlist.txt</code></td>
+                <td>Descubrir directorios/recursos ocultos en web.</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <pre><code># Escanear una subred entera
+nmap -sn 10.10.10.0/24</code></pre>
+        </article>
+
+        <article class="mode-card">
+          <div class="mode-header">
+            <div>
+              <div class="mode-title">Netcat y shells</div>
+              <div class="mode-label">Conexiones “a mano”</div>
+            </div>
+            <span class="badge badge-danger">nc · rev shells</span>
+          </div>
+          <p class="mode-sub">
+            <code>nc</code> es perfecto para probar puertos, levantar listeners y
+            entender mejor las conexiones.
+          </p>
+
+          <table class="table-commands">
+            <thead>
+              <tr>
+                <th>Comando</th>
+                <th>Ejemplo de uso</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>nc -zv 10.10.10.10 1-1024</code></td>
+                <td>Escaneo rápido de puertos.</td>
+              </tr>
+              <tr>
+                <td><code>nc -lvnp 4444</code></td>
+                <td>Listener en puerto 4444.</td>
+              </tr>
+              <tr>
+                <td><code>nc 10.10.10.10 4444</code></td>
+                <td>Conexión hacia el listener.</td>
+              </tr>
+              <tr>
+                <td><code>nc -lvnp 4444 &gt; file.bin</code></td>
+                <td>Recibir un archivo.</td>
+              </tr>
+              <tr>
+                <td><code>nc 10.10.10.10 4444 &lt; file.bin</code></td>
+                <td>Enviar un archivo.</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="alert" style="margin-top: 0.7rem;">
+            Nunca uses listeners o reverse shells en sistemas reales sin contrato
+            / autorización por escrito.
+          </div>
+        </article>
+      </div>
+
+      <div class="mode-grid" style="margin-top: 1.5rem;">
+        <article class="mode-card">
+          <div class="mode-header">
+            <div>
+              <div class="mode-title">Fuerza bruta y SQLi (lab)</div>
+              <div class="mode-label">Ataques controlados</div>
+            </div>
+            <span class="badge badge-danger">hydra · sqlmap</span>
+          </div>
+          <p class="mode-sub">
+            Úsalos exclusivamente en entornos de entrenamiento (DVWA, mutillidae,
+            máquinas de CTF, etc.).
+          </p>
+
+          <table class="table-commands">
+            <thead>
+              <tr>
+                <th>Comando</th>
+                <th>Contexto típico</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>hydra -l user -P pass.txt 10.10.10.10 ssh</code></td>
+                <td>Brute force de credenciales SSH (lab).</td>
+              </tr>
+              <tr>
+                <td><code>hydra -L users.txt -P pass.txt 10.10.10.10 http-post-form ...</code></td>
+                <td>Pruebas de login web en entorno controlado.</td>
+              </tr>
+              <tr>
+                <td><code>sqlmap -u "http://10.10.10.10/item.php?id=1" --batch</code></td>
+                <td>Detección de inyección SQL.</td>
+              </tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article class="mode-card">
+          <div class="mode-header">
+            <div>
+              <div class="mode-title">Post-explotación básica</div>
+              <div class="mode-label">Lo que miras tras la shell</div>
+            </div>
+            <span class="badge badge-danger">enum · privesc</span>
+          </div>
+          <p class="mode-sub">
+            Una vez dentro de un sistema de laboratorio, estos comandos te ayudan
+            a orientarte y buscar escaladas de privilegio.
+          </p>
+
+          <table class="table-commands">
+            <thead>
+              <tr>
+                <th>Comando</th>
+                <th>Qué te cuenta</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>whoami</code></td>
+                <td>Usuario actual.</td>
+              </tr>
+              <tr>
+                <td><code>id</code></td>
+                <td>UID, GID y grupos.</td>
+              </tr>
+              <tr>
+                <td><code>sudo -l</code></td>
+                <td>Qué puedes hacer con sudo.</td>
+              </tr>
+              <tr>
+                <td><code>uname -a</code></td>
+                <td>Versión de kernel (para posibles exploits).</td>
+              </tr>
+              <tr>
+                <td><code>ls -la /home</code></td>
+                <td>Usuarios y posibles ficheros interesantes.</td>
+              </tr>
+              <tr>
+                <td><code>find / -perm -4000 -type f 2&gt;/dev/null</code></td>
+                <td>Binarios SUID (muy típicos en privesc de CTF).</td>
+              </tr>
+            </tbody>
+          </table>
+        </article>
+      </div>
+    </section>
+
+    <!-- MODO FORENSE -->
+    <section id="forense">
+      <h2>3. Modo Forense (DFIR / análisis post incidente)</h2>
+      <p>
+        Cuando algo ha pasado ya, toca preservar evidencias, calcular hashes,
+        montar imágenes y extraer información relevante.
+      </p>
+
+      <div class="mode-grid">
+        <article class="mode-card">
+          <div class="mode-header">
+            <div>
+              <div class="mode-title">Imágenes y evidencias</div>
+              <div class="mode-label">No tocar el original</div>
+            </div>
+            <span class="badge">dd · losetup · mount</span>
+          </div>
+          <p class="mode-sub">
+            Regla de oro: no trabajes sobre el disco original, sino sobre una
+            imagen clonada.
+          </p>
+
+          <table class="table-commands">
+            <thead>
+              <tr>
+                <th>Comando</th>
+                <th>Uso forense</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>sudo dd if=/dev/sdX of=imagen.dd bs=4M conv=noerror,sync</code></td>
+                <td>Clonar un disco a archivo de imagen.</td>
+              </tr>
+              <tr>
+                <td><code>md5sum imagen.dd</code></td>
+                <td>Hash MD5 de la imagen (integridad).</td>
+              </tr>
+              <tr>
+                <td><code>sha256sum imagen.dd</code></td>
+                <td>Hash SHA-256 de la imagen.</td>
+              </tr>
+              <tr>
+                <td><code>sudo losetup -fP imagen.dd</code></td>
+                <td>Asociar la imagen a un loop device.</td>
+              </tr>
+              <tr>
+                <td><code>sudo mount /dev/loop0p1 /mnt/forense</code></td>
+                <td>Montar partición de la imagen en solo lectura.</td>
+              </tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article class="mode-card">
+          <div class="mode-header">
+            <div>
+              <div class="mode-title">Inspección rápida</div>
+              <div class="mode-label">Qué es cada cosa</div>
+            </div>
+            <span class="badge">file · strings · stat</span>
+          </div>
+          <p class="mode-sub">
+            Para ver tipos de archivo, cadenas legibles y metadatos básicos.
+          </p>
+
+          <table class="table-commands">
+            <thead>
+              <tr>
+                <th>Comando</th>
+                <th>Qué aporta</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>file fichero.bin</code></td>
+                <td>Intenta identificar el tipo de archivo.</td>
+              </tr>
+              <tr>
+                <td><code>strings fichero.bin</code></td>
+                <td>Extrae cadenas de texto imprimibles.</td>
+              </tr>
+              <tr>
+                <td><code>stat fichero</code></td>
+                <td>Fechas de acceso, modificación, cambio de metadatos.</td>
+              </tr>
+              <tr>
+                <td><code>find /mnt/forense -type f -mtime -2</code></td>
+                <td>Archivos modificados en los últimos 2 días.</td>
+              </tr>
+              <tr>
+                <td><code>grep -R "password" /mnt/forense</code></td>
+                <td>Buscar cadenas sensibles en textos (ejemplo).</td>
+              </tr>
+            </tbody>
+          </table>
+        </article>
+      </div>
+
+      <div class="mode-grid" style="margin-top: 1.5rem;">
+        <article class="mode-card">
+          <div class="mode-header">
+            <div>
+              <div class="mode-title">Recuperación de archivos</div>
+              <div class="mode-label">PhotoRec / Foremost</div>
+            </div>
+            <span class="badge">extraer borrados</span>
+          </div>
+          <p class="mode-sub">
+            En escenarios de recuperación, se usan herramientas como
+            <code>photorec</code> o <code>foremost</code>.
+          </p>
+
+          <pre><code># Lanzar photorec sobre una imagen
+sudo photorec imagen.dd
+
+# Ejecutar foremost para recuperar tipos comunes
+sudo foremost -i imagen.dd -o salida_foremost</code></pre>
+
+          <p style="font-size: 0.85rem; color: var(--text-muted);">
+            ⚠️ Estos procesos pueden generar miles de archivos. Es normal. Luego
+            toca clasificar y filtrar con otras herramientas.
+          </p>
+        </article>
+
+        <article class="mode-card">
+          <div class="mode-header">
+            <div>
+              <div class="mode-title">Documentar el caso</div>
+              <div class="mode-label">No solo comandos</div>
+            </div>
+            <span class="badge">timeline · notas</span>
+          </div>
+          <p class="mode-sub">
+            DFIR no es solo teclear: es poder explicar luego qué pasó y cuándo.
+          </p>
+
+          <table class="table-commands">
+            <thead>
+              <tr>
+                <th>Acción</th>
+                <th>Consejo rápido</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Tomar notas</td>
+                <td>Guarda comandos y salidas importantes (en un .md o similar).</td>
+              </tr>
+              <tr>
+                <td>Hashes</td>
+                <td>Registra hashes de cada evidencia y de todas las copias.</td>
+              </tr>
+              <tr>
+                <td>Timeline</td>
+                <td>Anota qué hiciste y en qué orden (hora aproximada).</td>
+              </tr>
+            </tbody>
+          </table>
+        </article>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      <strong>Cómo usar este cheat sheet:</strong><br />
+      Ten esta página abierta en otra pantalla, o imprímela / guárdala como PDF desde
+      tu navegador. Ve marcando los comandos que dominas y añade tus propios ejemplos
+      debajo para adaptarlo a tu manera de trabajar.
+      <p class="print-hint">
+        Tip: en la mayoría de navegadores → <em>Imprimir</em> → “Guardar como PDF”.
+      </p>
+      <p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,2591 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Enumeración y Acceso a Recursos SMB en Windows 7 | Guía Profesional</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: #0f172a;
+            color: #e2e8f0;
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        header {
+            background: #1e293b;
+            padding: 40px;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0;
+            color: #38bdf8;
+            font-size: 32px;
+        }
+
+        header p {
+            color: #94a3b8;
+        }
+
+        section {
+            padding: 40px 80px;
+            border-bottom: 1px solid #1e293b;
+        }
+
+        h2 {
+            color: #38bdf8;
+            margin-top: 0;
+        }
+
+        h3 {
+            color: #facc15;
+        }
+
+        pre {
+            background: #1e293b;
+            padding: 15px;
+            border-radius: 6px;
+            overflow-x: auto;
+            color: #22d3ee;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        table, th, td {
+            border: 1px solid #334155;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #1e293b;
+        }
+
+        .highlight {
+            color: #f87171;
+            font-weight: bold;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            background: #1e293b;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+
+<body>
+<header>
+    <h1>Enumeración y Acceso a Recursos SMB en Windows 7</h1>
+    <p>Guía práctica profesional para entornos de laboratorio y formación en ciberseguridad</p>
+</header>
+
+
+    <section>
+
+<h1 style="text-align:center; color:#38bdf8;">Executive Summary</h1>
+
+<h2>Evaluación de Riesgo – Servicio SMB en Entorno Windows</h2>
+
+<hr>
+
+<h3>📌 Resumen Ejecutivo</h3>
+
+<p>
+Durante el análisis técnico realizado en entorno controlado,
+se identificaron múltiples configuraciones inseguras en el servicio
+SMB (Server Message Block) de un sistema Windows 7 SP1.
+</p>
+
+<p>
+Las debilidades detectadas permiten, bajo determinadas condiciones,
+la progresión completa de un ataque desde fase de reconocimiento
+hasta potencial ejecución remota de código.
+</p>
+
+<hr>
+
+<h3>🎯 Hallazgos Críticos</h3>
+
+<ul>
+<li>SMBv1 habilitado (protocolo obsoleto)</li>
+<li>SMB Signing desactivado</li>
+<li>Cuenta Guest activa y funcional</li>
+<li>Recursos compartidos accesibles sin autenticación robusta</li>
+<li>Vulnerabilidad MS17-010 detectada (EternalBlue)</li>
+</ul>
+
+<hr>
+
+<h3>📊 Nivel de Riesgo</h3>
+
+<table style="width:100%; border-collapse:collapse; margin-top:15px;">
+<tr>
+<th style="border:1px solid #1f2937; padding:10px;">Impacto</th>
+<th style="border:1px solid #1f2937; padding:10px;">Probabilidad</th>
+<th style="border:1px solid #1f2937; padding:10px;">Nivel Global</th>
+</tr>
+<tr>
+<td style="border:1px solid #1f2937; padding:10px;">Alto</td>
+<td style="border:1px solid #1f2937; padding:10px;">Alta (entorno interno expuesto)</td>
+<td style="border:1px solid #1f2937; padding:10px; color:#ef4444;"><strong>Crítico</strong></td>
+</tr>
+</table>
+
+<hr>
+
+<h3>🔎 Escenario de Riesgo</h3>
+
+<p>
+Un actor con acceso a la red interna podría:
+</p>
+
+<ul>
+<li>Enumerar usuarios y recursos compartidos</li>
+<li>Acceder a información sensible</li>
+<li>Explotar vulnerabilidad MS17-010</li>
+<li>Obtener privilegios SYSTEM</li>
+<li>Realizar movimiento lateral</li>
+<li>Desplegar ransomware</li>
+</ul>
+
+<p>
+Este vector reproduce patrones similares a incidentes históricos
+como WannaCry.
+</p>
+
+<hr>
+
+<h3>📈 Impacto Potencial para la Organización</h3>
+
+<ul>
+<li>Interrupción operativa</li>
+<li>Pérdida o cifrado de información</li>
+<li>Compromiso de credenciales</li>
+<li>Impacto reputacional</li>
+<li>Posible incumplimiento normativo</li>
+</ul>
+
+<hr>
+
+<h3>🛡 Recomendaciones Prioritarias</h3>
+
+<h4>Acciones Inmediatas (0-30 días)</h4>
+<ul>
+<li>Deshabilitar SMBv1</li>
+<li>Aplicar parches críticos (MS17-010)</li>
+<li>Desactivar cuenta Guest</li>
+<li>Habilitar SMB Signing obligatorio</li>
+</ul>
+
+<h4>Acciones a Medio Plazo (30-90 días)</h4>
+<ul>
+<li>Segmentación de red interna</li>
+<li>Implementación de monitoreo SIEM avanzado</li>
+<li>Revisión de permisos en recursos compartidos</li>
+<li>Auditoría periódica de servicios expuestos</li>
+</ul>
+
+<h4>Acciones Estratégicas</h4>
+<ul>
+<li>Programa continuo de gestión de vulnerabilidades</li>
+<li>Simulaciones de ataque (Red Team / Purple Team)</li>
+<li>Fortalecimiento del modelo de detección SOC</li>
+</ul>
+
+<hr>
+
+<h3>🧠 Valor Estratégico del Análisis</h3>
+
+<p>
+El ejercicio demuestra la importancia de una postura de seguridad
+proactiva basada en:
+</p>
+
+<ul>
+<li>Hardening sistemático</li>
+<li>Monitorización avanzada</li>
+<li>Threat Hunting continuo</li>
+<li>Modelado de amenazas estructurado (MITRE / Kill Chain / Diamond)</li>
+</ul>
+
+<p>
+La identificación temprana de configuraciones débiles
+reduce significativamente la probabilidad de compromiso
+y minimiza el impacto potencial.
+</p>
+
+<hr>
+
+<h3>🎯 Conclusión Ejecutiva</h3>
+
+<p>
+El servicio SMB analizado presenta un nivel de exposición
+que podría ser explotado por un actor interno o comprometido.
+</p>
+
+<p>
+La aplicación inmediata de medidas correctivas
+y el fortalecimiento del monitoreo permitirán
+mitigar de forma sustancial el riesgo identificado.
+</p>
+
+<p>
+Se recomienda tratar este hallazgo como prioridad crítica
+dentro del plan de remediación.
+</p>
+
+</section>
+<section>
+
+<h1>Índice</h1>
+
+<h2>1. Introducción</h2>
+<ul>
+<li>1.1 Contexto del laboratorio</li>
+<li>1.2 Objetivos del análisis</li>
+<li>1.3 Alcance y limitaciones</li>
+</ul>
+
+<h2>2. Marco Teórico</h2>
+<ul>
+<li>2.1 Protocolo SMB</li>
+<li>2.2 Puertos y funcionamiento</li>
+<li>2.3 Conceptos clave de seguridad SMB</li>
+<li>2.4 Vulnerabilidad MS17-010</li>
+</ul>
+
+<h2>3. Análisis Técnico del Entorno Windows 7</h2>
+<ul>
+<li>3.1 Enumeración con smbclient</li>
+<li>3.2 Enumeración con Nmap</li>
+<li>3.3 Análisis de shares detectados</li>
+<li>3.4 Interpretación de errores comunes</li>
+<li>3.5 Caso práctico Windows 7</li>
+</ul>
+
+<h2>4. Modelado de Intrusión</h2>
+<ul>
+<li>4.1 Cyber Kill Chain</li>
+<li>4.2 Modelo Diamond</li>
+<li>4.3 Correlación con MITRE ATT&CK</li>
+</ul>
+
+<h2>5. Detección y Correlación en SIEM</h2>
+<ul>
+<li>5.1 Eventos Windows relevantes</li>
+<li>5.2 Correlación en Splunk</li>
+<li>5.3 Correlación en Wazuh</li>
+<li>5.4 Diagrama visual de correlación</li>
+</ul>
+
+<h2>6. Threat Hunting Proactivo</h2>
+<ul>
+<li>6.1 Hipótesis de caza</li>
+<li>6.2 Búsquedas conductuales</li>
+<li>6.3 Indicadores de comportamiento</li>
+</ul>
+
+<h2>7. Simulación Completa de Incidente</h2>
+<ul>
+<li>7.1 Línea temporal</li>
+<li>7.2 Evidencia en logs</li>
+<li>7.3 Correlación SOC</li>
+</ul>
+
+<h2>8. Evaluación de Riesgo</h2>
+<ul>
+<li>8.1 Matriz cuantificada</li>
+<li>8.2 CVSS contextualizado</li>
+<li>8.3 Nivel de riesgo global</li>
+</ul>
+
+<h2>9. Métricas SOC</h2>
+<ul>
+<li>9.1 MTTD</li>
+<li>9.2 MTTR</li>
+<li>9.3 Benchmark de referencia</li>
+</ul>
+
+<h2>10. Recomendaciones Estratégicas</h2>
+<ul>
+<li>10.1 Nivel táctico</li>
+<li>10.2 Nivel operativo</li>
+<li>10.3 Nivel estratégico</li>
+<li>10.4 Hoja de ruta recomendada</li>
+</ul>
+
+<h2>11. Dashboard Ejecutivo</h2>
+<ul>
+<li>11.1 KPI estratégicos</li>
+<li>11.2 SOC Maturity Radar</li>
+<li>11.3 Global Risk Indicator</li>
+<li>11.4 MITRE ATT&CK Exposure Heatmap</li>
+</ul>
+
+<h2>12. Conclusión Estratégica del Autor</h2>
+
+</section>
+
+<section>
+    <h2>1. Introducción a SMB</h2>
+    <p>
+        SMB (Server Message Block) es un protocolo utilizado para compartir archivos, impresoras y recursos en redes Windows.
+    </p>
+
+    <h3>Puertos habituales</h3>
+    <table>
+        <tr>
+            <th>Puerto</th>
+            <th>Servicio</th>
+        </tr>
+        <tr>
+            <td>139</td>
+            <td>NetBIOS</td>
+        </tr>
+        <tr>
+            <td>445</td>
+            <td>SMB directo</td>
+        </tr>
+    </table>
+</section>
+
+<section>
+    <h2>2. Conexión desde Kali usando smbclient</h2>
+
+    <h3>Conexión con sesión nula</h3>
+    <pre>smbclient //192.168.122.214/Users -N</pre>
+
+    <h3>Conexión con usuario</h3>
+    <pre>smbclient //192.168.122.214/Users -U guest</pre>
+
+    <p>
+        Si la conexión es exitosa aparecerá el prompt:
+    </p>
+    <pre>smb: \></pre>
+</section>
+
+<section>
+    <h2>3. Comandos básicos dentro de smbclient</h2>
+
+    <table>
+        <tr>
+            <th>Comando</th>
+            <th>Función</th>
+        </tr>
+        <tr>
+            <td>ls / dir</td>
+            <td>Listar archivos</td>
+        </tr>
+        <tr>
+            <td>cd carpeta</td>
+            <td>Entrar en directorio</td>
+        </tr>
+        <tr>
+            <td>get archivo</td>
+            <td>Descargar archivo</td>
+        </tr>
+        <tr>
+            <td>put archivo</td>
+            <td>Subir archivo</td>
+        </tr>
+        <tr>
+            <td>exit</td>
+            <td>Salir</td>
+        </tr>
+    </table>
+</section>
+
+<section>
+    <h2>4. Errores comunes y su interpretación</h2>
+
+    <h3>NT_STATUS_ACCESS_DENIED</h3>
+    <p>
+        El usuario no tiene permisos de escritura o lectura.
+    </p>
+
+    <h3>NT_STATUS_BAD_NETWORK_NAME</h3>
+    <p>
+        El recurso compartido no existe (por ejemplo, IPC en vez de IPC$).
+    </p>
+
+    <h3>NT_STATUS_OBJECT_NAME_NOT_FOUND</h3>
+    <p>
+        El nombre de la carpeta es incorrecto.
+    </p>
+
+    <h3>NT_STATUS_INVALID_PARAMETER</h3>
+    <p>
+        Intento de listar un recurso que no es directorio (ej. IPC$).
+    </p>
+</section>
+
+<section>
+    <h2>5. Enumeración con Nmap</h2>
+
+    <pre>nmap --script smb-enum-shares -p445 192.168.122.214</pre>
+
+    <p>Permite detectar:</p>
+    <ul>
+        <li>Shares disponibles</li>
+        <li>Tipo de recurso</li>
+        <li>Acceso anónimo</li>
+        <li>Permisos actuales</li>
+    </ul>
+</section>
+
+<section>
+    <h2>6. Análisis de Shares Detectados</h2>
+
+    <table>
+        <tr>
+            <th>Share</th>
+            <th>Tipo</th>
+            <th>Acceso</th>
+        </tr>
+        <tr>
+            <td>ADMIN$</td>
+            <td>Hidden</td>
+            <td>No accesible</td>
+        </tr>
+        <tr>
+            <td>C$</td>
+            <td>Hidden</td>
+            <td>No accesible</td>
+        </tr>
+        <tr>
+            <td>IPC$</td>
+            <td>IPC</td>
+            <td>Comunicación RPC</td>
+        </tr>
+        <tr>
+            <td>Users</td>
+            <td>Disk</td>
+            <td>READ</td>
+        </tr>
+        <tr>
+            <td>Public</td>
+            <td>Disk</td>
+            <td>READ</td>
+        </tr>
+    </table>
+</section>
+
+<section>
+    <h2>7. Conceptos Clave de Seguridad</h2>
+
+    <ul>
+        <li><strong>Null Session:</strong> Conexión sin credenciales.</li>
+        <li><strong>Guest Access:</strong> Usuario invitado con permisos limitados.</li>
+        <li><strong>SMB Signing:</strong> Protección contra ataques de relay.</li>
+        <li><strong>Shares ocultos:</strong> Recursos administrativos con $.</li>
+        <li><strong>Permisos NTFS vs Permisos de Share.</strong></li>
+    </ul>
+</section>
+
+<section>
+    <h2>8. Caso práctico: Windows 7</h2>
+
+    <ul>
+        <li>SMB 2.1 detectado</li>
+        <li>SMB Signing no requerido</li>
+        <li>Enumeración posible sin autenticación</li>
+        <li>Entorno típico de laboratorio</li>
+    </ul>
+
+    <p class="highlight">
+        En un entorno real, esta configuración podría representar un riesgo significativo.
+    </p>
+</section>
+<section>
+
+<h2>9. Kill Chain – Diagrama Visual Estratégico (Modelo Horizontal)</h2>
+
+<style>
+.killchain-horizontal {
+    display: flex;
+    justify-content: space-between;
+    align-items: stretch;
+    margin-top: 40px;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.kc-phase {
+    flex: 1;
+    min-width: 160px;
+    background: #111827;
+    padding: 15px;
+    border-radius: 6px;
+    position: relative;
+    text-align: center;
+    border-top: 5px solid #38bdf8;
+}
+
+.kc-phase h4 {
+    margin: 10px 0;
+    color: #38bdf8;
+    font-size: 14px;
+}
+
+.kc-phase p {
+    font-size: 12px;
+    color: #d1d5db;
+}
+
+.kc-arrow {
+    display: flex;
+    align-items: center;
+    font-size: 24px;
+    color: #64748b;
+}
+
+.kc-risk {
+    border-top: 5px solid #ef4444;
+}
+
+.kc-defense {
+    border-top: 5px solid #22c55e;
+}
+
+.legend {
+    margin-top: 30px;
+    font-size: 14px;
+}
+</style>
+
+<div class="killchain-horizontal">
+
+<div class="kc-phase">
+<h4>Reconnaissance</h4>
+<p>
+• Puertos 445/139<br>
+• SMBv1 activo<br>
+• Signing desactivado<br>
+• Enumeración usuarios/shares
+</p>
+</div>
+
+<div class="kc-arrow">➜</div>
+
+<div class="kc-phase">
+<h4>Weaponization</h4>
+<p>
+• Identificación MS17-010<br>
+• Preparación exploit<br>
+• Evaluación relay SMB
+</p>
+</div>
+
+<div class="kc-arrow">➜</div>
+
+<div class="kc-phase kc-risk">
+<h4>Delivery</h4>
+<p>
+• Paquetes SMB malformados<br>
+• Relay attack<br>
+• Autenticación indebida
+</p>
+</div>
+
+<div class="kc-arrow">➜</div>
+
+<div class="kc-phase kc-risk">
+<h4>Exploitation</h4>
+<p>
+• RCE vía EternalBlue<br>
+• Acceso SYSTEM<br>
+• Escalada
+</p>
+</div>
+
+<div class="kc-arrow">➜</div>
+
+<div class="kc-phase">
+<h4>Installation</h4>
+<p>
+• Persistencia<br>
+• Backdoor<br>
+• Servicio malicioso
+</p>
+</div>
+
+<div class="kc-arrow">➜</div>
+
+<div class="kc-phase">
+<h4>C2</h4>
+<p>
+• Reverse shell<br>
+• Beacon<br>
+• Canal cifrado
+</p>
+</div>
+
+<div class="kc-arrow">➜</div>
+
+<div class="kc-phase kc-defense">
+<h4>Actions on Objectives</h4>
+<p>
+• Exfiltración<br>
+• Movimiento lateral<br>
+• Impacto final
+</p>
+</div>
+
+</div>
+
+<div class="legend">
+<p><strong>Interpretación:</strong></p>
+<ul>
+<li>🔵 Azul → Fases de Reconocimiento y Evaluación</li>
+<li>🔴 Rojo → Fases de Riesgo Crítico (Explotación)</li>
+<li>🟢 Verde → Punto donde SOC puede mitigar impacto</li>
+</ul>
+</div>
+
+<h3>Análisis Estratégico</h3>
+
+<p>
+En el laboratorio actual, el proceso se encuentra en la fase de <strong>Reconnaissance</strong>.
+La detección de SMBv1 activo y Signing deshabilitado indica una transición potencial hacia Weaponization.
+</p>
+
+<p>
+La explotación (EternalBlue) no es necesaria para demostrar el riesgo,
+pero su posibilidad posiciona el sistema en una situación crítica dentro de la Kill Chain.
+</p>
+
+<p>
+Desde el punto de vista SOC, la detección temprana en fase Recon
+reduce significativamente la probabilidad de que el ataque avance hacia Explotation.
+</p>
+
+</section>
+<section>
+
+<h2>10. Integración del Modelo Diamond de Análisis de Intrusiones</h2>
+
+<style>
+.diamond-container {
+    position: relative;
+    width: 600px;
+    height: 450px;
+    margin: 50px auto;
+}
+
+.diamond-node {
+    position: absolute;
+    width: 200px;
+    padding: 15px;
+    background: #111827;
+    text-align: center;
+    border-radius: 8px;
+    border: 2px solid #38bdf8;
+    font-size: 14px;
+}
+
+.node-top {
+    top: 0;
+    left: 200px;
+}
+
+.node-left {
+    top: 170px;
+    left: 0;
+}
+
+.node-right {
+    top: 170px;
+    right: 0;
+}
+
+.node-bottom {
+    bottom: 0;
+    left: 200px;
+}
+
+.diamond-lines {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+svg line {
+    stroke: #64748b;
+    stroke-width: 2;
+}
+</style>
+
+<p>
+El Modelo Diamond establece que toda intrusión puede analizarse mediante la relación
+entre cuatro elementos fundamentales:
+</p>
+
+<ul>
+<li><strong>Adversary</strong> – Actor que ejecuta la acción</li>
+<li><strong>Infrastructure</strong> – Medio utilizado para el ataque</li>
+<li><strong>Capability</strong> – Herramienta o técnica empleada</li>
+<li><strong>Victim</strong> – Objetivo afectado</li>
+</ul>
+
+<div class="diamond-container">
+
+<svg class="diamond-lines">
+    <line x1="300" y1="50" x2="100" y2="225"/>
+    <line x1="300" y1="50" x2="500" y2="225"/>
+    <line x1="100" y1="225" x2="300" y2="400"/>
+    <line x1="500" y1="225" x2="300" y2="400"/>
+</svg>
+
+<div class="diamond-node node-top">
+<strong>Adversary</strong><br><br>
+Actor con acceso a red interna del laboratorio.<br>
+Objetivo: enumeración SMB y análisis de superficie expuesta.
+</div>
+
+<div class="diamond-node node-left">
+<strong>Infrastructure</strong><br><br>
+Red local 192.168.122.0/24<br>
+Puerto 445/TCP abierto<br>
+Servicio SMB activo
+</div>
+
+<div class="diamond-node node-right">
+<strong>Capability</strong><br><br>
+Herramientas utilizadas:<br>
+• CrackMapExec<br>
+• enum4linux<br>
+• smbclient<br>
+• Detección MS17-010
+</div>
+
+<div class="diamond-node node-bottom">
+<strong>Victim</strong><br><br>
+Windows 7 SP1 x64<br>
+SMBv1 habilitado<br>
+Signing desactivado<br>
+Cuenta Guest activa
+</div>
+
+</div>
+
+<h3>Aplicación al Laboratorio</h3>
+
+<p>
+En este escenario, el Adversary posee acceso a la red interna.
+La Infrastructure permite exposición del servicio SMB.
+La Capability incluye técnicas de enumeración autenticada.
+El Victim presenta configuraciones débiles que permiten descubrimiento de usuarios y recursos.
+</p>
+
+<h3>Análisis Estratégico</h3>
+
+<p>
+El Modelo Diamond permite entender que la vulnerabilidad no es únicamente técnica,
+sino el resultado de la interacción entre:
+</p>
+
+<ul>
+<li>Infraestructura expuesta</li>
+<li>Capacidades del atacante</li>
+<li>Configuración insegura del sistema</li>
+</ul>
+
+<h3>Relación con MITRE ATT&CK</h3>
+
+<ul>
+<li>T1087 – Account Discovery</li>
+<li>T1135 – Network Share Discovery</li>
+<li>T1021.002 – SMB Remote Services</li>
+<li>T1210 – Exploitation of Remote Services</li>
+</ul>
+
+<h3>Perspectiva SOC</h3>
+
+<p>
+Desde el punto de vista defensivo, romper cualquier arista del Diamond
+(interrumpir infraestructura, reducir capacidad o endurecer el sistema víctima)
+interrumpe la progresión del ataque.
+</p>
+
+</section>
+
+<section>
+
+<h2>11. Correlación con MITRE ATT&CK Framework</h2>
+
+<p>
+El análisis del laboratorio SMB puede mapearse formalmente al framework MITRE ATT&CK,
+permitiendo contextualizar las acciones técnicas dentro de tácticas y técnicas estandarizadas.
+</p>
+
+<style>
+.mitre-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 30px;
+}
+
+.mitre-table th, .mitre-table td {
+    border: 1px solid #1f2937;
+    padding: 12px;
+    text-align: left;
+    font-size: 14px;
+}
+
+.mitre-table th {
+    background-color: #111827;
+    color: #38bdf8;
+}
+
+.mitre-block {
+    background-color: #111827;
+    padding: 20px;
+    margin-top: 25px;
+    border-left: 4px solid #38bdf8;
+}
+</style>
+
+<h3>Matriz de Técnicas Identificadas</h3>
+
+<table class="mitre-table">
+<tr>
+<th>Táctica</th>
+<th>Técnica</th>
+<th>ID</th>
+<th>Evidencia en laboratorio</th>
+</tr>
+
+<tr>
+<td>Discovery</td>
+<td>Account Discovery</td>
+<td>T1087</td>
+<td>Enumeración de usuarios vía RPC (guest)</td>
+</tr>
+
+<tr>
+<td>Discovery</td>
+<td>Network Share Discovery</td>
+<td>T1135</td>
+<td>Enumeración de shares Public y Users</td>
+</tr>
+
+<tr>
+<td>Lateral Movement</td>
+<td>SMB/Windows Admin Shares</td>
+<td>T1021.002</td>
+<td>Acceso vía smbclient a recursos compartidos</td>
+</tr>
+
+<tr>
+<td>Credential Access</td>
+<td>Password Spraying (potencial)</td>
+<td>T1110.003</td>
+<td>Lista de usuarios obtenida permite ataque futuro</td>
+</tr>
+
+<tr>
+<td>Initial Access</td>
+<td>Exploitation of Remote Services</td>
+<td>T1210</td>
+<td>MS17-010 detectado como vulnerable</td>
+</tr>
+
+<tr>
+<td>Collection</td>
+<td>Data from Network Shared Drive</td>
+<td>T1039</td>
+<td>Posible extracción desde share Public</td>
+</tr>
+
+</table>
+
+<h3>Análisis Técnico Detallado</h3>
+
+<div class="mitre-block">
+<strong>T1087 – Account Discovery</strong><br><br>
+La enumeración de usuarios mediante CrackMapExec y enum4linux
+permite identificar cuentas administrativas y de servicio.
+Esto reduce incertidumbre para fases posteriores.
+<br><br>
+<strong>Detección SOC:</strong>
+Event ID 4624/4625 correlacionados con múltiples consultas RPC.
+</div>
+
+<div class="mitre-block">
+<strong>T1135 – Network Share Discovery</strong><br><br>
+La identificación de shares accesibles (Public, Users)
+expone superficie para exfiltración y movimiento lateral.
+<br><br>
+<strong>Detección SOC:</strong>
+Event ID 5140 – Acceso a recurso compartido.
+</div>
+
+<div class="mitre-block">
+<strong>T1021.002 – SMB Remote Services</strong><br><br>
+El uso de smbclient representa acceso remoto autenticado.
+Si se emplearan credenciales válidas, podría derivar en ejecución remota.
+<br><br>
+<strong>Mitigación:</strong>
+SMB Signing obligatorio y restricción de acceso por firewall.
+</div>
+
+<div class="mitre-block">
+<strong>T1210 – Exploitation of Remote Services</strong><br><br>
+La detección de MS17-010 (EternalBlue) indica posibilidad de ejecución remota sin autenticación.
+Esto situaría el ataque en fase de explotación directa.
+<br><br>
+<strong>Mitigación:</strong>
+Aplicación de parches críticos y deshabilitación de SMBv1.
+</div>
+
+<h3>Integración con Kill Chain</h3>
+
+<ul>
+<li>Reconnaissance → T1087, T1135</li>
+<li>Weaponization → Preparación MS17-010</li>
+<li>Exploitation → T1210</li>
+<li>Actions on Objectives → T1039</li>
+</ul>
+
+<h3>Integración con Modelo Diamond</h3>
+
+<ul>
+<li>Capability → Técnicas MITRE empleadas</li>
+<li>Infrastructure → Servicio SMB expuesto</li>
+<li>Victim → Windows 7 SP1 vulnerable</li>
+<li>Adversary → Actor con acceso interno</li>
+</ul>
+
+<h3>Conclusión Estratégica</h3>
+
+<p>
+El laboratorio no solo demuestra enumeración técnica,
+sino que evidencia múltiples técnicas alineadas con MITRE ATT&CK,
+principalmente dentro de las tácticas de Discovery y Lateral Movement.
+</p>
+
+<p>
+La identificación temprana de estas técnicas permite al SOC
+interrumpir la progresión antes de alcanzar fases de impacto.
+</p>
+
+</section>
+<section>
+
+<h2>12. Correlación y Detección en SIEM (Splunk / Wazuh)</h2>
+
+<p>
+La enumeración SMB observada en el laboratorio genera eventos específicos
+en los sistemas Windows que pueden ser detectados y correlacionados
+mediante soluciones SIEM como Splunk o Wazuh.
+</p>
+
+<style>
+.siem-box {
+    background-color: #111827;
+    padding: 20px;
+    margin-top: 20px;
+    border-left: 4px solid #38bdf8;
+}
+.query {
+    background-color: #0f172a;
+    padding: 15px;
+    margin-top: 10px;
+    font-family: monospace;
+    color: #22d3ee;
+    overflow-x: auto;
+}
+</style>
+
+<h3>Eventos Clave en Windows</h3>
+
+<ul>
+<li><strong>4624</strong> – Logon exitoso</li>
+<li><strong>4625</strong> – Logon fallido</li>
+<li><strong>5140</strong> – Acceso a recurso compartido</li>
+<li><strong>4672</strong> – Privilegios especiales asignados</li>
+<li><strong>7045</strong> – Instalación de servicio</li>
+</ul>
+
+<hr>
+
+<h3>📊 Correlación en Splunk</h3>
+
+<div class="siem-box">
+<strong>Detección de múltiples accesos SMB desde misma IP</strong>
+
+<div class="query">
+index=windows EventCode=4624 OR EventCode=5140
+| stats count by src_ip, EventCode
+| where count > 10
+</div>
+
+<p>
+Esta búsqueda detecta múltiples autenticaciones o accesos a shares
+desde una misma IP en un corto período de tiempo.
+</p>
+</div>
+
+<div class="siem-box">
+<strong>Detección de enumeración de usuarios vía RPC</strong>
+
+<div class="query">
+index=windows EventCode=4624 Logon_Type=3
+| stats count by Account_Name, src_ip
+| where count > 5
+</div>
+
+<p>
+Un volumen elevado de autenticaciones tipo 3 (Network Logon)
+puede indicar enumeración automatizada.
+</p>
+</div>
+
+<div class="siem-box">
+<strong>Detección de explotación MS17-010 (Indicadores indirectos)</strong>
+
+<div class="query">
+index=windows EventCode=4624 Account_Name="ANONYMOUS LOGON"
+| stats count by src_ip
+</div>
+
+<p>
+Conexiones anónimas repetidas en entorno SMB pueden ser
+indicador preliminar de actividad maliciosa.
+</p>
+</div>
+
+<hr>
+
+<h3>🛡 Correlación en Wazuh</h3>
+
+<p>
+Wazuh permite detectar estos eventos mediante reglas personalizadas.
+</p>
+
+<div class="siem-box">
+<strong>Ejemplo de regla para múltiples accesos SMB</strong>
+
+<div class="query">
+<rule id="100500" level="10">
+  <if_sid>18107</if_sid>
+  <frequency>10</frequency>
+  <timeframe>60</timeframe>
+  <description>Multiple SMB access attempts detected</description>
+</rule>
+</div>
+
+<p>
+Esta regla genera alerta si se detectan más de 10 accesos SMB
+en menos de 60 segundos.
+</p>
+</div>
+
+<div class="siem-box">
+<strong>Detección de acceso a share específico</strong>
+
+<div class="query">
+<rule id="100501" level="12">
+  <field name="win.eventdata.ShareName">\\\\*\\Public</field>
+  <description>Access to Public share detected</description>
+</rule>
+</div>
+
+<p>
+Permite identificar accesos a recursos compartidos sensibles.
+</p>
+</div>
+
+<hr>
+
+<h3>🎯 Caso de Uso de Correlación Completa</h3>
+
+<p>
+Un escenario sospechoso podría correlacionar:
+</p>
+
+<ul>
+<li>Múltiples 4624 tipo 3 desde misma IP</li>
+<li>Accesos repetidos 5140 a múltiples shares</li>
+<li>Enumeración de cuentas locales</li>
+<li>Posterior ejecución remota</li>
+</ul>
+
+<p>
+La correlación temporal entre estos eventos indica transición
+de fase Reconnaissance a Exploitation dentro de la Kill Chain.
+</p>
+
+<hr>
+
+<h3>📌 Relación con MITRE ATT&CK</h3>
+
+<ul>
+<li>T1087 – Account Discovery</li>
+<li>T1135 – Network Share Discovery</li>
+<li>T1021.002 – SMB Remote Services</li>
+<li>T1210 – Exploitation of Remote Services</li>
+</ul>
+
+<hr>
+
+<h3>🧠 Conclusión SOC</h3>
+
+<p>
+La enumeración SMB no es únicamente actividad ofensiva,
+sino un patrón detectable cuando se correlacionan eventos
+de autenticación y acceso a recursos compartidos.
+</p>
+
+<p>
+Un SOC maduro debe implementar:
+</p>
+
+<ul>
+<li>Alertas basadas en frecuencia</li>
+<li>Correlación por IP origen</li>
+<li>Monitorización de shares críticos</li>
+<li>Detección de anomalías en horario y volumen</li>
+</ul>
+
+</section>
+<section>
+
+<h2>13. Diagrama Visual de Correlación en SIEM</h2>
+
+<style>
+.correlation-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 40px;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.corr-node {
+    flex: 1;
+    min-width: 180px;
+    background-color: #111827;
+    padding: 15px;
+    border-radius: 8px;
+    text-align: center;
+    border-top: 5px solid #38bdf8;
+    font-size: 13px;
+}
+
+.corr-node h4 {
+    margin-top: 5px;
+    color: #38bdf8;
+}
+
+.corr-arrow {
+    font-size: 22px;
+    color: #64748b;
+}
+
+.high-risk {
+    border-top: 5px solid #ef4444;
+}
+
+.medium-risk {
+    border-top: 5px solid #facc15;
+}
+
+.detection {
+    border-top: 5px solid #22c55e;
+}
+
+.legend {
+    margin-top: 30px;
+    font-size: 14px;
+}
+</style>
+
+<div class="correlation-container">
+
+<div class="corr-node medium-risk">
+<h4>Event 4624</h4>
+<p>
+Network Logon<br>
+(Logon Type 3)<br>
+Usuario: guest
+</p>
+</div>
+
+<div class="corr-arrow">➜</div>
+
+<div class="corr-node medium-risk">
+<h4>Event 5140</h4>
+<p>
+Acceso a Share<br>
+\\Public<br>
+\\Users
+</p>
+</div>
+
+<div class="corr-arrow">➜</div>
+
+<div class="corr-node medium-risk">
+<h4>Repetición Eventos</h4>
+<p>
++10 accesos<br>
+Misma IP origen<br>
+Intervalo < 60 seg
+</p>
+</div>
+
+<div class="corr-arrow">➜</div>
+
+<div class="corr-node high-risk">
+<h4>Patrón de Enumeración</h4>
+<p>
+Descubrimiento<br>
+Usuarios + Shares<br>
+Actividad automatizada
+</p>
+</div>
+
+<div class="corr-arrow">➜</div>
+
+<div class="corr-node detection">
+<h4>Alerta SOC</h4>
+<p>
+Rule Triggered<br>
+Nivel Alto<br>
+Investigación Activa
+</p>
+</div>
+
+</div>
+
+<div class="legend">
+<p><strong>Interpretación del flujo:</strong></p>
+<ul>
+<li>🟡 Amarillo → Actividad sospechosa pero no concluyente</li>
+<li>🔴 Rojo → Patrón correlacionado de enumeración</li>
+<li>🟢 Verde → Activación de alerta en SIEM</li>
+</ul>
+</div>
+
+<hr>
+
+<h3>Explicación Técnica de la Correlación</h3>
+
+<p>
+Un único Event ID 4624 no es indicativo de ataque.
+Sin embargo, la correlación temporal con múltiples 5140
+(accesos a recursos compartidos) desde la misma IP
+en corto intervalo de tiempo genera patrón anómalo.
+</p>
+
+<p>
+Cuando el SIEM detecta:
+</p>
+
+<ul>
+<li>Repetición de Logon Type 3</li>
+<li>Acceso a múltiples shares</li>
+<li>Frecuencia elevada</li>
+<li>Misma IP origen</li>
+</ul>
+
+<p>
+Puede inferirse fase de Discovery dentro de MITRE ATT&CK.
+</p>
+
+<hr>
+
+<h3>Relación con MITRE</h3>
+
+<ul>
+<li>T1087 – Account Discovery</li>
+<li>T1135 – Network Share Discovery</li>
+<li>T1021.002 – SMB Remote Services</li>
+</ul>
+
+<hr>
+
+<h3>Conclusión Analítica</h3>
+
+<p>
+El valor del SIEM no reside en eventos individuales,
+sino en la correlación contextual y temporal.
+</p>
+
+<p>
+Este modelo demuestra cómo una actividad aparentemente legítima
+(Network Logon) puede transformarse en indicador de intrusión
+cuando se analiza como secuencia.
+</p>
+
+</section>
+
+<section>
+
+<h2>14. Threat Hunting Proactivo Basado en Logs SMB</h2>
+
+<p>
+A diferencia de la detección reactiva basada en reglas,
+el Threat Hunting parte de una hipótesis fundamentada
+sobre comportamientos anómalos dentro del entorno.
+</p>
+
+<hr>
+
+<h3>🎯 Hipótesis de Caza</h3>
+
+<p>
+“Un actor interno está realizando enumeración SMB automatizada
+contra sistemas Windows vulnerables.”
+</p>
+
+<p>
+Basado en el laboratorio, los indicadores iniciales serían:
+</p>
+
+<ul>
+<li>Múltiples Logon Type 3 (Network Logon)</li>
+<li>Accesos repetidos a múltiples shares</li>
+<li>Enumeración de usuarios vía RPC</li>
+<li>Conexiones desde misma IP en corto intervalo</li>
+</ul>
+
+<hr>
+
+<h3>📊 Hunting en Splunk</h3>
+
+<style>
+.hunt-box {
+    background-color: #111827;
+    padding: 20px;
+    margin-top: 20px;
+    border-left: 4px solid #38bdf8;
+}
+.hunt-query {
+    background-color: #0f172a;
+    padding: 15px;
+    margin-top: 10px;
+    font-family: monospace;
+    color: #22d3ee;
+    overflow-x: auto;
+}
+</style>
+
+<div class="hunt-box">
+<strong>1. Identificación de picos anómalos en Logon Type 3</strong>
+
+<div class="hunt-query">
+index=windows EventCode=4624 Logon_Type=3
+| stats count by src_ip
+| sort -count
+</div>
+
+<p>
+Objetivo: detectar IPs con volumen inusual de autenticaciones SMB.
+</p>
+</div>
+
+<div class="hunt-box">
+<strong>2. Identificación de acceso a múltiples shares en corto periodo</strong>
+
+<div class="hunt-query">
+index=windows EventCode=5140
+| stats dc(ShareName) as unique_shares by src_ip
+| where unique_shares > 3
+</div>
+
+<p>
+Acceso a múltiples recursos compartidos es indicativo
+de fase de Discovery automatizada.
+</p>
+</div>
+
+<div class="hunt-box">
+<strong>3. Correlación temporal entre autenticación y acceso a share</strong>
+
+<div class="hunt-query">
+index=windows (EventCode=4624 OR EventCode=5140)
+| transaction src_ip maxspan=60s
+| search eventcount > 5
+</div>
+
+<p>
+Detecta secuencia concentrada de eventos,
+indicativa de herramienta automatizada.
+</p>
+</div>
+
+<hr>
+
+<h3>🛡 Hunting en Wazuh</h3>
+
+<p>
+En Wazuh, el hunting se basa en búsqueda manual
+sobre logs indexados.
+</p>
+
+<div class="hunt-box">
+<strong>Consulta de autenticaciones SMB</strong>
+
+<div class="hunt-query">
+rule.groups: "windows,authentication_success"
+AND win.system.eventID: 4624
+</div>
+
+</div>
+
+<div class="hunt-box">
+<strong>Consulta de accesos a recursos compartidos</strong>
+
+<div class="hunt-query">
+rule.groups: "windows,file_access"
+AND win.system.eventID: 5140
+</div>
+
+</div>
+
+<hr>
+
+<h3>🧠 Indicadores Conductuales Clave</h3>
+
+<ul>
+<li>Alta frecuencia de autenticaciones desde misma IP</li>
+<li>Acceso secuencial a múltiples shares</li>
+<li>Actividad fuera de horario laboral</li>
+<li>Cuenta guest utilizada reiteradamente</li>
+</ul>
+
+<p>
+Estos indicadores no son IOC estáticos,
+sino patrones conductuales (IOB – Indicators of Behavior).
+</p>
+
+<hr>
+
+<h3>📌 Relación con MITRE ATT&CK</h3>
+
+<ul>
+<li>T1087 – Account Discovery</li>
+<li>T1135 – Network Share Discovery</li>
+<li>T1021.002 – SMB Remote Services</li>
+<li>T1210 – Exploitation of Remote Services</li>
+</ul>
+
+<hr>
+
+<h3>📊 Diferencia entre Detección y Hunting</h3>
+
+<table style="width:100%; border-collapse:collapse;">
+<tr>
+<th style="border:1px solid #1f2937; padding:10px;">Detección</th>
+<th style="border:1px solid #1f2937; padding:10px;">Threat Hunting</th>
+</tr>
+<tr>
+<td style="border:1px solid #1f2937; padding:10px;">
+Reglas predefinidas
+</td>
+<td style="border:1px solid #1f2937; padding:10px;">
+Hipótesis basada en comportamiento
+</td>
+</tr>
+<tr>
+<td style="border:1px solid #1f2937; padding:10px;">
+Reactiva
+</td>
+<td style="border:1px solid #1f2937; padding:10px;">
+Proactiva
+</td>
+</tr>
+<tr>
+<td style="border:1px solid #1f2937; padding:10px;">
+IOC conocidos
+</td>
+<td style="border:1px solid #1f2937; padding:10px;">
+Anomalías y patrones
+</td>
+</tr>
+</table>
+
+<hr>
+
+<h3>🎯 Conclusión Estratégica</h3>
+
+<p>
+El laboratorio SMB demuestra cómo actividades aparentemente legítimas
+pueden transformarse en indicadores tempranos de intrusión
+cuando se analizan bajo enfoque de Threat Hunting.
+</p>
+
+<p>
+Este enfoque eleva el análisis desde ejecución técnica
+a inteligencia operativa basada en comportamiento.
+</p>
+
+</section>
+
+<section>
+
+<h2>15. Simulación Completa de Incidente – Compromiso vía SMB</h2>
+
+<p>
+Se presenta una simulación de incidente basada en el laboratorio SMB,
+analizada desde perspectiva Red Team y SOC.
+</p>
+
+<hr>
+
+<h3>📌 Escenario Inicial</h3>
+
+<ul>
+<li>Red interna: 192.168.122.0/24</li>
+<li>Sistema objetivo: Windows 7 SP1</li>
+<li>SMBv1 habilitado</li>
+<li>SMB Signing desactivado</li>
+<li>Cuenta guest activa</li>
+</ul>
+
+<hr>
+
+<h3>🧭 Línea Temporal del Incidente</h3>
+
+<style>
+.timeline {
+    border-left: 3px solid #38bdf8;
+    padding-left: 20px;
+    margin-top: 20px;
+}
+.timeline-event {
+    margin-bottom: 25px;
+}
+.timeline-event strong {
+    color: #38bdf8;
+}
+</style>
+
+<div class="timeline">
+
+<div class="timeline-event">
+<strong>08:14:21 – Reconocimiento Inicial</strong>
+<p>
+El atacante ejecuta fingerprinting SMB.
+Se detecta Windows 7 SP1 y SMBv1 activo.
+</p>
+<p><em>MITRE:</em> T1087, T1135</p>
+</div>
+
+<div class="timeline-event">
+<strong>08:15:03 – Enumeración de Usuarios</strong>
+<p>
+Cuenta guest autenticada exitosamente (Event 4624).
+Se enumeran usuarios locales vía RPC.
+</p>
+<p><em>MITRE:</em> T1087 – Account Discovery</p>
+</div>
+
+<div class="timeline-event">
+<strong>08:15:40 – Enumeración de Shares</strong>
+<p>
+Accesos repetidos a \\Public y \\Users (Event 5140).
+Se observa patrón automatizado.
+</p>
+<p><em>MITRE:</em> T1135 – Network Share Discovery</p>
+</div>
+
+<div class="timeline-event">
+<strong>08:17:12 – Evaluación de Vulnerabilidad</strong>
+<p>
+Se confirma vulnerabilidad MS17-010.
+Potencial explotación remota.
+</p>
+<p><em>MITRE:</em> T1210 – Exploitation of Remote Services</p>
+</div>
+
+<div class="timeline-event">
+<strong>08:18:30 – Simulación de Explotación</strong>
+<p>
+Se ejecuta exploit EternalBlue (simulado).
+Se obtiene sesión SYSTEM.
+</p>
+<p><em>MITRE:</em> T1210, T1021.002</p>
+</div>
+
+<div class="timeline-event">
+<strong>08:20:05 – Acciones sobre Objetivo</strong>
+<p>
+Exfiltración simulada desde share Public.
+Posible movimiento lateral.
+</p>
+<p><em>MITRE:</em> T1039 – Data from Network Shared Drive</p>
+</div>
+
+</div>
+
+<hr>
+
+<h3>📊 Evidencia en Logs Windows</h3>
+
+<ul>
+<li>4624 – Network Logon (guest)</li>
+<li>5140 – Acceso a recurso compartido</li>
+<li>4672 – Privilegios especiales asignados</li>
+<li>7045 – Instalación de servicio (si persistencia)</li>
+</ul>
+
+<hr>
+
+<h3>🔎 Correlación en SIEM</h3>
+
+<pre style="background:#0f172a; padding:15px; color:#22d3ee;">
+index=windows (EventCode=4624 OR EventCode=5140)
+| transaction src_ip maxspan=120s
+| search eventcount > 8
+</pre>
+
+<p>
+Se detecta secuencia de autenticación + acceso a múltiples shares
+en intervalo reducido.
+</p>
+
+<hr>
+
+<h3>🔷 Modelo Diamond Aplicado</h3>
+
+<ul>
+<li><strong>Adversary:</strong> Actor con acceso interno</li>
+<li><strong>Infrastructure:</strong> Red SMB expuesta</li>
+<li><strong>Capability:</strong> Herramientas de enumeración + exploit</li>
+<li><strong>Victim:</strong> Windows 7 vulnerable</li>
+</ul>
+
+<hr>
+
+<h3>🧠 Análisis SOC</h3>
+
+<p>
+La actividad inicial pudo detectarse en fase de Recon,
+antes de explotación.
+</p>
+
+<p>
+Indicadores tempranos:
+</p>
+
+<ul>
+<li>Uso reiterado de cuenta guest</li>
+<li>Múltiples accesos a shares</li>
+<li>Frecuencia elevada en corto intervalo</li>
+</ul>
+
+<hr>
+
+<h3>🛡 Medidas de Contención</h3>
+
+<ul>
+<li>Deshabilitar SMBv1</li>
+<li>Habilitar SMB Signing</li>
+<li>Desactivar cuenta Guest</li>
+<li>Segmentar red interna</li>
+<li>Aplicar parche MS17-010</li>
+</ul>
+
+<hr>
+
+<h3>🎯 Conclusión Ejecutiva</h3>
+
+<p>
+El incidente simulado demuestra cómo una configuración insegura
+en servicios SMB permite progresión completa dentro de la Kill Chain.
+</p>
+
+<p>
+La correlación temprana en SIEM y el Threat Hunting proactivo
+podrían haber detenido el ataque antes de la fase de explotación.
+</p>
+
+<p>
+Este ejercicio integra técnicas ofensivas y defensivas,
+demostrando comprensión integral del ciclo de intrusión.
+</p>
+
+</section>
+
+<h2>16. Matriz de Riesgo Cuantificada</h2>
+
+<p>
+La evaluación de riesgo se ha realizado combinando criterios
+de Impacto y Probabilidad, siguiendo un modelo semi-cuantitativo
+alineado con ISO 27005 y metodologías de gestión de riesgo corporativo.
+</p>
+
+<hr>
+
+<h3>📊 Escala de Valoración</h3>
+
+<table style="width:100%; border-collapse:collapse;">
+<tr>
+<th style="border:1px solid #1f2937; padding:10px;">Valor</th>
+<th style="border:1px solid #1f2937; padding:10px;">Impacto</th>
+<th style="border:1px solid #1f2937; padding:10px;">Probabilidad</th>
+</tr>
+<tr>
+<td style="border:1px solid #1f2937; padding:10px;">1</td>
+<td style="border:1px solid #1f2937; padding:10px;">Bajo</td>
+<td style="border:1px solid #1f2937; padding:10px;">Improbable</td>
+</tr>
+<tr>
+<td style="border:1px solid #1f2937; padding:10px;">2</td>
+<td style="border:1px solid #1f2937; padding:10px;">Moderado</td>
+<td style="border:1px solid #1f2937; padding:10px;">Posible</td>
+</tr>
+<tr>
+<td style="border:1px solid #1f2937; padding:10px;">3</td>
+<td style="border:1px solid #1f2937; padding:10px;">Alto</td>
+<td style="border:1px solid #1f2937; padding:10px;">Probable</td>
+</tr>
+<tr>
+<td style="border:1px solid #1f2937; padding:10px;">4</td>
+<td style="border:1px solid #1f2937; padding:10px;">Crítico</td>
+<td style="border:1px solid #1f2937; padding:10px;">Muy Probable</td>
+</tr>
+</table>
+
+<hr>
+
+<h3>🔎 Evaluación del Riesgo – Servicio SMB</h3>
+
+<table style="width:100%; border-collapse:collapse; margin-top:15px;">
+<tr>
+<th style="border:1px solid #1f2937; padding:10px;">Componente Evaluado</th>
+<th style="border:1px solid #1f2937; padding:10px;">Impacto (1-4)</th>
+<th style="border:1px solid #1f2937; padding:10px;">Probabilidad (1-4)</th>
+<th style="border:1px solid #1f2937; padding:10px;">Riesgo (I × P)</th>
+</tr>
+
+<tr>
+<td style="border:1px solid #1f2937; padding:10px;">
+SMBv1 habilitado (MS17-010)
+</td>
+<td style="border:1px solid #1f2937; padding:10px;">4</td>
+<td style="border:1px solid #1f2937; padding:10px;">4</td>
+<td style="border:1px solid #1f2937; padding:10px; color:#ef4444;"><strong>16 (Crítico)</strong></td>
+</tr>
+
+<tr>
+<td style="border:1px solid #1f2937; padding:10px;">
+SMB Signing desactivado
+</td>
+<td style="border:1px solid #1f2937; padding:10px;">3</td>
+<td style="border:1px solid #1f2937; padding:10px;">3</td>
+<td style="border:1px solid #1f2937; padding:10px; color:#facc15;"><strong>9 (Alto)</strong></td>
+</tr>
+
+<tr>
+<td style="border:1px solid #1f2937; padding:10px;">
+Cuenta Guest activa
+</td>
+<td style="border:1px solid #1f2937; padding:10px;">3</td>
+<td style="border:1px solid #1f2937; padding:10px;">3</td>
+<td style="border:1px solid #1f2937; padding:10px; color:#facc15;"><strong>9 (Alto)</strong></td>
+</tr>
+
+<tr>
+<td style="border:1px solid #1f2937; padding:10px;">
+Shares accesibles sin control estricto
+</td>
+<td style="border:1px solid #1f2937; padding:10px;">3</td>
+<td style="border:1px solid #1f2937; padding:10px;">3</td>
+<td style="border:1px solid #1f2937; padding:10px; color:#facc15;"><strong>9 (Alto)</strong></td>
+</tr>
+
+</table>
+
+<hr>
+
+<h3>📈 Interpretación de Resultados</h3>
+
+<ul>
+<li><strong>0–4:</strong> Riesgo Bajo</li>
+<li><strong>5–8:</strong> Riesgo Moderado</li>
+<li><strong>9–12:</strong> Riesgo Alto</li>
+<li><strong>13–16:</strong> Riesgo Crítico</li>
+</ul>
+
+<p>
+La presencia simultánea de SMBv1 vulnerable y configuración permisiva
+genera un escenario de riesgo crítico (16/16).
+</p>
+
+<hr>
+
+<h3>📊 CVSS Contextualizado (MS17-010)</h3>
+
+<ul>
+<li>CVSS Base Score aproximado: 8.1 – 9.3 (según contexto)</li>
+<li>Vector: Network</li>
+<li>Attack Complexity: Low</li>
+<li>Privileges Required: None</li>
+<li>User Interaction: None</li>
+</ul>
+
+<p>
+Al contextualizarlo en entorno interno no segmentado,
+la probabilidad efectiva aumenta significativamente.
+</p>
+
+<hr>
+
+<h3>🎯 Nivel de Riesgo Global del Servicio SMB</h3>
+
+<p style="font-size:18px; color:#ef4444;">
+<strong>Riesgo Global: Crítico</strong>
+</p>
+
+<p>
+La combinación de vulnerabilidad técnica explotable,
+configuración permisiva y ausencia de controles compensatorios
+posiciona este servicio como prioridad máxima de remediación.
+</p>
+
+<hr>
+
+<h3>🛡 Recomendación Ejecutiva</h3>
+
+<p>
+El riesgo identificado requiere intervención inmediata
+con enfoque correctivo y preventivo.
+</p>
+
+</section>
+<section>
+
+<h2>17. Métricas SOC – MTTD y MTTR</h2>
+
+<p>
+La madurez de un SOC no se evalúa únicamente por su capacidad de detección,
+sino por la rapidez con la que identifica y contiene incidentes.
+</p>
+
+<hr>
+
+<h3>📌 Definiciones Formales</h3>
+
+<ul>
+<li><strong>MTTD (Mean Time To Detect):</strong> Tiempo promedio desde el inicio de actividad maliciosa hasta su detección.</li>
+<li><strong>MTTR (Mean Time To Respond):</strong> Tiempo promedio desde la detección hasta la contención o remediación.</li>
+</ul>
+
+<hr>
+
+<h3>🧭 Aplicación al Incidente Simulado SMB</h3>
+
+<h4>Línea temporal simulada</h4>
+
+<table style="width:100%; border-collapse:collapse;">
+<tr>
+<th style="border:1px solid #1f2937; padding:10px;">Evento</th>
+<th style="border:1px solid #1f2937; padding:10px;">Hora</th>
+</tr>
+<tr>
+<td style="border:1px solid #1f2937; padding:10px;">Inicio de enumeración SMB</td>
+<td style="border:1px solid #1f2937; padding:10px;">08:14:21</td>
+</tr>
+<tr>
+<td style="border:1px solid #1f2937; padding:10px;">Accesos repetidos a shares</td>
+<td style="border:1px solid #1f2937; padding:10px;">08:15:40</td>
+</tr>
+<tr>
+<td style="border:1px solid #1f2937; padding:10px;">Alerta SIEM generada</td>
+<td style="border:1px solid #1f2937; padding:10px;">08:17:00</td>
+</tr>
+<tr>
+<td style="border:1px solid #1f2937; padding:10px;">Contención (bloqueo IP)</td>
+<td style="border:1px solid #1f2937; padding:10px;">08:20:30</td>
+</tr>
+</table>
+
+<hr>
+
+<h3>📊 Cálculo de Métricas</h3>
+
+<h4>MTTD</h4>
+
+<p>
+Inicio ataque: 08:14:21<br>
+Detección: 08:17:00<br>
+</p>
+
+<p style="font-size:16px;">
+<strong>MTTD ≈ 2 minutos 39 segundos</strong>
+</p>
+
+<h4>MTTR</h4>
+
+<p>
+Detección: 08:17:00<br>
+Contención: 08:20:30<br>
+</p>
+
+<p style="font-size:16px;">
+<strong>MTTR ≈ 3 minutos 30 segundos</strong>
+</p>
+
+<hr>
+
+<h3>📈 Interpretación Estratégica</h3>
+
+<ul>
+<li>MTTD bajo → SOC con buena capacidad de correlación</li>
+<li>MTTR moderado → proceso de respuesta eficiente pero mejorable</li>
+<li>Contención antes de explotación → madurez operativa adecuada</li>
+</ul>
+
+<hr>
+
+<h3>📊 Benchmark de Referencia</h3>
+
+<table style="width:100%; border-collapse:collapse;">
+<tr>
+<th style="border:1px solid #1f2937; padding:10px;">Nivel SOC</th>
+<th style="border:1px solid #1f2937; padding:10px;">MTTD Promedio</th>
+<th style="border:1px solid #1f2937; padding:10px;">MTTR Promedio</th>
+</tr>
+<tr>
+<td style="border:1px solid #1f2937; padding:10px;">Bajo</td>
+<td style="border:1px solid #1f2937; padding:10px;">Horas / Días</td>
+<td style="border:1px solid #1f2937; padding:10px;">Días</td>
+</tr>
+<tr>
+<td style="border:1px solid #1f2937; padding:10px;">Medio</td>
+<td style="border:1px solid #1f2937; padding:10px;">30–60 minutos</td>
+<td style="border:1px solid #1f2937; padding:10px;">1–4 horas</td>
+</tr>
+<tr>
+<td style="border:1px solid #1f2937; padding:10px;">Alto</td>
+<td style="border:1px solid #1f2937; padding:10px;">Minutos</td>
+<td style="border:1px solid #1f2937; padding:10px;">< 1 hora</td>
+</tr>
+</table>
+
+<p>
+En el escenario simulado, los valores obtenidos se alinean
+con un SOC de nivel alto en capacidad de detección.
+</p>
+
+<hr>
+
+<h3>🛡 Recomendaciones para Reducir MTTD / MTTR</h3>
+
+<ul>
+<li>Automatización SOAR para bloqueo automático</li>
+<li>Reglas de correlación más agresivas</li>
+<li>Segmentación de red preventiva</li>
+<li>Threat Hunting continuo</li>
+<li>Simulaciones periódicas (Purple Team)</li>
+</ul>
+
+<hr>
+
+<h3>🎯 Conclusión Ejecutiva</h3>
+
+<p>
+La inclusión de métricas MTTD y MTTR permite cuantificar
+la efectividad operativa del SOC.
+</p>
+
+<p>
+Reducir estos tiempos disminuye directamente el impacto
+potencial de incidentes críticos como explotación SMB.
+</p>
+
+</section>
+<section>
+
+<h2>18. Recomendaciones Estratégicas</h2>
+
+<p>
+El análisis técnico del servicio SMB no solo revela vulnerabilidades puntuales,
+sino deficiencias estructurales en la postura de seguridad.
+</p>
+
+<p>
+Las siguientes recomendaciones se estructuran en tres niveles:
+táctico, operativo y estratégico.
+</p>
+
+<hr>
+
+<h3>🛠 Nivel Táctico (Remediación Inmediata)</h3>
+
+<ul>
+<li>Deshabilitar completamente SMBv1 en todos los activos.</li>
+<li>Aplicar parches críticos pendientes (MS17-010).</li>
+<li>Desactivar cuentas Guest y accesos anónimos.</li>
+<li>Habilitar SMB Signing obligatorio.</li>
+<li>Revisar permisos NTFS y shares compartidos.</li>
+</ul>
+
+<p>
+Objetivo: reducir superficie de ataque de forma inmediata.
+</p>
+
+<hr>
+
+<h3>⚙ Nivel Operativo (Fortalecimiento del SOC)</h3>
+
+<ul>
+<li>Implementar reglas de correlación avanzadas en SIEM.</li>
+<li>Automatizar respuestas mediante SOAR (bloqueo IP dinámico).</li>
+<li>Desarrollar playbooks específicos para ataques SMB.</li>
+<li>Ejecutar simulaciones periódicas (Purple Team).</li>
+<li>Establecer métricas formales MTTD y MTTR como KPI oficiales.</li>
+</ul>
+
+<p>
+Objetivo: mejorar la capacidad de detección y respuesta.
+</p>
+
+<hr>
+
+<h3>🏢 Nivel Estratégico (Gobierno y Madurez)</h3>
+
+<ul>
+<li>Implementar programa continuo de gestión de vulnerabilidades.</li>
+<li>Adoptar framework MITRE ATT&CK como modelo interno de amenazas.</li>
+<li>Realizar segmentación de red basada en riesgo.</li>
+<li>Integrar modelo Zero Trust progresivamente.</li>
+<li>Incluir revisión de servicios heredados en auditorías periódicas.</li>
+</ul>
+
+<p>
+Objetivo: evolucionar de seguridad reactiva a seguridad preventiva.
+</p>
+
+<hr>
+
+<h3>📊 Evolución hacia Modelo Zero Trust</h3>
+
+<p>
+El incidente simulado evidencia dependencia excesiva
+de confianza implícita en red interna.
+</p>
+
+<p>
+Se recomienda:
+</p>
+
+<ul>
+<li>Autenticación fuerte obligatoria en todos los accesos</li>
+<li>Microsegmentación</li>
+<li>Monitorización continua de comportamiento</li>
+<li>Principio de mínimo privilegio estricto</li>
+</ul>
+
+<hr>
+
+<h3>📈 Hoja de Ruta Recomendada (12 Meses)</h3>
+
+<table style="width:100%; border-collapse:collapse;">
+<tr>
+<th style="border:1px solid #1f2937; padding:10px;">Periodo</th>
+<th style="border:1px solid #1f2937; padding:10px;">Acción Prioritaria</th>
+</tr>
+<tr>
+<td style="border:1px solid #1f2937; padding:10px;">0–3 meses</td>
+<td style="border:1px solid #1f2937; padding:10px;">Remediación técnica crítica</td>
+</tr>
+<tr>
+<td style="border:1px solid #1f2937; padding:10px;">3–6 meses</td>
+<td style="border:1px solid #1f2937; padding:10px;">Automatización detección y respuesta</td>
+</tr>
+<tr>
+<td style="border:1px solid #1f2937; padding:10px;">6–12 meses</td>
+<td style="border:1px solid #1f2937; padding:10px;">Adopción modelo Zero Trust y mejora continua</td>
+</tr>
+</table>
+
+<hr>
+
+<h3>🧠 Lección Estratégica Principal</h3>
+
+<p>
+La seguridad no debe basarse únicamente en parches,
+sino en una arquitectura resiliente que:
+</p>
+
+<ul>
+<li>Minimice superficie de ataque</li>
+<li>Detecte actividad anómala tempranamente</li>
+<li>Responda automáticamente</li>
+<li>Aprenda de cada incidente</li>
+</ul>
+
+<hr>
+
+<h3>🎯 Conclusión Final</h3>
+
+<p>
+El servicio SMB analizado representa un ejemplo claro
+de cómo configuraciones heredadas pueden convertirse
+en vectores críticos de ataque.
+</p>
+
+<p>
+La implementación estructurada de las recomendaciones propuestas
+reducirá significativamente el riesgo y aumentará
+la madurez de seguridad organizativa.
+</p>
+
+</section>
+
+<section style="font-family: Arial, sans-serif; background:#0f172a; color:#e5e7eb; padding:40px;">
+
+<h1 style="text-align:center; color:#38bdf8;">CISO Executive Dashboard</h1>
+<h3 style="text-align:center;">Evaluación de Seguridad – Servicio SMB</h3>
+
+<hr style="margin:40px 0; border:1px solid #1f2937;">
+
+<!-- KPI CARDS -->
+<div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:20px;">
+
+<div style="flex:1; min-width:220px; background:#111827; padding:25px; border-radius:10px; text-align:center;">
+<h4>Riesgo Global</h4>
+<p style="font-size:28px; color:#ef4444;"><strong>CRÍTICO</strong></p>
+<p>Score 16 / 16</p>
+</div>
+
+<div style="flex:1; min-width:220px; background:#111827; padding:25px; border-radius:10px; text-align:center;">
+<h4>MTTD</h4>
+<p style="font-size:28px; color:#22c55e;"><strong>2m 39s</strong></p>
+<p>Detección rápida</p>
+</div>
+
+<div style="flex:1; min-width:220px; background:#111827; padding:25px; border-radius:10px; text-align:center;">
+<h4>MTTR</h4>
+<p style="font-size:28px; color:#facc15;"><strong>3m 30s</strong></p>
+<p>Respuesta eficiente</p>
+</div>
+
+<div style="flex:1; min-width:220px; background:#111827; padding:25px; border-radius:10px; text-align:center;">
+<h4>Estado Hardening</h4>
+<p style="font-size:28px; color:#ef4444;"><strong>Deficiente</strong></p>
+<p>SMBv1 activo</p>
+</div>
+
+</div>
+
+<hr style="margin:40px 0; border:1px solid #1f2937;">
+
+<!-- RISK BREAKDOWN -->
+<h2 style="color:#38bdf8;">Exposición Técnica Identificada</h2>
+
+<table style="width:100%; border-collapse:collapse; margin-top:20px;">
+<tr>
+<th style="border:1px solid #1f2937; padding:12px;">Componente</th>
+<th style="border:1px solid #1f2937; padding:12px;">Estado</th>
+<th style="border:1px solid #1f2937; padding:12px;">Nivel</th>
+</tr>
+
+<tr>
+<td style="border:1px solid #1f2937; padding:12px;">SMBv1</td>
+<td style="border:1px solid #1f2937; padding:12px;">Activo</td>
+<td style="border:1px solid #1f2937; padding:12px; color:#ef4444;">Crítico</td>
+</tr>
+
+<tr>
+<td style="border:1px solid #1f2937; padding:12px;">MS17-010</td>
+<td style="border:1px solid #1f2937; padding:12px;">Vulnerable</td>
+<td style="border:1px solid #1f2937; padding:12px; color:#ef4444;">Crítico</td>
+</tr>
+
+<tr>
+<td style="border:1px solid #1f2937; padding:12px;">SMB Signing</td>
+<td style="border:1px solid #1f2937; padding:12px;">Desactivado</td>
+<td style="border:1px solid #1f2937; padding:12px; color:#facc15;">Alto</td>
+</tr>
+
+<tr>
+<td style="border:1px solid #1f2937; padding:12px;">Cuenta Guest</td>
+<td style="border:1px solid #1f2937; padding:12px;">Activa</td>
+<td style="border:1px solid #1f2937; padding:12px; color:#facc15;">Alto</td>
+</tr>
+
+</table>
+
+<hr style="margin:40px 0; border:1px solid #1f2937;">
+
+<!-- SOC MATURITY -->
+<h2 style="color:#38bdf8;">Madurez Operativa SOC</h2>
+
+<ul>
+<li>✔ Correlación avanzada implementada</li>
+<li>✔ Detección basada en MITRE ATT&CK</li>
+<li>✔ Métricas MTTD / MTTR monitorizadas</li>
+<li>⚠ Automatización SOAR parcial</li>
+<li>⚠ Segmentación de red pendiente</li>
+</ul>
+
+<hr style="margin:40px 0; border:1px solid #1f2937;">
+
+<!-- STRATEGIC PRIORITIES -->
+<h2 style="color:#38bdf8;">Prioridades Estratégicas (90 días)</h2>
+
+<ol>
+<li>Deshabilitar SMBv1 globalmente</li>
+<li>Aplicar parche MS17-010</li>
+<li>Implementar Zero Trust en red interna</li>
+<li>Automatizar respuesta ante enumeración SMB</li>
+<li>Ejecutar simulación Purple Team trimestral</li>
+</ol>
+
+<hr style="margin:40px 0; border:1px solid #1f2937;">
+
+<h2 style="color:#38bdf8;">Resumen para Comité Ejecutivo</h2>
+
+<p>
+El análisis evidencia un nivel de riesgo crítico asociado a configuraciones heredadas
+en el servicio SMB. Si bien la capacidad de detección del SOC es adecuada,
+la exposición técnica actual podría permitir compromiso total del sistema.
+</p>
+
+<p style="font-size:18px; color:#ef4444;">
+<strong>Recomendación: intervención inmediata prioritaria.</strong>
+</p>
+
+</section>
+
+<section style="background:#0f172a; color:#e5e7eb; padding:40px; font-family:Arial;">
+
+<h2 style="text-align:center; color:#38bdf8;">SOC Maturity Radar</h2>
+<h4 style="text-align:center;">Modelo de Evaluación de Capacidades</h4>
+
+<div style="display:flex; justify-content:center; margin-top:40px;">
+
+<svg width="500" height="500" viewBox="0 0 500 500">
+
+<!-- Background Grid -->
+<circle cx="250" cy="250" r="200" fill="none" stroke="#1f2937"/>
+<circle cx="250" cy="250" r="160" fill="none" stroke="#1f2937"/>
+<circle cx="250" cy="250" r="120" fill="none" stroke="#1f2937"/>
+<circle cx="250" cy="250" r="80" fill="none" stroke="#1f2937"/>
+<circle cx="250" cy="250" r="40" fill="none" stroke="#1f2937"/>
+
+<!-- Axis Lines -->
+<line x1="250" y1="250" x2="250" y2="50" stroke="#374151"/>
+<line x1="250" y1="250" x2="430" y2="150" stroke="#374151"/>
+<line x1="250" y1="250" x2="430" y2="350" stroke="#374151"/>
+<line x1="250" y1="250" x2="250" y2="450" stroke="#374151"/>
+<line x1="250" y1="250" x2="70" y2="350" stroke="#374151"/>
+<line x1="250" y1="250" x2="70" y2="150" stroke="#374151"/>
+
+<!-- Data Polygon (example maturity levels 1–5 scaled) -->
+<polygon points="
+250,90
+390,170
+380,330
+250,370
+120,330
+110,170
+"
+fill="rgba(56,189,248,0.3)"
+stroke="#38bdf8"
+stroke-width="3"/>
+
+<!-- Labels -->
+<text x="240" y="40" fill="#38bdf8">Detección</text>
+<text x="420" y="140" fill="#38bdf8">Respuesta</text>
+<text x="420" y="370" fill="#38bdf8">Automatización</text>
+<text x="220" y="480" fill="#38bdf8">Visibilidad</text>
+<text x="20" y="370" fill="#38bdf8">Gobierno</text>
+<text x="20" y="140" fill="#38bdf8">Threat Hunting</text>
+
+</svg>
+
+</div>
+
+<hr style="margin:40px 0; border:1px solid #1f2937;">
+
+<h3>📊 Interpretación del Modelo</h3>
+
+<ul>
+<li><strong>Detección:</strong> Nivel 4 – Correlación avanzada implementada</li>
+<li><strong>Respuesta:</strong> Nivel 3 – Contención manual eficiente</li>
+<li><strong>Automatización:</strong> Nivel 2 – SOAR parcial</li>
+<li><strong>Visibilidad:</strong> Nivel 4 – Logging y SIEM integrados</li>
+<li><strong>Gobierno:</strong> Nivel 3 – Gestión de riesgo formalizada</li>
+<li><strong>Threat Hunting:</strong> Nivel 3 – Proactivo pero no continuo</li>
+</ul>
+
+<hr>
+
+<h3>🎯 Nivel Global de Madurez</h3>
+
+<p style="font-size:18px; color:#facc15;">
+<strong>Madurez SOC: Nivel 3.5 / 5 (Gestionado)</strong>
+</p>
+
+<p>
+El SOC presenta capacidades sólidas de detección y visibilidad,
+aunque requiere mejora en automatización y arquitectura Zero Trust
+para alcanzar nivel optimizado.
+</p>
+
+</section>
+
+<section style="background:#0f172a; padding:40px; color:#e5e7eb; font-family:Arial;">
+
+<h2 style="text-align:center; color:#38bdf8;">Global Risk Indicator</h2>
+
+<div style="display:flex; justify-content:center; margin-top:40px;">
+
+<svg width="400" height="250" viewBox="0 0 400 250">
+
+<!-- Background Arc -->
+<path d="M50 200 A150 150 0 0 1 350 200"
+      fill="none"
+      stroke="#1f2937"
+      stroke-width="30"/>
+
+<!-- Low Risk -->
+<path d="M50 200 A150 150 0 0 1 150 80"
+      fill="none"
+      stroke="#22c55e"
+      stroke-width="30"/>
+
+<!-- Medium Risk -->
+<path d="M150 80 A150 150 0 0 1 280 80"
+      fill="none"
+      stroke="#facc15"
+      stroke-width="30"/>
+
+<!-- High Risk -->
+<path d="M280 80 A150 150 0 0 1 350 200"
+      fill="none"
+      stroke="#ef4444"
+      stroke-width="30"/>
+
+<!-- Needle -->
+<line x1="200" y1="200" x2="330" y2="110"
+      stroke="#ffffff"
+      stroke-width="5"/>
+
+<!-- Center Circle -->
+<circle cx="200" cy="200" r="8" fill="#ffffff"/>
+
+<!-- Score -->
+<text x="200" y="230" text-anchor="middle" fill="#ef4444" font-size="22">
+90 / 100
+</text>
+
+</svg>
+
+</div>
+
+<p style="text-align:center; font-size:18px; color:#ef4444;">
+<strong>Risk Level: CRITICAL</strong>
+</p>
+
+<p style="text-align:center;">
+Exposure driven by SMBv1, MS17-010 vulnerability, and weak authentication controls.
+</p>
+
+</section>
+<section style="background:#0f172a; padding:40px; color:#e5e7eb; font-family:Arial;">
+
+<h2 style="text-align:center; color:#38bdf8;">MITRE ATT&CK Exposure Heatmap</h2>
+
+<table style="width:100%; border-collapse:collapse; margin-top:30px; text-align:center;">
+
+<tr>
+<th style="border:1px solid #1f2937; padding:15px;">Táctica</th>
+<th style="border:1px solid #1f2937; padding:15px;">Exposición</th>
+<th style="border:1px solid #1f2937; padding:15px;">Técnicas Relacionadas</th>
+</tr>
+
+<tr>
+<td style="border:1px solid #1f2937; padding:15px;">Initial Access</td>
+<td style="border:1px solid #1f2937; padding:15px; background:#ef4444;">Alta</td>
+<td style="border:1px solid #1f2937; padding:15px;">T1210</td>
+</tr>
+
+<tr>
+<td style="border:1px solid #1f2937; padding:15px;">Discovery</td>
+<td style="border:1px solid #1f2937; padding:15px; background:#ef4444;">Alta</td>
+<td style="border:1px solid #1f2937; padding:15px;">T1087, T1135</td>
+</tr>
+
+<tr>
+<td style="border:1px solid #1f2937; padding:15px;">Lateral Movement</td>
+<td style="border:1px solid #1f2937; padding:15px; background:#facc15;">Media</td>
+<td style="border:1px solid #1f2937; padding:15px;">T1021.002</td>
+</tr>
+
+<tr>
+<td style="border:1px solid #1f2937; padding:15px;">Credential Access</td>
+<td style="border:1px solid #1f2937; padding:15px; background:#facc15;">Media</td>
+<td style="border:1px solid #1f2937; padding:15px;">T1110.003</td>
+</tr>
+
+<tr>
+<td style="border:1px solid #1f2937; padding:15px;">Collection</td>
+<td style="border:1px solid #1f2937; padding:15px; background:#22c55e;">Baja</td>
+<td style="border:1px solid #1f2937; padding:15px;">T1039</td>
+</tr>
+
+</table>
+
+<hr style="margin:40px 0; border:1px solid #1f2937;">
+
+<h3>📊 Interpretación Ejecutiva</h3>
+
+<ul>
+<li>Mayor exposición en fases de Discovery e Initial Access.</li>
+<li>Explotación técnica viable debido a vulnerabilidad MS17-010.</li>
+<li>Controles compensatorios limitados.</li>
+<li>Prioridad estratégica: reducir superficie en fases tempranas.</li>
+</ul>
+
+</section>
+
+<section style="background:#0f172a; color:#e5e7eb; padding:60px; font-family:Arial; line-height:1.7;">
+
+<h1 style="text-align:center; color:#38bdf8;">Conclusión Estratégica del Autor</h1>
+
+<hr style="margin:40px 0; border:1px solid #1f2937;">
+
+<p>
+El análisis realizado a lo largo de este trabajo demuestra que la seguridad no es únicamente un conjunto de controles técnicos,
+sino el resultado de decisiones arquitectónicas, operativas y estratégicas que determinan la resiliencia organizativa.
+</p>
+
+<p>
+El servicio SMB evaluado constituye un ejemplo representativo de cómo configuraciones heredadas,
+protocolos obsoletos y ausencia de segmentación pueden converger en un escenario de riesgo crítico,
+capaz de permitir la progresión completa de un ataque desde la fase de reconocimiento hasta la explotación.
+</p>
+
+<hr>
+
+<h2 style="color:#38bdf8;">Reflexión Técnica</h2>
+
+<p>
+Desde la perspectiva ofensiva, la superficie expuesta permitió:
+</p>
+
+<ul>
+<li>Enumeración de usuarios y recursos compartidos</li>
+<li>Confirmación de vulnerabilidades críticas (MS17-010)</li>
+<li>Posibilidad de ejecución remota con privilegios elevados</li>
+</ul>
+
+<p>
+Desde la perspectiva defensiva, se evidenció que la detección temprana,
+mediante correlación de eventos y análisis conductual,
+puede interrumpir el ciclo de ataque antes de alcanzar fases destructivas.
+</p>
+
+<p>
+La integración de modelos como MITRE ATT&CK, Kill Chain y Diamond
+ha permitido estructurar el análisis bajo estándares reconocidos internacionalmente.
+</p>
+
+<hr>
+
+<h2 style="color:#38bdf8;">Reflexión Estratégica</h2>
+
+<p>
+El riesgo identificado no deriva exclusivamente de la vulnerabilidad técnica,
+sino de una arquitectura basada en confianza implícita dentro de red interna.
+</p>
+
+<p>
+Este enfoque tradicional debe evolucionar hacia modelos de seguridad
+basados en Zero Trust, segmentación dinámica y monitorización continua.
+</p>
+
+<p>
+La reducción efectiva del riesgo requiere:
+</p>
+
+<ul>
+<li>Gobernanza clara en gestión de vulnerabilidades</li>
+<li>Capacidad de detección avanzada y automatizada</li>
+<li>Medición continua mediante métricas (MTTD / MTTR)</li>
+<li>Simulaciones periódicas de ataque</li>
+</ul>
+
+<hr>
+
+<h2 style="color:#38bdf8;">Madurez Organizativa</h2>
+
+<p>
+El análisis demuestra que la madurez de seguridad no depende únicamente
+de la tecnología implementada, sino de la capacidad de la organización
+para aprender, adaptarse y anticiparse.
+</p>
+
+<p>
+La transición de seguridad reactiva a seguridad predictiva
+es un proceso progresivo que exige visión estratégica y liderazgo.
+</p>
+
+<hr>
+
+<h2 style="color:#38bdf8;">Lección Fundamental</h2>
+
+<p style="font-size:18px;">
+La verdadera fortaleza de un entorno no reside en la ausencia de vulnerabilidades,
+sino en la capacidad de detectarlas, comprenderlas y mitigarlas antes de que sean explotadas.
+</p>
+
+<hr>
+
+<h2 style="color:#38bdf8;">Cierre Final</h2>
+
+<p>
+Este trabajo no se limita a la identificación de una debilidad técnica,
+sino que propone un enfoque integral que combina análisis técnico,
+modelado estratégico y métricas cuantificables.
+</p>
+
+<p>
+El aprendizaje extraído de este ejercicio refuerza la importancia
+de una postura de seguridad estructurada, medible y orientada al riesgo.
+</p>
+
+<p>
+La seguridad, entendida como proceso continuo,
+es una disciplina que requiere tanto profundidad técnica
+como visión estratégica.
+</p>
+
+<p style="margin-top:40px; text-align:center; font-size:18px; color:#38bdf8;">
+<strong>Fin del Documento</strong>
+</p>
+
+</section>
+
+
+<footer>
+ | Guía técnica elaborada para formación en ciberseguridad
+    <p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+</footer>
+
+</body>
+</html>

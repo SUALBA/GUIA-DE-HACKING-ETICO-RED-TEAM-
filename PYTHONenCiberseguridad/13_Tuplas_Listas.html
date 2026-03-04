@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Tema 11: Tuplas y Listas en Python</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; margin: 40px; background-color: #fcfcfc; color: #111; line-height: 1.75; }
+    h1, h2, h3 { color: #0d47a1; }
+    code { background: #eeeeee; padding: 2px 6px; border-radius: 4px; font-family: monospace; }
+    pre { background: #eeeeee; padding: 12px; border-left: 4px solid #0d47a1; overflow-x: auto; border-radius: 5px; }
+    .highlight { background-color: #e3f2fd; border-left: 5px solid #0d47a1; padding: 15px; border-radius: 5px; margin-top: 20px; }
+    section { margin-bottom: 50px; }
+  </style>
+</head>
+<body>
+  <h1>Tema 11: Tuplas y Listas en Python</h1>
+  <p>Python ofrece dos tipos principales de estructuras de datos secuenciales: <strong>listas</strong> y <strong>tuplas</strong>. Aunque similares en apariencia, presentan diferencias clave en funcionalidad, rendimiento y seguridad.</p>
+
+  <section>
+    <h2>1. ¿Qué es una lista?</h2>
+    <p>Una lista es una colección ordenada y mutable de elementos.</p>
+    <pre><code>mi_lista = ["usuario", 42, True]</code></pre>
+    <ul>
+      <li>Se puede modificar: agregar, eliminar o cambiar elementos</li>
+      <li>Soporta diferentes tipos de datos</li>
+      <li>Utilizada cuando se necesita flexibilidad</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>2. ¿Qué es una tupla?</h2>
+    <p>Una tupla es una colección ordenada e inmutable de elementos.</p>
+    <pre><code>mi_tupla = ("admin", 1337, False)</code></pre>
+    <ul>
+      <li>No se puede modificar una vez creada</li>
+      <li>Más rápida que una lista</li>
+      <li>Se utiliza para datos constantes o seguros</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>3. Diferencias clave</h2>
+    <table border="1" cellpadding="8">
+      <tr><th>Aspecto</th><th>Lista</th><th>Tupla</th></tr>
+      <tr><td>Mutabilidad</td><td>Mutable</td><td>Inmutable</td></tr>
+      <tr><td>Velocidad</td><td>Más lenta</td><td>Más rápida</td></tr>
+      <tr><td>Uso</td><td>Datos dinámicos</td><td>Datos constantes</td></tr>
+      <tr><td>Seguridad</td><td>Puede alterarse</td><td>No puede modificarse accidentalmente</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>4. Ejemplos prácticos</h2>
+    <h3>Modificación de lista:</h3>
+    <pre><code>usuarios = ["Ana", "Luis"]
+usuarios.append("Carlos")
+usuarios[0] = "Ana99"</code></pre>
+
+    <h3>Error en tupla (inmutabilidad):</h3>
+    <pre><code>credenciales = ("admin", "1234")
+credenciales[0] = "root"  # ❌ Esto lanza un error</code></pre>
+  </section>
+
+  <section>
+    <h2>5. Aplicaciones en Ciberseguridad</h2>
+    <ul>
+      <li>🔒 Uso de tuplas para almacenar credenciales o configuraciones inmutables</li>
+      <li>📋 Uso de listas para recolectar logs, evidencias o datos temporales</li>
+      <li>⚙️ Listas dinámicas para manejar IPs bloqueadas, procesos sospechosos, etc.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>6. Buenas prácticas</h2>
+    <ul>
+      <li>Usar <strong>listas</strong> cuando se espera modificar los datos</li>
+      <li>Usar <strong>tuplas</strong> cuando los datos deben ser constantes e inmutables</li>
+      <li>Las tuplas son más ligeras y consumen menos memoria</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>7. Conclusión</h2>
+    <p>Entender la diferencia entre tuplas y listas permite escribir código más seguro, eficiente y mantenible. En ciberseguridad, esta distinción puede ser clave para prevenir modificaciones no deseadas en variables críticas.</p>
+  </section>
+   <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>s
+</body>
+</html>

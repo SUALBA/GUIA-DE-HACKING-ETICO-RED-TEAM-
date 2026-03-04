@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Auditoría Wi-Fi con Kismet</title>
+  <style>
+    body {
+      background-color: #0c0f12;
+      color: #e0e0e0;
+      font-family: 'Segoe UI', sans-serif;
+      padding: 20px;
+      line-height: 1.7;
+    }
+    h1, h2, h3 {
+      color: #4fc3f7;
+    }
+    code {
+      background-color: #1e1e1e;
+      padding: 2px 5px;
+      border-radius: 3px;
+      color: #81f781;
+    }
+    ul {
+      margin-left: 1.5em;
+    }
+    .tip {
+      background: #1b1f24;
+      border-left: 5px solid #4fc3f7;
+      padding: 10px;
+      margin: 1em 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>Kismet - Análisis Avanzado de Tráfico Wi-Fi</h1>
+
+  <h2>¿Qué es Kismet?</h2>
+  <p>Kismet es una herramienta de detección pasiva de redes inalámbricas. Permite escanear tráfico 802.11, registrar tramas, visualizar redes ocultas y detectar clientes conectados, todo sin transmitir paquetes.</p>
+
+  <h2>Objetivo de la práctica</h2>
+  <p>Utilizar Kismet para observar nuestra red Wi-Fi, identificar configuraciones de seguridad y generar informes con tráfico capturado.</p>
+
+  <h2>1. Preparar el entorno</h2>
+  <ul>
+    <li>Dispositivo: Kali Linux en VirtualBox</li>
+    <li>Adaptador Wi-Fi USB en modo monitor (ej. wlan0mon)</li>
+  </ul>
+  <pre><code>sudo airmon-ng start wlan0</code></pre>
+
+  <h2>2. Iniciar Kismet</h2>
+  <pre><code>sudo kismet</code></pre>
+  <p>Luego acceder a la interfaz web en <code>http://localhost:2501</code>. Ahí:</p>
+  <ul>
+    <li>Agregar datasource: wlan0mon</li>
+    <li>Confirmar detección de redes y clientes</li>
+  </ul>
+
+  <h3>Parámetros avanzados (opcional)</h3>
+  <pre><code>sudo kismet -c wlan0mon --daemonize</code></pre>
+  <p>Esto ejecuta Kismet en segundo plano.</p>
+
+  <h2>3. Análisis de la red</h2>
+  <p>Desde el panel web, puedes observar:</p>
+  <ul>
+    <li>SSID visibles y ocultos</li>
+    <li>Clientes conectados (asociados/desasociados)</li>
+    <li>Tipo de cifrado: WPA/WPA2/WEP/abierto</li>
+    <li>Tramas beacon, probe, data</li>
+  </ul>
+
+  <div class="tip">
+    <strong>TIP:</strong> Usa los filtros para centrarte en tu red. Ejemplo: por BSSID o canal (ej. canal 6).
+  </div>
+
+  <h2>4. Exportar captura para informes</h2>
+  <p>En la interfaz web puedes:</p>
+  <ul>
+    <li>Guardar archivos <code>.pcapng</code> o <code>.kismet.csv</code></li>
+    <li>Exportar base de datos de redes observadas</li>
+    <li>Usar el archivo en <code>Wireshark</code> o <code>Scapy</code> para análisis profundo</li>
+  </ul>
+
+  <h2>5. Interpretación de resultados</h2>
+  <ul>
+    <li>Red con WEP o abierta = <strong>vulnerabilidad alta</strong></li>
+    <li>WPA2/WPA3 correcto, pero verifica clave y WPS</li>
+    <li>Clientes conectados sospechosos = revisar dispositivos</li>
+    <li>SSID oculto puede significar configuración evasiva (no necesariamente segura)</li>
+  </ul>
+
+  <h2>6. Buenas prácticas tras el escaneo</h2>
+  <ul>
+    <li>Desactiva modo monitor: <code>sudo airmon-ng stop wlan0mon</code></li>
+    <li>Apaga Kismet con <code>sudo killall kismet_server</code></li>
+    <li>Revisa capturas y elabora informe con recomendaciones</li>
+  </ul>
+
+  <h2>Conclusión</h2>
+  <p>Kismet ofrece una visión pasiva y detallada del entorno Wi-Fi. Es ideal para detectar fallos de configuración, entender qué dispositivos están conectados y mejorar la seguridad de tu red desde un enfoque profesional y ético.</p>
+           <p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+
+</body>
+</html>

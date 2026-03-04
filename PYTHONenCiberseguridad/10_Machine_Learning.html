@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Machine Learning en Ciberseguridad con Python</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; margin: 40px; background-color: #fefefe; color: #1c1c1c; line-height: 1.75; }
+    h1, h2, h3 { color: #003153; }
+    code { background: #f4f4f4; padding: 2px 6px; border-radius: 4px; font-family: monospace; }
+    pre { background: #f4f4f4; padding: 12px; border-left: 4px solid #43a047; overflow-x: auto; border-radius: 5px; }
+    .highlight { background-color: #e8f5e9; border-left: 5px solid #43a047; padding: 15px; border-radius: 5px; margin-top: 20px; }
+    section { margin-bottom: 50px; }
+  </style>
+</head>
+<body>
+  <h1>Machine Learning en Ciberseguridad con Python</h1>
+  <p>El aprendizaje automático permite detectar amenazas de forma proactiva, adaptándose al comportamiento del entorno y generando sistemas más inteligentes de defensa.</p>
+
+  <section>
+    <h2>1. Aplicaciones del Machine Learning en Ciberseguridad</h2>
+    <ul>
+      <li>🔍 Detección de malware mediante análisis de patrones</li>
+      <li>🚨 Análisis de logs para detección de intrusiones</li>
+      <li>🧠 Clasificación de tráfico de red sospechoso</li>
+      <li>🤖 Automatización de respuestas a incidentes</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>2. Librerías necesarias</h2>
+    <pre><code>pip install pandas scikit-learn matplotlib</code></pre>
+  </section>
+
+  <section>
+    <h2>3. Ejemplo: Clasificador de accesos sospechosos</h2>
+    <pre><code>import pandas as pd
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import accuracy_score
+
+# Datos simulados
+datos = pd.DataFrame({
+  'hora': [3, 8, 2, 22, 14, 1, 9, 21],
+  'ip_sospechosa': [1, 0, 1, 0, 0, 1, 0, 1],
+  'acciones': [200, 12, 180, 30, 20, 300, 10, 190],
+  'etiqueta': [1, 0, 1, 0, 0, 1, 0, 1]  # 1: ataque, 0: normal
+})
+
+X = datos[['hora', 'ip_sospechosa', 'acciones']]
+y = datos['etiqueta']
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25)
+modelo = RandomForestClassifier()
+modelo.fit(X_train, y_train)
+
+pred = modelo.predict(X_test)
+print("Precisión:", accuracy_score(y_test, pred))</code></pre>
+    <div class="highlight">
+      ✅ Este modelo puede integrarse en scripts de monitoreo o SIEMs personalizados.
+    </div>
+  </section>
+
+  <section>
+    <h2>4. Visualización de patrones anómalos</h2>
+    <pre><code>import matplotlib.pyplot as plt
+plt.scatter(datos['hora'], datos['acciones'], c=datos['etiqueta'])
+plt.xlabel('Hora del día')
+plt.ylabel('Número de acciones')
+plt.title('Distribución de comportamiento')
+plt.show()</code></pre>
+  </section>
+
+  <section>
+    <h2>5. Aplicaciones Reales</h2>
+    <ul>
+      <li>🔐 Blue Team: Detección de brute force en autenticaciones</li>
+      <li>🕵️‍♂️ Red Team: Evasión mediante simulación de tráfico legítimo</li>
+      <li>📊 SOC: Clasificación de eventos sospechosos en tiempo real</li>
+      <li>📉 Análisis de logs: Detección de outliers</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>6. Consideraciones de seguridad y ética</h2>
+    <ul>
+      <li>No confiar ciegamente en modelos sin validar</li>
+      <li>Evitar falsos positivos que puedan afectar operaciones</li>
+      <li>Actualizar constantemente con datos reales y etiquetados</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>7. Conclusión</h2>
+    <p>El Machine Learning es una herramienta poderosa en manos de profesionales de la ciberseguridad. Su correcta aplicación puede marcar la diferencia en la detección temprana de amenazas y la automatización de respuestas.</p>
+  </section>
+   <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+</body>
+</html>

@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Chuleta — Enumeración Web + SQLi (GET/Search) — Kali Linux</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --panel:#0f1a2e;
+      --panel2:#0b172b;
+      --text:#e7eefc;
+      --muted:#a8b6d3;
+      --accent:#4ef0c6;
+      --accent2:#7aa8ff;
+      --warn:#ffcc66;
+      --ok:#6cf0a3;
+      --bad:#ff6b6b;
+      --border:rgba(255,255,255,.08);
+      --shadow: 0 12px 30px rgba(0,0,0,.35);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:var(--sans); background:
+        radial-gradient(900px 500px at 15% -10%, rgba(78,240,198,.18), transparent 60%),
+        radial-gradient(700px 450px at 85% 0%, rgba(122,168,255,.16), transparent 55%),
+        var(--bg);
+      color:var(--text); line-height:1.55;
+    }
+    header{
+      padding:28px 18px 12px;
+      max-width:1100px; margin:0 auto;
+    }
+    .title{
+      display:flex; gap:14px; align-items:flex-start; flex-wrap:wrap;
+    }
+    .badge{
+      padding:6px 10px; border:1px solid var(--border); border-radius:999px;
+      color:var(--muted); background:rgba(255,255,255,.03); font-size:.88rem;
+    }
+    h1{margin:0; font-size:1.6rem; letter-spacing:.2px}
+    .subtitle{margin:8px 0 0; color:var(--muted); max-width:72ch}
+    .wrap{max-width:1100px; margin:0 auto; padding:12px 18px 40px}
+    nav{
+      display:flex; flex-wrap:wrap; gap:10px;
+      padding:12px; border:1px solid var(--border); border-radius:14px;
+      background:rgba(255,255,255,.03); box-shadow:var(--shadow);
+    }
+    nav a{
+      color:var(--text); text-decoration:none; padding:8px 10px; border-radius:10px;
+      border:1px solid transparent;
+      background:rgba(255,255,255,.02);
+      font-size:.95rem;
+    }
+    nav a:hover{border-color:var(--border); background:rgba(255,255,255,.04)}
+    .grid{
+      display:grid; grid-template-columns: 1.1fr .9fr; gap:16px; margin-top:16px;
+    }
+    @media (max-width: 980px){ .grid{grid-template-columns:1fr} }
+    section{
+      border:1px solid var(--border); border-radius:16px;
+      background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.02));
+      box-shadow:var(--shadow);
+      padding:16px;
+    }
+    h2{margin:0 0 10px; font-size:1.15rem}
+    h3{margin:14px 0 8px; font-size:1.02rem; color:var(--accent2)}
+    p{margin:10px 0; color:var(--text)}
+    .muted{color:var(--muted)}
+    ul{margin:8px 0 8px 18px; padding:0}
+    li{margin:6px 0}
+    .callout{
+      border-left:3px solid var(--accent);
+      padding:10px 12px; background:rgba(78,240,198,.08);
+      border-radius:12px; margin:10px 0;
+    }
+    .warn{
+      border-left:3px solid var(--warn);
+      background:rgba(255,204,102,.10);
+    }
+    code, pre{
+      font-family:var(--mono);
+      background:rgba(0,0,0,.25);
+      border:1px solid var(--border);
+      border-radius:12px;
+    }
+    code{padding:2px 6px}
+    pre{
+      padding:12px; overflow:auto; margin:10px 0;
+    }
+    .kpi{
+      display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; margin-top:10px;
+    }
+    @media (max-width: 700px){ .kpi{grid-template-columns:1fr} }
+    .kpi > div{
+      padding:12px; border-radius:14px; border:1px solid var(--border);
+      background:rgba(255,255,255,.02);
+    }
+    .kpi strong{display:block; font-size:1.05rem}
+    table{
+      width:100%; border-collapse:separate; border-spacing:0;
+      margin-top:10px; overflow:hidden; border-radius:12px;
+      border:1px solid var(--border); background:rgba(255,255,255,.02);
+    }
+    th, td{
+      text-align:left; padding:10px 10px; border-bottom:1px solid var(--border);
+      vertical-align:top;
+    }
+    th{color:var(--muted); font-weight:600; background:rgba(255,255,255,.02)}
+    tr:last-child td{border-bottom:none}
+    .pill{
+      display:inline-block; padding:3px 8px; border-radius:999px;
+      border:1px solid var(--border); background:rgba(255,255,255,.03);
+      font-size:.84rem; color:var(--muted);
+    }
+    footer{
+      max-width:1100px; margin:16px auto 40px; padding:0 18px; color:var(--muted);
+      font-size:.92rem;
+    }
+    .print{
+      margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;
+    }
+    button{
+      border:1px solid var(--border); background:rgba(255,255,255,.03);
+      color:var(--text); padding:10px 12px; border-radius:12px; cursor:pointer;
+      font-family:var(--sans);
+    }
+    button:hover{background:rgba(255,255,255,.05)}
+    @media print{
+      body{background:#fff; color:#111}
+      section, nav{box-shadow:none}
+      code, pre{background:#f6f6f6}
+      .badge, .pill{border-color:#ddd; color:#444}
+      .callout{background:#eefaf6}
+      .warn{background:#fff5e6}
+      button{display:none}
+      nav{display:none}
+    }
+  </style>
+</head>
+
+<body>
+<header>
+  <div class="title">
+    <h1>Chuleta rápida — Enumeración Web + Validación de SQLi (Search/GET) en Kali</h1>
+    <span class="badge">Enfoque: preparación para clase / laboratorio autorizado</span>
+    <span class="badge">Objetivo: entender, medir, documentar (sin “payloads”)</span>
+  </div>
+  <p class="subtitle">
+    Guía lista para imprimir: captura la request del buscador, identifica parámetros, fingerprinting,
+    enumeración de rutas con Gobuster y checklist para confirmar indicios de SQLi.
+  </p>
+  <div class="print">
+    <button onclick="window.print()">Imprimir / Guardar en PDF</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav>
+    <a href="#flujo">Flujo recomendado</a>
+    <a href="#captura">1) Capturar request & parámetro</a>
+    <a href="#fingerprint">2) Fingerprinting</a>
+    <a href="#gobuster">3) Gobuster (rutas)</a>
+    <a href="#interpretar">4) Interpretar resultados</a>
+    <a href="#sqli">5) Checklist SQLi</a>
+    <a href="#notas">6) Qué anotar</a>
+    <a href="#plan">Plan 15 min</a>
+  </nav>
+
+  <div class="grid">
+    <section id="flujo">
+      <h2>Flujo recomendado (rápido y efectivo)</h2>
+
+      <div class="kpi">
+        <div>
+          <strong>1) Captura</strong>
+          <span class="muted">Mira método, endpoint, parámetro(s), cookies.</span>
+        </div>
+        <div>
+          <strong>2) Contexto</strong>
+          <span class="muted">Tecnologías + cabeceras + rutas obvias.</span>
+        </div>
+        <div>
+          <strong>3) Enumeración</strong>
+          <span class="muted">Rutas/archivos con wordlists y lectura de estados.</span>
+        </div>
+      </div>
+
+      <div class="callout warn">
+        <strong>Nota de seguridad / ética:</strong>
+        Aplica esto solo en <em>entornos autorizados</em> (tu web, laboratorio, CTF, práctica del curso).
+        Ajusta la intensidad (threads/velocidad) para no tumbar el servicio.
+      </div>
+
+      <h3>Objetivo de la práctica (mañana)</h3>
+      <ul>
+        <li>Identificar el <strong>parámetro</strong> del buscador y dónde viaja (URL / body).</li>
+        <li>Detectar <strong>tecnologías</strong> y <strong>pistas</strong> sin adivinar.</li>
+        <li>Enumerar rutas con Gobuster y <strong>interpretar</strong> HTTP codes.</li>
+        <li>Aprender a <strong>documentar</strong> todo para el dossier.</li>
+      </ul>
+    </section>
+
+    <section id="plan">
+      <h2>Plan express (15 minutos antes de clase)</h2>
+      <ol>
+        <li>
+          Abre el lab → pulsa <strong>Search</strong> con el campo vacío.
+          <br><span class="muted">Apunta: URL final, si aparece <code>?param=</code>, y el status code.</span>
+        </li>
+        <li>
+          Haz una búsqueda normal (texto corto).
+          <br><span class="muted">Apunta: cómo cambia la tabla/resultado, si hay mensajes de error, etc.</span>
+        </li>
+        <li>
+          DevTools (F12) → <strong>Network</strong> → abre la request del Search.
+          <br><span class="muted">Apunta método (GET/POST), endpoint, parámetros, cookies.</span>
+        </li>
+        <li>
+          Fingerprinting básico: <code>whatweb</code> o <code>curl -I</code>.
+        </li>
+        <li>
+          Lista de “rutas típicas” para probar manualmente: <code>/robots.txt</code>, <code>/sitemap.xml</code>.
+        </li>
+      </ol>
+
+      <div class="callout">
+        <strong>Tip:</strong> Lleva mañana una captura (o copia) de la request del buscador.
+        Con eso, el profe os guiará mucho más rápido.
+      </div>
+    </section>
+  </div>
+
+  <section id="captura" style="margin-top:16px;">
+    <h2>1) Capturar la request del buscador (y descubrir el parámetro)</h2>
+    <h3>Opción A — Navegador (rápido)</h3>
+    <ul>
+      <li>Pulsa <strong>Search</strong> y mira si la <strong>URL cambia</strong>.</li>
+      <li>Si ves algo tipo <code>?q=</code> o <code>?search=</code>, ese es el parámetro clave.</li>
+    </ul>
+
+    <h3>Opción B — DevTools (recomendado)</h3>
+    <ol>
+      <li>F12 → pestaña <strong>Network</strong>.</li>
+      <li>Activa “Preserve log” si está disponible.</li>
+      <li>Pulsa Search → clic en la request.</li>
+      <li>Mira <strong>Query String Parameters</strong> (GET) o <strong>Form Data</strong> (POST).</li>
+    </ol>
+
+    <h3>Opción C — Burp Suite (nivel pro para clase)</h3>
+    <ul>
+      <li>Configura el proxy del navegador → intercepta → identifica método, path, params y cookies.</li>
+      <li>Guarda el request para repetirlo luego y comparar respuestas.</li>
+    </ul>
+
+    <div class="callout">
+      <strong>Qué debes apuntar sí o sí:</strong>
+      <ul>
+        <li><span class="pill">Método</span> GET / POST</li>
+        <li><span class="pill">Endpoint</span> ruta exacta del buscador</li>
+        <li><span class="pill">Parámetro</span> nombre y valor (aunque esté vacío)</li>
+        <li><span class="pill">Sesión</span> cookies / tokens si existen</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="grid" style="margin-top:16px;">
+    <section id="fingerprint">
+      <h2>2) Fingerprinting / Recon ligero (Kali)</h2>
+      <p class="muted">Objetivo: saber con qué tecnología hablas (servidor, framework, WAF, etc.).</p>
+
+      <h3>Comandos útiles</h3>
+      <pre><code>whatweb &lt;URL_DEL_LAB&gt;
+curl -I &lt;URL_DEL_LAB&gt;</code></pre>
+
+      <h3>Qué buscar</h3>
+      <ul>
+        <li><strong>Headers</strong>: Server, X-Powered-By, cookies, redirecciones.</li>
+        <li><strong>Tecnologías</strong>: CMS, librerías JS, rutas de assets, pistas en el HTML.</li>
+        <li><strong>Protecciones</strong>: señales de WAF o bloqueos (403, challenges).</li>
+      </ul>
+
+      <div class="callout warn">
+        <strong>Consejo:</strong> no asumas. Si dudas entre tecnologías, apúntalo como “posible” y luego validas.
+      </div>
+    </section>
+
+    <section id="gobuster">
+      <h2>3) Enumeración con Gobuster (directorios/archivos)</h2>
+      <p class="muted">Objetivo: descubrir rutas ocultas, endpoints, backups, paneles, recursos interesantes.</p>
+
+      <h3>Conceptos que tienes que dominar</h3>
+      <ul>
+        <li><strong>Wordlist</strong>: pequeña (rápida) vs grande (más cobertura).</li>
+        <li><strong>Extensiones</strong>: según stack (ej. php, asp, aspx, js, txt).</li>
+        <li><strong>Recursividad</strong>: cuando encuentras un directorio valioso, enumeras dentro.</li>
+        <li><strong>Falsos positivos</strong>: respuestas “siempre 200” o páginas de error bonitas.</li>
+      </ul>
+
+      <h3>Qué considerar para no liarla</h3>
+      <ul>
+        <li>Baja la intensidad si el lab va justo (threads/velocidad).</li>
+        <li>Filtra por códigos o por tamaño de respuesta para detectar ruido.</li>
+        <li>Prioriza: <code>/admin</code>, <code>/api</code>, <code>/backup</code>, <code>/uploads</code>, etc. (si aparecen).</li>
+      </ul>
+
+      <div class="callout">
+        <strong>Tip práctico:</strong> si aparece <code>301/302</code>, normalmente existe algo detrás; anótalo.
+      </div>
+    </section>
+  </div>
+
+  <section id="interpretar" style="margin-top:16px;">
+    <h2>4) Interpretación rápida de resultados (HTTP)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Qué suele significar</th>
+          <th>Qué haces</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong style="color:var(--ok)">200 / 204</strong></td>
+          <td>Recurso encontrado (contenido o respuesta vacía válida).</td>
+          <td>Revisar contenido, enlazar con la funcionalidad, buscar parámetros/endpoints.</td>
+        </tr>
+        <tr>
+          <td><strong style="color:var(--accent2)">301 / 302</strong></td>
+          <td>Redirección (a login, canonical, carpeta, etc.).</td>
+          <td>Seguir la redirección y anotar destino; suele indicar “ruta real”.</td>
+        </tr>
+        <tr>
+          <td><strong style="color:var(--warn)">401</strong></td>
+          <td>Existe pero requiere autenticación.</td>
+          <td>¡Valioso! Anotar ruta, investigar flujo de login (si es parte del lab).</td>
+        </tr>
+        <tr>
+          <td><strong style="color:var(--warn)">403</strong></td>
+          <td>Existe pero acceso denegado (permiso/WAF).</td>
+          <td>Anotar ruta; puede indicar panel, backup o endpoint protegido.</td>
+        </tr>
+        <tr>
+          <td><strong style="color:var(--bad)">404</strong></td>
+          <td>No existe (o está oculto).</td>
+          <td>Normal; sigue enumerando.</td>
+        </tr>
+        <tr>
+          <td><strong style="color:var(--bad)">500</strong></td>
+          <td>Error interno (a veces por input mal gestionado).</td>
+          <td>Anotar request exacto y condiciones; puede dar pistas del backend.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout warn">
+      <strong>Falsos positivos:</strong> algunas webs devuelven 200 para todo (error page “bonita”).
+      Si ves resultados “demasiado buenos”, compara tamaño/longitud de respuesta o contenido.
+    </div>
+  </section>
+
+  <section id="sqli" style="margin-top:16px;">
+    <h2>5) Checklist SQLi (sin entrar en “cadenas”)</h2>
+    <p class="muted">
+      Mañana haréis la parte práctica con el profe (condiciones tipo “true/false”, versión, etc.).
+      Tú ve con este mapa mental: <strong>Confirmar → Identificar motor → Extraer metadata</strong>.
+    </p>
+
+    <h3>A) Señales de que el input llega a una consulta SQL</h3>
+    <ul>
+      <li><strong>Errores</strong> que mencionan SQL/base de datos (si el lab los muestra).</li>
+      <li>Cambios consistentes en el resultado al variar el input (mismo request, distinto output).</li>
+      <li>Diferencias lógicas (resultado cuando la condición “se cumple” vs “no se cumple”).</li>
+      <li>Comportamientos por tiempo/espera (solo si el lab lo plantea).</li>
+    </ul>
+
+    <h3>B) Qué se intenta identificar después</h3>
+    <ul>
+      <li><strong>Motor de BD</strong> (MySQL/MariaDB/PostgreSQL/SQL Server…).</li>
+      <li><strong>Versión</strong> (en labs, suele ser un objetivo demostrativo).</li>
+      <li><strong>Metadata</strong>: nombre de BD, tablas, columnas relevantes.</li>
+    </ul>
+
+    <h3>C) Buenas prácticas durante la prueba</h3>
+    <ul>
+      <li>Haz <strong>cambios pequeños</strong> y observa diferencias.</li>
+      <li>Comparte siempre: <strong>request exacta + respuesta</strong> (capturas o logs).</li>
+      <li>Si aparece error, <strong>no lo ignores</strong>: anota texto y contexto.</li>
+    </ul>
+
+    <div class="callout">
+      <strong>Regla de oro:</strong> antes de “tirar técnicas”, confirma que controlas el parámetro correcto
+      y que puedes reproducir el comportamiento.
+    </div>
+  </section>
+
+  <section id="notas" style="margin-top:16px;">
+    <h2>6) Qué anotar para el dossier (plantilla rápida)</h2>
+    <p class="muted">Copia/pega esto en tus notas y rellénalo mañana:</p>
+
+    <pre><code>LAB:
+Fecha/Hora:
+URL base:
+
+[Request buscador]
+- Método: GET/POST
+- Endpoint:
+- Parámetro(s):
+- Cookie(s) / Sesión:
+- Respuesta (status):
+- Observación (tabla vacía / muestra todo / error / redirect):
+
+[Fingerprint]
+- Server / Headers clave:
+- Tecnologías probables:
+- Rutas obvias probadas: /robots.txt /sitemap.xml (resultado)
+
+[Enumeración rutas]
+- Wordlist:
+- Códigos encontrados (200/301/401/403):
+- Rutas interesantes:
+- Notas sobre falsos positivos:
+
+[SQLi (observaciones)]
+- Señales (errores / diferencias true-false / tiempos):
+- Motor/versión (si se identifica en clase):
+- Metadata vista (si aplica):
+- Capturas / evidencias:
+</code></pre>
+
+    <div class="callout warn">
+      <strong>Tip:</strong> si Search vacío devuelve “todo”, anótalo: indica que el backend puede no filtrar
+      cuando el parámetro va vacío (muy típico en labs).
+    </div>
+  </section>
+</div>
+
+<footer>
+
+
+      <p> <strong>© 2025 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. </strong>
+
+</footer>
+</body>
+</html>

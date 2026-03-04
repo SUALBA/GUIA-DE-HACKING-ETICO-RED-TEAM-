@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Documento Extra: Estructuras de Datos Avanzadas en Ciberseguridad</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; margin: 40px; background-color: #ffffff; color: #1c1c1c; line-height: 1.8; }
+    h1, h2, h3 { color: #003153; }
+    code { background: #f4f4f4; padding: 2px 5px; border-radius: 4px; font-family: monospace; }
+    pre { background: #f8f9fa; padding: 15px; border-left: 4px solid #0077b6; border-radius: 4px; overflow-x: auto; }
+    section { margin-bottom: 50px; }
+    .cybersec { background-color: #e0f7fa; padding: 15px; border-left: 5px solid #0288d1; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <h1>Documento Extra: Estructuras de Datos Avanzadas en Ciberseguridad</h1>
+
+  <section>
+    <h2>1. Listas anidadas para manejar conjuntos de datos</h2>
+    <p>Listas dentro de listas permiten almacenar y analizar estructuras como escaneos o combinaciones de usuarios y contraseñas.</p>
+    <pre><code>intentos = [
+  ["admin", "1234"],
+  ["root", "toor"],
+  ["guest", "guest"]
+]
+
+for usuario, clave in intentos:
+    print(f"Probando credencial: {usuario}:{clave}")</code></pre>
+    <div class="cybersec">
+      <strong>💡 Aplicación:</strong> Simulación de ataques de diccionario sobre un objetivo web.
+    </div>
+  </section>
+
+  <section>
+    <h2>2. Diccionarios con listas o estructuras complejas</h2>
+    <p>Útiles para almacenar información detallada sobre entidades observadas durante un análisis forense.</p>
+    <pre><code>usuarios = {
+  "admin": {"intentos": 3, "ips": ["192.168.1.1", "10.0.0.5"]},
+  "user": {"intentos": 1, "ips": ["8.8.8.8"]},
+}
+
+for nombre, datos in usuarios.items():
+    print(f"Usuario: {nombre} - Intentos: {datos['intentos']} - IPs: {datos['ips']}")</code></pre>
+    <div class="cybersec">
+      <strong>🔐 Aplicación:</strong> Consolidación de eventos en herramientas de análisis tipo SIEM o detección de patrones sospechosos en logs.
+    </div>
+  </section>
+
+  <section>
+    <h2>3. Manipulación masiva de datos</h2>
+    <p>Filtrado, agrupación, y detección con estructuras combinadas:</p>
+    <pre><code># Detección de eventos por país en logs
+logs = [
+  {"ip": "85.1.1.1", "pais": "Rusia", "evento": "intento de login"},
+  {"ip": "45.2.2.2", "pais": "España", "evento": "acceso"},
+  {"ip": "85.1.1.2", "pais": "Rusia", "evento": "intento de login"},
+]
+
+sospechosos = {}
+for log in logs:
+    if log["pais"] == "Rusia":
+        ip = log["ip"]
+        sospechosos[ip] = sospechosos.get(ip, 0) + 1
+
+print("IPs con eventos sospechosos:", sospechosos)</code></pre>
+    <div class="cybersec">
+      <strong>🛡️ Aplicación:</strong> Identificación de fuentes repetitivas de amenazas en eventos globales.
+    </div>
+  </section>
+
+  <section>
+    <h2>4. Uso de tuplas como claves únicas</h2>
+    <p>Las tuplas pueden servir para agrupar múltiples valores como claves únicas en un diccionario:</p>
+    <pre><code>eventos = {}
+pairs = [("admin", "192.168.1.1"), ("admin", "10.0.0.5")]
+
+for par in pairs:
+    eventos[par] = eventos.get(par, 0) + 1
+
+print(eventos)</code></pre>
+    <p>Esto permite realizar correlaciones avanzadas.</p>
+  </section>
+
+  <section>
+    <h2>5. Conclusión </h2>
+    <p>Dominar las estructuras de datos en Python permite crear herramientas efectivas para detección de amenazas, análisis de comportamiento, clasificación de alertas y automatización. El uso combinado de listas, tuplas y diccionarios ofrece potencia analítica crítica para entornos SOC, Red Team y análisis forense.</p>
+  </section>
+ <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+</body>
+</html>

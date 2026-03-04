@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Google Dorks - Guía Profesional OSINT</title>
+
+<style>
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background-color: #0f172a;
+    color: #e2e8f0;
+    margin: 0;
+    padding: 0;
+    line-height: 1.6;
+}
+
+header {
+    background: linear-gradient(90deg, #1e293b, #0f172a);
+    padding: 40px;
+    text-align: center;
+    border-bottom: 2px solid #334155;
+}
+
+header h1 {
+    color: #38bdf8;
+    margin: 0;
+    font-size: 2.2em;
+}
+
+section {
+    padding: 40px 10%;
+    border-bottom: 1px solid #1e293b;
+}
+
+h2 {
+    color: #38bdf8;
+}
+
+code {
+    background-color: #1e293b;
+    padding: 5px 8px;
+    border-radius: 5px;
+    color: #facc15;
+}
+
+pre {
+    background-color: #1e293b;
+    padding: 15px;
+    border-radius: 8px;
+    overflow-x: auto;
+    color: #facc15;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+th, td {
+    border: 1px solid #334155;
+    padding: 12px;
+    text-align: left;
+}
+
+th {
+    background-color: #1e293b;
+    color: #38bdf8;
+}
+
+.warning {
+    background-color: #7f1d1d;
+    padding: 20px;
+    border-radius: 8px;
+    margin-top: 20px;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    background-color: #1e293b;
+    font-size: 0.9em;
+    color: #94a3b8;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Google Dorks – Guía Profesional para OSINT y Ciberseguridad</h1>
+<p>Uso avanzado del buscador para análisis de información pública</p>
+</header>
+
+<section>
+<h2>¿Qué es Google Dorks?</h2>
+<p>
+Google Dorks es el uso avanzado de operadores del buscador de Google para localizar información específica que no aparece fácilmente en búsquedas convencionales.
+</p>
+<p>
+El término fue popularizado en 2004 por el investigador de seguridad Johnny Long bajo el concepto de "Google Hacking".
+</p>
+<p>
+No se trata de un ataque, sino de aprovechar cómo Google indexa la información pública en internet.
+</p>
+</section>
+
+<section>
+<h2>¿Qué significa “Dork”?</h2>
+<p>
+En este contexto, hace referencia a errores de configuración que dejan información expuesta públicamente.
+Google simplemente indexa lo que encuentra accesible.
+</p>
+</section>
+
+<section>
+<h2>Principales Operadores</h2>
+
+<h3>site:</h3>
+<pre>site:example.com</pre>
+<p>Limita la búsqueda a un dominio concreto.</p>
+
+<h3>filetype:</h3>
+<pre>filetype:pdf</pre>
+<p>Busca un tipo específico de archivo.</p>
+
+<h3>intitle:</h3>
+<pre>intitle:"index of"</pre>
+<p>Busca palabras en el título de la página.</p>
+
+<h3>inurl:</h3>
+<pre>inurl:admin</pre>
+<p>Busca términos dentro de la URL.</p>
+
+<h3>intext:</h3>
+<pre>intext:"confidential"</pre>
+<p>Busca términos dentro del contenido del documento.</p>
+
+</section>
+
+<section>
+<h2>Combinación de Operadores</h2>
+
+<pre>
+site:example.com filetype:pdf intext:"confidential"
+</pre>
+
+<p>
+Este ejemplo busca:
+<ul>
+<li>Solo dentro de example.com</li>
+<li>Archivos PDF</li>
+<li>Que contengan la palabra "confidential"</li>
+</ul>
+</p>
+
+</section>
+
+<section>
+<h2>Diferencia entre búsqueda normal y Google Dorks</h2>
+
+<table>
+<tr>
+<th>Búsqueda Normal</th>
+<th>Google Dorks</th>
+</tr>
+<tr>
+<td>Resultados amplios</td>
+<td>Resultados filtrados y específicos</td>
+</tr>
+<tr>
+<td>Uso general</td>
+<td>Uso analítico y técnico</td>
+</tr>
+<tr>
+<td>Poca precisión</td>
+<td>Alta precisión</td>
+</tr>
+</table>
+
+</section>
+
+<section>
+<h2>Uso Profesional en Ciberseguridad</h2>
+<ul>
+<li>Reconocimiento pasivo en OSINT</li>
+<li>Auditorías de exposición pública</li>
+<li>Evaluación de riesgos</li>
+<li>Investigación académica</li>
+</ul>
+</section>
+
+<section>
+<h2>Aspecto Legal y Ético</h2>
+<div class="warning">
+Google Dorks no es ilegal por sí mismo.  
+Sin embargo, acceder, descargar o explotar información sensible sin autorización sí puede ser ilegal.
+Siempre debe utilizarse con fines educativos, de auditoría autorizada o investigación legítima.
+</div>
+</section>
+
+<section>
+<h2>Conclusión</h2>
+<p>
+Google Dorks demuestra que muchas vulnerabilidades no provienen de ataques complejos,
+sino de configuraciones incorrectas que exponen información públicamente.
+</p>
+<p>
+Un analista profesional debe usar esta técnica para mejorar la seguridad, no para vulnerarla.
+</p>
+</section>
+
+<footer>
+Documento educativo – Nivel Máster en Ciberseguridad | OSINT & Reconocimiento Pasivo
+<p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+</footer>
+
+</body>
+</html>

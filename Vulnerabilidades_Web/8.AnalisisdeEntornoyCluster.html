@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>📎 Análisis de Entorno y Cluster</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #ffffff;
+      color: #1b1b1b;
+      padding: 20px;
+      max-width: 1000px;
+      margin: auto;
+    }
+    h1, h2, h3 {
+      color: #003366;
+    }
+    pre, code {
+      background-color: #f0f0f0;
+      padding: 8px;
+      border-radius: 5px;
+      display: block;
+      margin-bottom: 20px;
+    }
+    ul {
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>📎 Análisis de Entorno y Cluster</h1>
+<p>Este apartado es clave para entender cómo detectar configuraciones complejas, como clusters de servicios, comunicaciones internas cifradas y presencia de servicios ocultos en un entorno simulado como bWAPP o real en entornos empresariales.</p>
+
+<h2>🔎 ¿Qué significa detectar un "cluster"?</h2>
+<p>Detectar un <strong>cluster</strong> implica identificar un grupo de sistemas o contenedores que trabajan en conjunto ofreciendo distintos servicios.</p>
+<p>Ejemplos típicos:</p>
+<ul>
+  <li>Un contenedor expone solo un frontend, pero internamente se comunica con bases de datos, sistemas de logs o APIs protegidas.</li>
+  <li>Clusters con balanceadores de carga, nodos esclavos y almacenamiento distribuido.</li>
+</ul>
+
+<h3>🧪 Cómo detectarlo:</h3>
+<ul>
+  <li>Respuestas diferentes desde el mismo host a diferentes puertos.</li>
+  <li>Distintas versiones de software escuchando en puertos internos.</li>
+  <li>Cabeceras HTTP como <code>X-Cluster-Node</code>, <code>X-Powered-By</code>.</li>
+</ul>
+
+<h2>🕵️ Servicios ocultos o protegidos</h2>
+<p>Algunos servicios no están expuestos públicamente, pero pueden detectarse mediante técnicas como:</p>
+<ul>
+  <li>Escaneo profundo con <strong>Nmap</strong> usando <code>--top-ports 10000</code></li>
+  <li>Uso de <strong>Masscan</strong> para barrer rangos completos.</li>
+  <li>Pruebas con <strong>telnet, netcat, curl</strong> en puertos inusuales (ej. 6004, 9090, 65123).</li>
+</ul>
+
+<h3>Ejemplos de puertos comunes no estándar:</h3>
+<ul>
+  <li><strong>6004</strong> - Administración interna de apps o shells personalizados</li>
+  <li><strong>65123</strong> - Servicios de escucha debug</li>
+  <li><strong>9090</strong> - Dashboards o herramientas de monitoreo</li>
+</ul>
+
+<h2>🔐 Seguridad en comunicaciones internas (SSL/TLS)</h2>
+<p>Algunos servicios internos pueden usar cifrado mediante certificados SSL para proteger los datos en tránsito. Esto se ve habitualmente en:</p>
+<ul>
+  <li>APIs internas</li>
+  <li>Comunicación entre microservicios (ej. HTTPS sobre 8443)</li>
+  <li>Servidores de control y monitorización (Kibana, Grafana...)</li>
+</ul>
+
+<h3>Cómo comprobarlo:</h3>
+<pre><code>nmap --script ssl-cert -p 443,8443,9443,9090 IP</code></pre>
+<p>Este script devuelve información del certificado en uso, emisor, fecha de expiración, etc.</p>
+
+<h2>📄 Detección de certificados públicos</h2>
+<p>En entornos simulados o vulnerables (como bWAPP), es posible encontrar certificados públicos mal configurados o expuestos:</p>
+<ul>
+  <li>Certificados válidos visibles desde <code>nmap --script ssl-cert</code></li>
+  <li>Errores en la configuración TLS como <strong>SSLv2/v3 habilitados</strong></li>
+  <li>Uso de certificados autofirmados sin validación</li>
+</ul>
+
+<h3>🧠 ¿Qué hacer con un certificado público?</h3>
+<ul>
+  <li>Verificar la firma y el emisor (¿autofirmado?)</li>
+  <li>Intentar conexión mutua si se requiere autenticación por certificado</li>
+  <li>Buscar la clave privada si está mal protegida</li>
+</ul>
+    <p> <strong>© 2025 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. </strong>
+
+</body>
+</html>

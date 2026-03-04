@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Operational Handbook – Log Analysis from an Ethical Hacking Perspective</title>
+
+<style>
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background-color: #0b0f19;
+    color: #e5e7eb;
+    margin: 0;
+    padding: 0;
+    line-height: 1.7;
+}
+
+header {
+    background: linear-gradient(90deg, #111827, #1f2937);
+    padding: 40px;
+    text-align: center;
+    border-bottom: 2px solid #374151;
+}
+
+header h1 {
+    margin: 0;
+    color: #22d3ee;
+    font-size: 2.2em;
+}
+
+header p {
+    color: #9ca3af;
+}
+
+section {
+    padding: 40px 10%;
+    border-bottom: 1px solid #1f2937;
+}
+
+h2 {
+    color: #22d3ee;
+}
+
+h3 {
+    color: #fbbf24;
+}
+
+code {
+    background-color: #1f2937;
+    padding: 4px 6px;
+    border-radius: 5px;
+    color: #fbbf24;
+}
+
+pre {
+    background-color: #1f2937;
+    padding: 15px;
+    border-radius: 8px;
+    overflow-x: auto;
+    color: #fbbf24;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+th, td {
+    border: 1px solid #374151;
+    padding: 12px;
+    text-align: left;
+}
+
+th {
+    background-color: #111827;
+    color: #22d3ee;
+}
+
+.warning {
+    background-color: #7f1d1d;
+    padding: 20px;
+    border-radius: 8px;
+    margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Operational Handbook</h1>
+<p>Log Analysis from an Ethical Hacking Perspective</p>
+</header>
+
+<section>
+<h2>1. Introducción</h2>
+<p>
+En Hacking Ético, comprender los logs no es solo una tarea defensiva.
+Es una herramienta estratégica para entender qué rastro deja cada acción durante una prueba de penetración autorizada.
+</p>
+<p>
+Un Red Team profesional debe conocer:
+<ul>
+<li>Qué eventos genera cada técnica</li>
+<li>Cómo los registra el sistema</li>
+<li>Qué detectará el Blue Team</li>
+<li>Cómo evaluar la eficacia de los controles</li>
+</ul>
+</p>
+</section>
+
+<section>
+<h2>2. Logs en Linux – Perspectiva Red Team</h2>
+
+<h3>2.1 Autenticación SSH</h3>
+
+<pre>
+/var/log/auth.log
+grep "Failed password" /var/log/auth.log
+</pre>
+
+Cuando se realizan pruebas de fuerza bruta autorizadas:
+- Se generan múltiples eventos "Failed password"
+- La IP queda registrada
+- Puede activarse un IDS o fail2ban
+
+Objetivo ético:
+✔ Verificar si el sistema detecta el patrón  
+✔ Evaluar si bloquea la IP  
+
+</section>
+
+<section>
+<h2>3. Logs en Windows – Eventos Críticos</h2>
+
+<h3>3.1 Event ID relevantes</h3>
+
+<table>
+<tr><th>ID</th><th>Evento</th><th>Impacto</th></tr>
+<tr><td>4624</td><td>Login exitoso</td><td>Acceso válido</td></tr>
+<tr><td>4625</td><td>Login fallido</td><td>Intento de acceso</td></tr>
+<tr><td>4688</td><td>Proceso creado</td><td>Ejecución de binario</td></tr>
+<tr><td>4672</td><td>Privilegios elevados</td><td>Escalada posible</td></tr>
+</table>
+
+<h3>3.2 Comprobación con PowerShell</h3>
+
+<pre>
+Get-WinEvent -LogName Security | Where-Object {$_.Id -eq 4688}
+</pre>
+
+Desde visión Red Team:
+- Cada ejecución genera rastro
+- Cada escalada deja evidencia
+- Cada login queda registrado
+
+El objetivo no es ocultarlo ilegalmente,
+sino medir la capacidad de detección del entorno.
+
+</section>
+
+<section>
+<h2>4. Correlación y Evaluación de Controles</h2>
+
+Ejemplo de escenario autorizado:
+
+<pre>
+1. Escaneo interno controlado
+2. Intento de autenticación
+3. Ejecución de binario de prueba
+4. Verificación de alertas en SIEM
+</pre>
+
+Preguntas clave:
+- ¿El firewall registró la conexión?
+- ¿El endpoint generó evento 4688?
+- ¿El SIEM correlacionó eventos?
+- ¿Se generó alerta automática?
+
+Si no hubo detección, el control es débil.
+
+</section>
+
+<section>
+<h2>5. Errores comunes del Red Team junior</h2>
+
+<ul>
+<li>No revisar qué rastro dejan sus acciones</li>
+<li>No analizar logs tras una prueba</li>
+<li>No documentar eventos generados</li>
+<li>No entender correlación Blue Team</li>
+</ul>
+
+Un Red Team senior entiende que:
+"El objetivo no es entrar, sino medir la defensa."
+
+</section>
+
+<section>
+<h2>6. Ética y Legalidad</h2>
+
+<div class="warning">
+Toda actividad descrita en este documento debe realizarse exclusivamente en entornos autorizados.
+El acceso no autorizado a sistemas es ilegal.
+El Hacking Ético existe para fortalecer la seguridad, no para vulnerarla.
+</div>
+
+</section>
+
+<section>
+<h2>7. Conclusión</h2>
+<p>
+Un profesional del Hacking Ético debe dominar los logs tanto como un analista SOC.
+Comprender cómo se registran las acciones permite evaluar la eficacia real de los controles defensivos.
+</p>
+<p>
+La verdadera excelencia técnica está en entender ambos lados: ataque y defensa.
+</p>
+</section>
+
+<footer style="text-align:center; padding:20px; background:#111827; color:#9ca3af;">
+Operational Handbook – Red Team Edition | Ethical Hacking Perspective
+<p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+</footer>
+
+</body>
+</html>

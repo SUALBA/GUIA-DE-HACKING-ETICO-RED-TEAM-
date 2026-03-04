@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🐳 Uso de bWAPP con Docker</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #ffffff;
+      color: #1b1b1b;
+      padding: 20px;
+      max-width: 1000px;
+      margin: auto;
+    }
+    h1, h2, h3 {
+      color: #003366;
+    }
+    pre, code {
+      background-color: #f0f0f0;
+      padding: 8px;
+      border-radius: 5px;
+      display: block;
+      margin-bottom: 20px;
+    }
+    ul {
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>🐳 Uso de bWAPP con Docker</h1>
+<p>Una de las formas más rápidas y portables de usar <strong>bWAPP</strong> es mediante <strong>Docker</strong>. Este enfoque permite aislar el entorno vulnerable y facilita su despliegue en múltiples sistemas sin configuraciones complejas.</p>
+
+<h2>✅ Ventajas de usar contenedores</h2>
+<ul>
+  <li>Evitas instalaciones complejas o dependencias del sistema.</li>
+  <li>Contenedor reproducible en cualquier sistema con Docker.</li>
+  <li>Aislamiento del entorno vulnerable respecto a tu host.</li>
+  <li>Facilidad de reinicio o restauración tras pruebas.</li>
+</ul>
+
+<h2>🐋 Comandos básicos para levantar el contenedor</h2>
+
+<h3>1. Clonar el repositorio</h3>
+<pre><code>git clone https://github.com/raidersec/bwapp-docker.git
+cd bwapp-docker</code></pre>
+
+<h3>2. Construir o lanzar el contenedor</h3>
+<pre><code>docker-compose up -d</code></pre>
+<p>Esto levantará automáticamente un contenedor con Apache, PHP y MySQL, configurado para bWAPP.</p>
+
+<h2>🌐 Acceso desde el navegador</h2>
+<p>Una vez levantado el contenedor, puedes acceder a bWAPP desde:</p>
+<pre><code>http://localhost:8080</code></pre>
+<p>Ahí deberás ir a <code>/install.php</code> para crear las tablas iniciales si es la primera ejecución.</p>
+
+<h2>💾 Persistencia de datos</h2>
+<p>Para conservar las configuraciones y usuarios entre sesiones, asegúrate de que el <code>docker-compose.yml</code> incluya volúmenes persistentes como:</p>
+<pre><code>volumes:
+  - ./data/mysql:/var/lib/mysql</code></pre>
+<p>Esto garantizará que los datos de la base de datos sobrevivan reinicios o reconstrucciones del contenedor.</p>
+
+<h2>📌 Consejos</h2>
+<ul>
+  <li>Usa Docker en red aislada si estás haciendo pruebas de pentesting automatizado.</li>
+  <li>Utiliza snapshots o backups del volumen de datos antes de hacer modificaciones intensas.</li>
+  <li>No expongas tu bWAPP en red pública bajo ningún concepto.</li>
+</ul>
+    <p> <strong>© 2025 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. </strong>
+
+</body>
+</html>

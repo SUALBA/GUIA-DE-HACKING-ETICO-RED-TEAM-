@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Man-in-the-Middle (MITM) — Conceptos, Riesgos y Práctica Segura en Kali</title>
+  <meta name="description" content="Documento para dossier: técnicas MITM (visión general), riesgos, detección y práctica segura en entorno controlado con Kali." />
+  <style>
+    :root{
+      --bg:#0b1020;
+      --panel:#0f1733;
+      --panel2:#0c132b;
+      --text:#e8ecff;
+      --muted:#b9c1ffcc;
+      --line:#ffffff1a;
+      --accent:#7cf7d4;
+      --accent2:#7aa7ff;
+      --warn:#ffd36a;
+      --danger:#ff6b8a;
+      --ok:#7cf7a6;
+      --code:#0a0f22;
+      --shadow: 0 12px 30px rgba(0,0,0,.35);
+      --radius: 18px;
+      --radius2: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      background: radial-gradient(1200px 700px at 15% 10%, rgba(122,167,255,.12), transparent 55%),
+                  radial-gradient(900px 600px at 80% 20%, rgba(124,247,212,.10), transparent 55%),
+                  linear-gradient(180deg, #070a14 0%, var(--bg) 40%, #070a14 100%);
+      color:var(--text);
+      line-height:1.6;
+    }
+    a{color:var(--accent2); text-decoration:none}
+    a:hover{text-decoration:underline}
+    .wrap{
+      max-width:1100px;
+      margin:0 auto;
+      padding:28px 18px 80px;
+    }
+    header.hero{
+      position:relative;
+      padding:28px 22px;
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    header.hero::before{
+      content:"";
+      position:absolute;
+      inset:-2px;
+      background:
+        radial-gradient(600px 250px at 20% 0%, rgba(124,247,212,.12), transparent 55%),
+        radial-gradient(700px 280px at 90% 10%, rgba(122,167,255,.12), transparent 55%);
+      pointer-events:none;
+      filter: blur(2px);
+    }
+    .hero h1{
+      margin:0 0 8px;
+      font-size: clamp(24px, 2.2vw, 34px);
+      letter-spacing:.2px;
+    }
+    .hero p{
+      margin:0;
+      color:var(--muted);
+      max-width:80ch;
+    }
+    .meta{
+      margin-top:14px;
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+    }
+    .chip{
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.04);
+      color:var(--muted);
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:13px;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:16px;
+      margin-top:18px;
+    }
+    @media (min-width: 980px){
+      .grid{ grid-template-columns: 320px 1fr; }
+      aside.sticky{ position:sticky; top:16px; align-self:start; }
+    }
+    .panel{
+      border:1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    .panel .hd{
+      padding:14px 16px;
+      border-bottom:1px solid var(--line);
+      background: linear-gradient(180deg, rgba(124,247,212,.08), rgba(255,255,255,.02));
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .badge{
+      width:10px; height:10px;
+      border-radius:50%;
+      background:var(--accent);
+      box-shadow:0 0 0 4px rgba(124,247,212,.12);
+    }
+    .panel .hd h2{
+      margin:0;
+      font-size:14px;
+      letter-spacing:.4px;
+      text-transform:uppercase;
+      color:var(--text);
+    }
+    .panel .bd{ padding:16px; }
+    nav.toc a{
+      display:block;
+      padding:8px 10px;
+      border-radius:10px;
+      color:var(--muted);
+      border:1px solid transparent;
+    }
+    nav.toc a:hover{
+      border-color: var(--line);
+      background: rgba(255,255,255,.03);
+      color: var(--text);
+    }
+    main article{
+      padding:16px 18px;
+    }
+    section{ margin-top:24px; }
+    h2{
+      font-size:18px;
+      margin:0 0 10px;
+    }
+    h3{
+      font-size:16px;
+      margin:18px 0 8px;
+    }
+    p{ margin: 10px 0; color: var(--text); }
+    .muted{ color: var(--muted); }
+    .divider{
+      height:1px;
+      background: var(--line);
+      margin:22px 0;
+    }
+    .callout{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      border-radius: var(--radius2);
+      padding:12px 12px;
+      display:flex;
+      gap:12px;
+      align-items:flex-start;
+    }
+    .callout .icon{
+      flex:0 0 auto;
+      width:34px; height:34px;
+      border-radius:12px;
+      display:grid; place-items:center;
+      font-weight:700;
+      font-family:var(--mono);
+      border:1px solid var(--line);
+    }
+    .callout strong{ display:block; margin-bottom:4px; }
+    .callout.info .icon{ color: var(--accent2); background: rgba(122,167,255,.10); }
+    .callout.warn .icon{ color: var(--warn); background: rgba(255,211,106,.10); }
+    .callout.danger .icon{ color: var(--danger); background: rgba(255,107,138,.10); }
+    .callout.ok .icon{ color: var(--ok); background: rgba(124,247,166,.10); }
+    pre, code{
+      font-family: var(--mono);
+      font-size: 13px;
+    }
+    pre{
+      background: linear-gradient(180deg, rgba(10,15,34,.92), rgba(10,15,34,.65));
+      border:1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 12px;
+      overflow:auto;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.02);
+    }
+    code.inline{
+      background: rgba(255,255,255,.06);
+      border:1px solid var(--line);
+      padding: 2px 6px;
+      border-radius: 9px;
+      color: var(--text);
+    }
+    table{
+      width:100%;
+      border-collapse: separate;
+      border-spacing:0;
+      overflow:hidden;
+      border:1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(255,255,255,.02);
+    }
+    th,td{
+      padding:10px 10px;
+      border-bottom:1px solid var(--line);
+      vertical-align:top;
+    }
+    th{
+      text-align:left;
+      font-size:13px;
+      color: var(--muted);
+      background: rgba(255,255,255,.04);
+    }
+    tr:last-child td{ border-bottom: none; }
+    ul{ margin: 10px 0 10px 18px; color: var(--text); }
+    li{ margin: 6px 0; }
+    details{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.02);
+      border-radius: 14px;
+      padding:10px 12px;
+      margin: 10px 0;
+    }
+    details summary{
+      cursor:pointer;
+      color: var(--text);
+      font-weight: 600;
+    }
+    .diagram{
+      font-family: var(--mono);
+      font-size: 13px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.02);
+      border-radius: 14px;
+      padding: 12px;
+      overflow:auto;
+      white-space: pre;
+    }
+    footer{
+      margin-top:28px;
+      padding:14px 18px;
+      color: var(--muted);
+      border-top:1px solid var(--line);
+    }
+    @media print{
+      body{ background:#fff; color:#000; }
+      header.hero, .panel{ box-shadow:none; }
+      .panel, header.hero, pre, table, details, .callout{ border-color:#ddd; }
+      a{ color:#000; text-decoration:underline; }
+      .chip{ color:#000; }
+      .muted{ color:#333; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <h1>Man-in-the-Middle (MITM) — Conceptos, Riesgos y Práctica Segura en Kali</h1>
+      <p>
+        Guia: definición de MITM, técnicas comunes (visión general),
+        impacto real, métodos de detección y una práctica <strong>segura y autorizada</strong> en Kali orientada a
+        <strong>auditoría</strong> y <strong>defensa</strong>.
+      </p>
+      <div class="meta">
+        <span class="chip">Nivel: Intermedio</span>
+        <span class="chip">Enfoque: Blue Team + Comprensión técnica</span>
+        <span class="chip">Entorno: Kali Linux (laboratorio controlado)</span>
+        <span class="chip">Tema: Intercepción / Integridad / Confidencialidad</span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <aside class="panel sticky">
+        <div class="hd">
+          <span class="badge"></span>
+          <h2>Índice</h2>
+        </div>
+        <div class="bd">
+          <nav class="toc">
+            <a href="#definicion">1) ¿Qué es MITM?</a>
+            <a href="#amenaza">2) Modelo de amenaza</a>
+            <a href="#tecnicas">3) Técnicas MITM (visión general)</a>
+            <a href="#impacto">4) Impacto y ejemplos</a>
+            <a href="#deteccion">5) Detección (práctica defensiva)</a>
+            <a href="#lab">6) Práctica segura en Kali</a>
+            <a href="#mitigacion">7) Mitigación y buenas prácticas</a>
+            <a href="#checklist">8) Checklist del dossier</a>
+            <a href="#glosario">9) Glosario</a>
+          </nav>
+        </div>
+      </aside>
+
+      <main class="panel">
+        <div class="hd">
+          <span class="badge"></span>
+          <h2>Contenido</h2>
+        </div>
+
+        <article>
+          <section id="definicion">
+            <h2>1) ¿Qué es MITM?</h2>
+            <p>
+              Un ataque <strong>Man-in-the-Middle (MITM)</strong> ocurre cuando un tercero se sitúa “en medio”
+              de una comunicación entre dos extremos (por ejemplo, navegador ↔ servidor) para
+              <strong>interceptar</strong>, <strong>observar</strong> y/o <strong>modificar</strong> el tráfico sin que las víctimas lo perciban.
+            </p>
+            <p class="muted">
+              MITM afecta a los principios de <strong>confidencialidad</strong> (leer datos), <strong>integridad</strong> (alterarlos)
+              y en ocasiones <strong>disponibilidad</strong> (cortar o degradar la comunicación).
+            </p>
+
+            <div class="callout warn">
+              <div class="icon">!</div>
+              <div>
+                <strong>Nota ética y legal</strong>
+                Este dossier describe MITM con fines académicos y defensivos. La práctica propuesta se realiza
+                <strong>solo</strong> sobre tráfico propio o en laboratorio con autorización explícita.
+              </div>
+            </div>
+          </section>
+
+          <div class="divider"></div>
+
+          <section id="amenaza">
+            <h2>2) Modelo de amenaza</h2>
+            <p>Para que un MITM sea posible, normalmente el atacante necesita alguna ventaja:</p>
+            <ul>
+              <li><strong>Control o influencia</strong> sobre la red (misma LAN, Wi-Fi pública, router comprometido, proxy impuesto).</li>
+              <li><strong>Capacidad de redirección</strong> (p. ej., resolución DNS manipulada, gateway falso, configuración de proxy).</li>
+              <li><strong>Confianza del cliente</strong> en un certificado/CA no legítimo (o errores del usuario aceptando alertas TLS).</li>
+            </ul>
+
+            <h3>¿Qué objetivos persigue un MITM?</h3>
+            <ul>
+              <li><strong>Capturar credenciales</strong> (si el canal no está correctamente protegido).</li>
+              <li><strong>Robar sesiones</strong> (cookies/tokens) para suplantar al usuario sin conocer la contraseña.</li>
+              <li><strong>Manipular respuestas</strong> (inyección de contenido, redirecciones, cambios sutiles).</li>
+              <li><strong>Recolectar metadatos</strong> (dominios, horarios, patrones de acceso) incluso con cifrado TLS.</li>
+            </ul>
+          </section>
+
+          <div class="divider"></div>
+
+          <section id="tecnicas">
+            <h2>3) Técnicas MITM (visión general)</h2>
+            <p>
+              A continuación se listan técnicas comunes a nivel conceptual. El objetivo aquí es
+              comprenderlas para <strong>detectarlas</strong> y <strong>mitigarlas</strong>.
+            </p>
+
+            <table aria-label="Técnicas MITM y características">
+              <thead>
+                <tr>
+                  <th>Técnica</th>
+                  <th>¿Qué hace?</th>
+                  <th>Indicadores habituales</th>
+                  <th>Mitigaciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Rogue AP / Evil Twin</strong></td>
+                  <td>Red Wi-Fi falsa para que el tráfico pase por el atacante.</td>
+                  <td>SSID duplicado, portal cautivo sospechoso, cambios de IP/gateway.</td>
+                  <td>WPA2/WPA3, evitar Wi-Fi abiertas, VPN, validar SSID/certificados.</td>
+                </tr>
+                <tr>
+                  <td><strong>Manipulación DNS</strong></td>
+                  <td>Resuelve dominios a IPs falsas o intermediarias.</td>
+                  <td>Resoluciones raras, cambios frecuentes de DNS, fallos TLS.</td>
+                  <td>DNSSEC (cuando aplique), DoH/DoT, validación TLS, monitorización.</td>
+                </tr>
+                <tr>
+                  <td><strong>Downgrade / SSL stripping</strong></td>
+                  <td>Intenta forzar HTTP o debilitar la seguridad del canal.</td>
+                  <td>URLs en HTTP, ausencia de candado, contenido mixto.</td>
+                  <td>HSTS, redirección forzada a HTTPS, bloquear contenido mixto.</td>
+                </tr>
+                <tr>
+                  <td><strong>TLS MITM (certificado no confiable)</strong></td>
+                  <td>Presenta certificados no legítimos para descifrar el tráfico.</td>
+                  <td>Avisos del navegador, CA desconocida, cambios de huella (fingerprint).</td>
+                  <td>No aceptar alertas TLS, pinning (apps), auditoría de CAs instaladas.</td>
+                </tr>
+                <tr>
+                  <td><strong>Proxy impuesto</strong></td>
+                  <td>El tráfico sale por un proxy controlado (config manual o malware/políticas).</td>
+                  <td>Proxy “misterioso”, PAC/auto-config extraña, latencia inesperada.</td>
+                  <td>Políticas de red, EDR, revisión de configuración, bloqueo de cambios.</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <details>
+              <summary>MITM vs Phishing (diferencia rápida)</summary>
+              <p class="muted">
+                En MITM, el atacante se inserta en la comunicación (intercepta). En phishing, la víctima
+                va directamente a un sitio falso por engaño (no necesariamente hay intermediación de red).
+              </p>
+            </details>
+          </section>
+
+          <div class="divider"></div>
+
+          <section id="impacto">
+            <h2>4) Impacto y ejemplos</h2>
+            <h3>Impactos típicos</h3>
+            <ul>
+              <li><strong>Robo de sesión</strong>: si se expone una cookie o token, el atacante puede autenticarse como el usuario.</li>
+              <li><strong>Manipulación de contenido</strong>: inyección de scripts o cambios de destino (redirecciones).</li>
+              <li><strong>Pérdida de privacidad</strong>: patrones de navegación, dominios visitados, horarios, endpoints de APIs.</li>
+            </ul>
+
+            <div class="callout info">
+              <div class="icon">i</div>
+              <div>
+                <strong>Idea clave</strong>
+                Incluso con <strong>TLS</strong> bien configurado, ciertos metadatos pueden filtrarse (p. ej., dominios,
+                tiempos, tamaños de tráfico). La defensa combina cifrado + controles de red + monitorización.
+              </div>
+            </div>
+          </section>
+
+          <div class="divider"></div>
+
+          <section id="deteccion">
+            <h2>5) Detección (práctica defensiva)</h2>
+            <p>
+              En un entorno de laboratorio, practicar detección consiste en aprender a observar:
+              <strong>cambios de red</strong>, <strong>anomalías en certificados</strong> y <strong>rutas de salida</strong>.
+            </p>
+
+            <h3>5.1 Indicadores en el navegador y TLS</h3>
+            <ul>
+              <li>Avisos de <strong>certificado inválido</strong> o CA desconocida.</li>
+              <li>Un sitio que antes era HTTPS aparece como HTTP o “sin candado”.</li>
+              <li>Redirecciones extrañas o cambios de dominio (typosquatting).</li>
+            </ul>
+
+            <h3>5.2 Indicadores en el sistema (Linux)</h3>
+            <p class="muted">
+              Los siguientes comandos son útiles para diagnóstico y monitorización (uso defensivo).
+            </p>
+            <pre><code># Tabla ARP / vecinos
+ip neigh
+arp -n
+
+# Ver tráfico ARP en vivo (útil para detectar anomalías en LAN)
+sudo tcpdump -n -i eth0 arp
+
+# Revisar rutas (gateway y salida)
+ip route
+</code></pre>
+
+            <h3>5.3 Detección automática de cambios de MAC (opcional)</h3>
+            <pre><code>sudo apt update
+sudo apt install -y arpwatch
+sudo arpwatch -i eth0</code></pre>
+
+            <div class="callout ok">
+              <div class="icon">✓</div>
+              <div>
+                <strong>Buenas prácticas defensivas</strong>
+                Documenta “estado normal” (gateway, DNS, certificados esperados) y compáralo con el estado observado.
+                La clave no es un único indicador, sino un <em>conjunto</em> de señales coherentes.
+              </div>
+            </div>
+          </section>
+
+          <div class="divider"></div>
+
+          <section id="lab">
+            <h2>6) Práctica segura en Kali (auditoría de tu propio tráfico)</h2>
+            <p>
+              Esta práctica NO requiere “trucos” de red ni técnicas de inserción sobre terceros.
+              Se centra en <strong>interceptar tu propio tráfico en la misma máquina</strong> (Kali) usando un proxy local,
+              para entender qué información se expone y cómo actúa TLS.
+            </p>
+
+            <div class="callout danger">
+              <div class="icon">✕</div>
+              <div>
+                <strong>Límite importante</strong>
+                No se incluyen procedimientos para interceptar tráfico de redes reales o terceros sin autorización.
+                Practica únicamente en tu laboratorio y sobre sistemas bajo tu control.
+              </div>
+            </div>
+
+            <h3>6.1 Arquitectura del laboratorio (simple)</h3>
+            <div class="diagram" aria-label="Diagrama laboratorio local">
+[KALI (misma máquina)]
+ ┌───────────────────────────┐
+ │  Firefox  ──(proxy)──►  mitmproxy/mitmweb  ──► Internet / servidor de prueba
+ │  (cliente)              (localhost:8080)
+ └───────────────────────────┘
+
+Objetivo: observar peticiones/respuestas y diferencias entre HTTP y HTTPS
+sin involucrar otros equipos ni redes ajenas.
+            </div>
+
+            <h3>6.2 Instalación y ejecución (Kali)</h3>
+            <pre><code>sudo apt update
+sudo apt install -y mitmproxy
+
+# Interfaz web (cómoda para dossier)
+mitmweb --listen-host 127.0.0.1 --listen-port 8080</code></pre>
+
+            <h3>6.3 Configurar Firefox para usar proxy local</h3>
+            <ul>
+              <li>Firefox → Ajustes → Red → Configuración de red → <strong>Proxy manual</strong></li>
+              <li>HTTP Proxy: <code class="inline">127.0.0.1</code> | Puerto: <code class="inline">8080</code></li>
+              <li>Marca “Usar este proxy para HTTPS” (si aparece la opción).</li>
+            </ul>
+
+            <h3>6.4 Prueba con HTTP (ver en claro)</h3>
+            <p class="muted">
+              Puedes probar contra un servidor local que tú mismo levantas (tráfico controlado).
+            </p>
+            <pre><code># En otra terminal de Kali
+mkdir -p /tmp/web && cd /tmp/web
+python3 -m http.server 8000</code></pre>
+            <p>En Firefox abre: <code class="inline">http://127.0.0.1:8000</code> y observa los “flows” en mitmweb.</p>
+
+            <h3>6.5 Prueba con HTTPS (certificados)</h3>
+            <p>
+              Para que el proxy pueda mostrar contenido HTTPS descifrado en el navegador,
+              el navegador debe confiar en el certificado de la CA del proxy (solo en laboratorio).
+            </p>
+            <ul>
+              <li>En Firefox (con el proxy activado), visita: <code class="inline">http://mitm.it</code></li>
+              <li>Instala el certificado <strong>solo</strong> en tu entorno de prácticas.</li>
+              <li>Observa el efecto: sin CA confiable verás avisos TLS; con CA instalada podrás inspeccionar flows.</li>
+            </ul>
+
+            <details>
+              <summary>Qué documentar en el dossier (capturas y evidencias)</summary>
+              <ul>
+                <li>Captura de mitmweb mostrando una request HTTP y sus headers.</li>
+                <li>Captura de una conexión HTTPS: certificado observado y headers (sin exponer datos personales).</li>
+                <li>Comparación: qué se ve “en claro” en HTTP vs qué cambia en HTTPS.</li>
+                <li>Nota sobre avisos de certificado y por qué no deben ignorarse en producción.</li>
+              </ul>
+            </details>
+
+            <h3>6.6 Observaciones técnicas recomendadas</h3>
+            <ul>
+              <li><strong>HTTP</strong>: URLs completas, parámetros, headers y contenido de respuesta viajan sin cifrado.</li>
+              <li><strong>HTTPS</strong>: el contenido va cifrado; la seguridad depende de certificados y confianza (PKI).</li>
+              <li>Al instalar una CA en el cliente, <strong>amplías la confianza</strong>: útil en laboratorio, peligroso fuera de él.</li>
+            </ul>
+          </section>
+
+          <div class="divider"></div>
+
+          <section id="mitigacion">
+            <h2>7) Mitigación y buenas prácticas</h2>
+            <h3>7.1 Usuario / endpoint</h3>
+            <ul>
+              <li>No aceptar alertas de certificados TLS.</li>
+              <li>Evitar logins sensibles en Wi-Fi abierta; preferir VPN de confianza.</li>
+              <li>Revisar CAs instaladas y configuración de proxy (especialmente si hay sospecha de malware).</li>
+              <li>Activar MFA/2FA cuando sea posible (reduce impacto de robo de credenciales/sesión).</li>
+            </ul>
+
+            <h3>7.2 Aplicación / servidor</h3>
+            <ul>
+              <li>Forzar HTTPS y usar <strong>HSTS</strong> para evitar downgrades.</li>
+              <li>Cookies con flags: <code class="inline">Secure</code>, <code class="inline">HttpOnly</code>, <code class="inline">SameSite</code>.</li>
+              <li>Validación robusta de certificados en apps (pinning cuando proceda y sea mantenible).</li>
+              <li>Monitorización: cambios en certificados, DNS, rutas de salida y comportamiento de red.</li>
+            </ul>
+
+            <div class="callout info">
+              <div class="icon">i</div>
+              <div>
+               “El cifrado es necesario pero no suficiente”. Un MITM puede apoyarse
+                en debilidades humanas (aceptar avisos) o de configuración (HTTP, proxies, CAs instaladas).
+              </div>
+            </div>
+          </section>
+
+          <div class="divider"></div>
+
+          <section id="checklist">
+            <h2>8) Checklist del dossier (para entregar)</h2>
+            <table aria-label="Checklist de entregables">
+              <thead>
+                <tr>
+                  <th>Elemento</th>
+                  <th>Descripción</th>
+                  <th>¿Incluido?</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Definición MITM</td>
+                  <td>Explicar interceptación, objetivos y triada CIA.</td>
+                  <td>☐</td>
+                </tr>
+                <tr>
+                  <td>Tabla de técnicas</td>
+                  <td>Visión general + indicadores + mitigaciones.</td>
+                  <td>☐</td>
+                </tr>
+                <tr>
+                  <td>Práctica segura</td>
+                  <td>Proxy local en Kali + comparación HTTP/HTTPS.</td>
+                  <td>☐</td>
+                </tr>
+                <tr>
+                  <td>Evidencias</td>
+                  <td>Capturas (sin datos sensibles) y breve análisis.</td>
+                  <td>☐</td>
+                </tr>
+                <tr>
+                  <td>Detección</td>
+                  <td>Comandos/observaciones de red (defensivo).</td>
+                  <td>☐</td>
+                </tr>
+                <tr>
+                  <td>Conclusiones</td>
+                  <td>Buenas prácticas y riesgos de ignorar TLS.</td>
+                  <td>☐</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+
+          <div class="divider"></div>
+
+          <section id="glosario">
+            <h2>9) Glosario</h2>
+            <ul>
+              <li><strong>PKI</strong>: infraestructura de clave pública usada para certificar identidades.</li>
+              <li><strong>TLS</strong>: protocolo que cifra y autentica comunicaciones (HTTPS).</li>
+              <li><strong>HSTS</strong>: política que fuerza HTTPS en el navegador para un dominio.</li>
+              <li><strong>Cookie</strong>: dato de sesión; si se roba, puede permitir suplantación.</li>
+              <li><strong>Proxy</strong>: intermediario que reenvía tráfico; puede ser legítimo (auditoría) o malicioso.</li>
+              <li><strong>ARP</strong>: protocolo para resolver IP↔MAC en LAN; vulnerable a manipulación (concepto).</li>
+            </ul>
+          </section>
+
+          <footer>
+            <p>
+              <strong>Nota final:</strong> para entornos reales, cualquier prueba de interceptación requiere autorización
+              y documentación de alcance (scope). El valor profesional está en la defensa: endurecimiento, monitorización,
+              validación TLS y respuesta ante incidentes.
+            </p>
+                       <p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+
+          </footer>
+        </article>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

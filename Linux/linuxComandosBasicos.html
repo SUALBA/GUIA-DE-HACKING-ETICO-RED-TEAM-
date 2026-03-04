@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Guía de comandos básicos y esenciales de Linux</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!--
+    Ajusta estilos según tu CSS global.
+    He dejado clases semánticas para que puedas integrarlo fácil en tu blog.
+  -->
+  <style>
+    .linux-page {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.6;
+    }
+    .linux-page h1,
+    .linux-page h2,
+    .linux-page h3 {
+      font-weight: 700;
+    }
+    .linux-page h1 {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+    }
+    .linux-page h2 {
+      margin-top: 2rem;
+      margin-bottom: 0.5rem;
+      font-size: 1.4rem;
+    }
+    .linux-page h3 {
+      margin-top: 1.5rem;
+      margin-bottom: 0.3rem;
+      font-size: 1.2rem;
+    }
+    .tagline {
+      color: #555;
+      margin-bottom: 1.5rem;
+      font-size: 0.95rem;
+    }
+    .linux-page code {
+      font-family: "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+      font-size: 0.95rem;
+      background: #111827;
+      color: #e5e7eb;
+      padding: 0.15rem 0.35rem;
+      border-radius: 4px;
+    }
+    .linux-page pre {
+      background: #111827;
+      color: #e5e7eb;
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      overflow-x: auto;
+      font-size: 0.95rem;
+    }
+    .linux-page table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      font-size: 0.95rem;
+    }
+    .linux-page th,
+    .linux-page td {
+      border: 1px solid #e5e7eb;
+      padding: 0.5rem 0.65rem;
+      vertical-align: top;
+    }
+    .linux-page th {
+      background: #f3f4f6;
+      font-weight: 600;
+      text-align: left;
+    }
+    .linux-tip {
+      background: #ecfeff;
+      border-left: 4px solid #06b6d4;
+      padding: 0.75rem 1rem;
+      border-radius: 4px;
+      font-size: 0.9rem;
+      margin: 1rem 0;
+    }
+    .badge {
+      display: inline-block;
+      background: #e5e7eb;
+      border-radius: 9999px;
+      padding: 0.1rem 0.6rem;
+      font-size: 0.8rem;
+      margin-left: 0.4rem;
+    }
+    .index-links {
+      font-size: 0.95rem;
+      margin-bottom: 1.5rem;
+    }
+    .index-links a {
+      margin-right: 0.75rem;
+      text-decoration: none;
+      color: #2563eb;
+    }
+    .index-links a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <main class="linux-page">
+    <header>
+      <h1>Comandos esenciales de Linux para empezar </h1>
+      <p class="tagline">
+        Una guía pensada para quienes estáis empezando o dando el siguiente salto con Linux:
+        comandos básicos, archivos clave del sistema y ejemplos prácticos.
+      </p>
+
+      <nav class="index-links">
+        <strong>Índice rápido:</strong>
+        <a href="#basicos">Básicos imprescindibles</a>
+        <a href="#navegacion">Navegación y gestión de archivos</a>
+        <a href="#permisos">Permisos y usuarios</a>
+        <a href="#procesos-red">Procesos y red</a>
+        <a href="#archivos-sistema">Archivos clave del sistema</a>
+        <a href="#extra">Comandos extra para seguir creciendo</a>
+      </nav>
+    </header>
+
+    <!-- SECCIÓN 1: BÁSICOS IMPRESCINDIBLES -->
+    <section id="basicos">
+      <h2>1. Comandos básicos imprescindibles</h2>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Comando</th>
+            <th>Descripción</th>
+            <th>Ejemplo</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>ls</code> <span class="badge">lo que ves al entrar</span></td>
+            <td>Lista los archivos y directorios.</td>
+            <td><code>ls -l</code> &rarr; Lista detallada (permisos, propietario, tamaño, etc.).</td>
+          </tr>
+          <tr>
+            <td><code>cd</code></td>
+            <td>Cambia de directorio.</td>
+            <td><code>cd /home/usuario</code> &rarr; Ir a la carpeta del usuario.</td>
+          </tr>
+          <tr>
+            <td><code>pwd</code></td>
+            <td>Muestra el directorio actual (ruta completa).</td>
+            <td><code>pwd</code> &rarr; Algo como <code>/home/usuario/proyectos</code>.</td>
+          </tr>
+          <tr>
+            <td><code>man</code></td>
+            <td>Abre el manual de un comando.</td>
+            <td><code>man ls</code> &rarr; Ver todas las opciones de <code>ls</code>.</td>
+          </tr>
+          <tr>
+            <td><code>sudo</code></td>
+            <td>Ejecutar comandos con privilegios de administrador (root).</td>
+            <td><code>sudo apt update</code> &rarr; Actualizar índices de paquetes.</td>
+          </tr>
+          <tr>
+            <td><code>clear</code></td>
+            <td>Limpia la terminal (no borra nada, solo la vista).</td>
+            <td><code>clear</code></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="linux-tip">
+        💡 <strong>Tip:</strong> si un comando te “da miedo”, prueba primero con
+        <code>man comando</code> o <code>comando --help</code>. Leer es parte del juego en Linux.
+      </div>
+    </section>
+
+    <!-- SECCIÓN 2: NAVEGACIÓN Y GESTIÓN DE ARCHIVOS -->
+    <section id="navegacion">
+      <h2>2. Navegación y gestión de archivos y directorios</h2>
+
+      <h3>Crear, mover y eliminar</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Comando</th>
+            <th>Para qué sirve</th>
+            <th>Ejemplo práctico</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>mkdir</code></td>
+            <td>Crea directorios (carpetas).</td>
+            <td><code>mkdir proyectos</code></td>
+          </tr>
+          <tr>
+            <td><code>touch</code></td>
+            <td>Crea archivos vacíos o actualiza su fecha.</td>
+            <td><code>touch notas.txt</code></td>
+          </tr>
+          <tr>
+            <td><code>cp</code></td>
+            <td>Copia archivos o directorios.</td>
+            <td><code>cp notas.txt copia_notas.txt</code></td>
+          </tr>
+          <tr>
+            <td><code>mv</code></td>
+            <td>Mueve o renombra archivos/directorios.</td>
+            <td><code>mv notas.txt notas-v1.txt</code></td>
+          </tr>
+          <tr>
+            <td><code>rm</code></td>
+            <td>Elimina archivos. Ojo: no pasa por la papelera.</td>
+            <td><code>rm notas-v1.txt</code></td>
+          </tr>
+          <tr>
+            <td><code>rm -r</code></td>
+            <td>Elimina directorios de forma recursiva.</td>
+            <td><code>rm -r proyectos_antiguos</code></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="linux-tip">
+        ⚠️ <strong>Cuidado con <code>rm -r</code> y <code>sudo</code>:</strong> puedes borrar
+        cosas importantes del sistema. Cuando dudes, no lo ejecutes.
+      </div>
+
+      <h3>Ver el contenido de archivos</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Comando</th>
+            <th>Uso típico</th>
+            <th>Ejemplo</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>cat</code></td>
+            <td>Muestra el contenido completo de un archivo de texto.</td>
+            <td><code>cat /etc/hosts</code></td>
+          </tr>
+          <tr>
+            <td><code>less</code></td>
+            <td>Lee archivos largos por páginas (puedes hacer scroll).</td>
+            <td><code>less /var/log/syslog</code></td>
+          </tr>
+          <tr>
+            <td><code>head</code></td>
+            <td>Muestra las primeras líneas de un archivo.</td>
+            <td><code>head -n 20 notas.txt</code></td>
+          </tr>
+          <tr>
+            <td><code>tail</code></td>
+            <td>Muestra las últimas líneas (muy útil con logs).</td>
+            <td><code>tail -f /var/log/auth.log</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- SECCIÓN 3: PERMISOS Y USUARIOS -->
+    <section id="permisos">
+      <h2>3. Permisos, usuarios y seguridad básica</h2>
+
+      <h3>Permisos de archivos: <code>r</code>, <code>w</code> y <code>x</code></h3>
+      <p>
+        En Linux, cada archivo/directorio tiene permisos para:
+        <strong>dueño</strong>, <strong>grupo</strong> y <strong>otros</strong>.
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Permiso</th>
+            <th>Significado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>r</code></td>
+            <td>Lectura (read)</td>
+          </tr>
+          <tr>
+            <td><code>w</code></td>
+            <td>Escritura (write)</td>
+          </tr>
+          <tr>
+            <td><code>x</code></td>
+            <td>Ejecución (execute) &rarr; ejecutar archivos o entrar en directorios.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p><strong>Ejemplo con <code>ls -l</code>:</strong></p>
+      <pre><code>ls -l script.sh
+-rwxr-xr-- 1 usuario grupo 1024 nov 27 10:00 script.sh</code></pre>
+
+      <ul>
+        <li><strong>Dueño</strong>: <code>rwx</code> (leer, escribir y ejecutar).</li>
+        <li><strong>Grupo</strong>: <code>r-x</code> (leer y ejecutar, pero no escribir).</li>
+        <li><strong>Otros</strong>: <code>r--</code> (solo lectura).</li>
+      </ul>
+
+      <h3>Cambiar permisos: <code>chmod</code></h3>
+      <p>
+        El comando <code>chmod</code> cambia los permisos de un archivo o directorio.
+      </p>
+
+      <pre><code># Dar permisos de ejecución al dueño
+chmod u+x script.sh
+
+# Dar permisos rwx al dueño, rx al grupo y al resto (755)
+chmod 755 script.sh</code></pre>
+
+      <h3>Cambiar propietario: <code>chown</code></h3>
+      <pre><code># Cambiar dueño a 'usuario' y grupo a 'grupo'
+sudo chown usuario:grupo archivo.txt</code></pre>
+
+      <h3>Usuarios y grupos básicos</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Archivo</th>
+            <th>Qué contiene</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>/etc/passwd</code></td>
+            <td>Información básica de las cuentas de usuario.</td>
+          </tr>
+          <tr>
+            <td><code>/etc/group</code></td>
+            <td>Grupos del sistema y sus miembros.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p>Algunos comandos útiles relacionados:</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Comando</th>
+            <th>Función</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>whoami</code></td>
+            <td>Muestra el usuario actual.</td>
+          </tr>
+          <tr>
+            <td><code>id</code></td>
+            <td>Muestra UID, GID y grupos del usuario.</td>
+          </tr>
+          <tr>
+            <td><code>sudo passwd usuario</code></td>
+            <td>Cambia la contraseña de un usuario (como admin).</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- SECCIÓN 4: PROCESOS Y RED -->
+    <section id="procesos-red">
+      <h2>4. Procesos y red: saber qué está pasando en tu sistema</h2>
+
+      <h3>Ver procesos en ejecución</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Comando</th>
+            <th>Qué hace</th>
+            <th>Ejemplo</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>ps</code></td>
+            <td>Muestra procesos en ejecución (por defecto, los de tu shell).</td>
+            <td><code>ps aux</code> &rarr; Lista detallada de todos los procesos.</td>
+          </tr>
+          <tr>
+            <td><code>top</code></td>
+            <td>Monitor en tiempo real de procesos, CPU, RAM, etc.</td>
+            <td><code>top</code></td>
+          </tr>
+          <tr>
+            <td><code>htop</code> (si está instalado)</td>
+            <td>Versión más amigable e interactiva de <code>top</code>.</td>
+            <td><code>htop</code></td>
+          </tr>
+          <tr>
+            <td><code>kill</code></td>
+            <td>Envía señales a procesos (por ejemplo, para cerrarlos).</td>
+            <td><code>kill 1234</code> &rarr; Envía SIGTERM al PID 1234.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Comandos de red básicos</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Comando</th>
+            <th>Función</th>
+            <th>Ejemplo</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>ip a</code></td>
+            <td>Muestra las interfaces de red y sus direcciones IP.</td>
+            <td><code>ip a</code></td>
+          </tr>
+          <tr>
+            <td><code>ping</code></td>
+            <td>Comprueba conectividad con otra máquina.</td>
+            <td><code>ping 8.8.8.8</code> o <code>ping google.com</code></td>
+          </tr>
+          <tr>
+            <td><code>traceroute</code></td>
+            <td>Muestra la ruta que siguen los paquetes hasta un destino.</td>
+            <td><code>traceroute google.com</code></td>
+          </tr>
+          <tr>
+            <td><code>dig</code></td>
+            <td>Consulta DNS (información de dominios, registros, etc.).</td>
+            <td><code>dig google.com</code></td>
+          </tr>
+          <tr>
+            <td><code>ssh</code></td>
+            <td>Conectarse de forma remota a otra máquina por consola.</td>
+            <td><code>ssh usuario@servidor</code></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="linux-tip">
+        🌐 En muchas distribuciones basadas en Debian, la configuración clásica
+        de red se hacía en <code>/etc/network/interfaces</code>, aunque hoy en
+        día es frecuente usar NetworkManager u otras herramientas. Aun así, es
+        un archivo que merece la pena conocer.
+      </div>
+    </section>
+
+    <!-- SECCIÓN 5: ARCHIVOS Y CONCEPTOS CLAVE DEL SISTEMA -->
+    <section id="archivos-sistema">
+      <h2>5. Archivos y conceptos clave del sistema</h2>
+
+      <h3>Directorio raíz y sistema de archivos</h3>
+      <ul>
+        <li>
+          <strong><code>/</code> (raíz):</strong> el principio de todo. Desde aquí cuelgan
+          todos los directorios del sistema.
+        </li>
+        <li>
+          <strong><code>/home</code>:</strong> donde viven las carpetas de los usuarios.
+        </li>
+        <li>
+          <strong><code>/etc</code>:</strong> archivos de configuración del sistema.
+        </li>
+        <li>
+          <strong><code>/var</code>:</strong> datos variables, como logs en
+          <code>/var/log</code>.
+        </li>
+        <li>
+          <strong><code>/usr</code>:</strong> aplicaciones y librerías de usuario.
+        </li>
+      </ul>
+
+      <p>
+        En muchos sistemas Linux, el sistema de archivos más común es
+        <strong><code>ext4</code></strong>, aunque existen otros como <code>xfs</code>,
+        <code>btrfs</code>, etc.
+      </p>
+
+      <h3>Archivos de configuración interesantes</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Archivo</th>
+            <th>Para qué sirve</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>/etc/hosts</code></td>
+            <td>Asocia IPs a nombres de host de forma local.</td>
+          </tr>
+          <tr>
+            <td><code>/etc/passwd</code></td>
+            <td>Información de cuentas de usuario (sin contraseñas).</td>
+          </tr>
+          <tr>
+            <td><code>/etc/group</code></td>
+            <td>Información sobre grupos del sistema.</td>
+          </tr>
+          <tr>
+            <td><code>/etc/sudoers</code></td>
+            <td>Quién puede usar <code>sudo</code> y cómo.</td>
+          </tr>
+          <tr>
+            <td><code>/etc/network/interfaces</code></td>
+            <td>
+              Configuración de interfaces de red en muchas distros clásicas
+              (especialmente Debian/Ubuntu antiguos).
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- SECCIÓN 6: COMANDOS EXTRA PARA SEGUIR CRECIENDO -->
+    <section id="extra">
+      <h2>6. Comandos extra para seguir creciendo en Linux</h2>
+
+      <h3>Sistema y recursos</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Comando</th>
+            <th>Qué muestra</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>df -h</code></td>
+            <td>Uso del disco en formato legible (GB, MB...).</td>
+          </tr>
+          <tr>
+            <td><code>du -sh *</code></td>
+            <td>Tamaño de los directorios/archivos en la carpeta actual.</td>
+          </tr>
+          <tr>
+            <td><code>free -h</code></td>
+            <td>Uso de memoria RAM y swap.</td>
+          </tr>
+          <tr>
+            <td><code>uname -a</code></td>
+            <td>Información del kernel y del sistema.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Gestión de paquetes (ejemplo en Debian/Ubuntu)</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Comando</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>sudo apt update</code></td>
+            <td>Actualiza la lista de paquetes disponibles.</td>
+          </tr>
+          <tr>
+            <td><code>sudo apt upgrade</code></td>
+            <td>Actualiza los paquetes instalados.</td>
+          </tr>
+          <tr>
+            <td><code>sudo apt install nombre_paquete</code></td>
+            <td>Instala un paquete.</td>
+          </tr>
+          <tr>
+            <td><code>sudo apt remove nombre_paquete</code></td>
+            <td>Desinstala un paquete.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Servicios y logs (sistemas modernos con systemd)</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Comando</th>
+            <th>Para qué sirve</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>systemctl status nombre_servicio</code></td>
+            <td>Muestra el estado de un servicio.</td>
+          </tr>
+          <tr>
+            <td><code>sudo systemctl start nombre_servicio</code></td>
+            <td>Inicia un servicio.</td>
+          </tr>
+          <tr>
+            <td><code>sudo systemctl stop nombre_servicio</code></td>
+            <td>Detiene un servicio.</td>
+          </tr>
+          <tr>
+            <td><code>journalctl -u nombre_servicio</code></td>
+            <td>Logs de un servicio concreto.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="linux-tip">
+        ✅ <strong>Cómo usar esta guía:</strong><br />
+        No hace falta memorizar todo de golpe. Elige 3–4 comandos, juégales en la
+        terminal, equivócate sin miedo y ve añadiendo más poco a poco. La curva de
+        aprendizaje de Linux se sube practicando, no leyendo solo teoría.
+      </div>
+    </section>
+
+    <footer>
+      <p style="margin-top: 2rem; font-size: 0.85rem; color: #6b7280;">
+  
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+      
+    </footer>
+  </main>
+</body>
+</html>

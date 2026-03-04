@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Wi-Fi DoS (airgeddon): explicación completa (conceptual + defensa)</title>
+  <style>
+    :root{
+      --bg:#0b0f16; --panel:#101827; --panel2:#0f172a;
+      --text:#e5e7eb; --muted:#9ca3af; --accent:#60a5fa; --ok:#34d399; --warn:#fbbf24; --bad:#fb7185;
+      --border:rgba(255,255,255,.08); --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:var(--sans);
+      background: radial-gradient(1200px 600px at 10% 10%, rgba(96,165,250,.10), transparent 60%),
+                  radial-gradient(1000px 500px at 90% 10%, rgba(52,211,153,.08), transparent 60%),
+                  var(--bg);
+      color:var(--text);
+      line-height:1.6;
+    }
+    header{max-width:1100px; margin:0 auto; padding:34px 18px 16px}
+    main{max-width:1100px; margin:0 auto; padding:0 18px 48px}
+    h1{margin:10px 0 8px; font-size:2rem; letter-spacing:-.02em}
+    h2{margin:0 0 10px; font-size:1.25rem}
+    h3{margin:14px 0 8px; font-size:1.05rem}
+    p{margin:8px 0}
+    .muted{color:var(--muted)}
+    .badge{
+      display:inline-flex; align-items:center; gap:.5rem;
+      font-family:var(--mono); font-size:.85rem;
+      padding:6px 10px; border:1px solid var(--border);
+      border-radius:999px; background:rgba(255,255,255,.03);
+    }
+    .grid{display:grid; gap:14px; grid-template-columns:repeat(12,1fr); margin-top:14px}
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015));
+      border:1px solid var(--border);
+      border-radius:18px;
+      box-shadow:var(--shadow);
+      padding:16px;
+    }
+    .span-12{grid-column:span 12}
+    .span-6{grid-column:span 6}
+    .span-4{grid-column:span 4}
+    @media (max-width: 900px){
+      .span-6,.span-4{grid-column:span 12}
+      header{padding-top:26px}
+    }
+    .pillrow{display:flex; flex-wrap:wrap; gap:10px; margin-top:10px}
+    .pill{
+      padding:8px 10px; border-radius:999px;
+      border:1px solid var(--border); background:rgba(255,255,255,.02);
+      font-family:var(--mono); font-size:.85rem;
+    }
+    .pill.ok{border-color:rgba(52,211,153,.25)}
+    .pill.warn{border-color:rgba(251,191,36,.25)}
+    .pill.bad{border-color:rgba(251,113,133,.25)}
+    ul{margin:8px 0 0 20px}
+    li{margin:6px 0}
+    code, pre{
+      font-family:var(--mono);
+      background:rgba(255,255,255,.03);
+      border:1px solid var(--border);
+      border-radius:12px;
+    }
+    code{padding:2px 6px}
+    pre{padding:12px; overflow:auto; margin:10px 0 0}
+    .note{
+      border-left:3px solid rgba(96,165,250,.5);
+      padding:10px 12px; background:rgba(96,165,250,.06);
+      border-radius:12px; margin-top:10px;
+    }
+    .warnbox{
+      border-left:3px solid rgba(251,191,36,.55);
+      padding:10px 12px; background:rgba(251,191,36,.07);
+      border-radius:12px; margin-top:10px;
+    }
+    .dangerbox{
+      border-left:3px solid rgba(251,113,133,.55);
+      padding:10px 12px; background:rgba(251,113,133,.07);
+      border-radius:12px; margin-top:10px;
+    }
+    .toc a{display:block; padding:6px 8px; border-radius:10px; color:var(--accent); text-decoration:none}
+    .toc a:hover{background:rgba(255,255,255,.04); text-decoration:none}
+    .tag{
+      font-family:var(--mono); font-size:.8rem;
+      padding:2px 8px; border-radius:999px;
+      border:1px solid var(--border); color:var(--muted);
+      display:inline-block; margin-left:8px;
+    }
+    .kpi{display:flex; flex-wrap:wrap; gap:10px; margin-top:10px}
+    .kpi .k{flex:1 1 240px; background:rgba(255,255,255,.02); border:1px solid var(--border); border-radius:14px; padding:12px}
+    .k .t{font-family:var(--mono); color:var(--muted); font-size:.85rem}
+    .k .v{font-size:1.05rem; margin-top:4px}
+    footer{max-width:1100px; margin:0 auto; padding:0 18px 30px; color:var(--muted); font-size:.95rem}
+  </style>
+</head>
+
+<body>
+<header>
+  <div class="badge">LAB · Wi-Fi DoS · explicación conceptual + defensa</div>
+  <h1>Ataques DoS Wi-Fi (airgeddon): qué son, qué evidencias generan y cómo defenderse</h1>
+  <p class="muted">
+    Este documento describe los ataques del menú DoS que aparecen en tu captura:
+    <strong>Deauth/Disassoc</strong>, <strong>Deauth (aireplay)</strong>, <strong>Auth DoS</strong>,
+    <strong>Beacon Flood</strong>, <strong>WIDS/WIPS/WDS Confusion</strong> y
+    <strong>Michael shutdown (TKIP)</strong>.
+    El enfoque es <strong>educativo y defensivo</strong> para laboratorio autorizado.
+  </p>
+
+  <div class="dangerbox">
+    <strong>Importante:</strong> no incluye instrucciones operativas, comandos ni pasos para ejecutar ataques.
+    Estas técnicas <em>interrumpen servicio</em> y pueden afectar a terceros. Úsalas solo para comprender
+    riesgos y mitigaciones en un entorno controlado y con permiso.
+  </div>
+
+  <div class="pillrow">
+    <span class="pill ok">Objetivo: aprender conceptos</span>
+    <span class="pill warn">Entorno: aislado y autorizado</span>
+    <span class="pill bad">Riesgo: disponibilidad / servicio</span>
+  </div>
+</header>
+
+<main>
+  <section class="grid">
+    <article class="card span-4 toc">
+      <h2>Índice</h2>
+      <a href="#fundamentos">1) Fundamentos: por qué existe el DoS en Wi-Fi</a>
+      <a href="#deauth">2) Deauth / Disassoc (amok)</a>
+      <a href="#deauth2">3) Deauth (aireplay)</a>
+      <a href="#authdos">4) Auth DoS</a>
+      <a href="#beacon">5) Beacon Flood</a>
+      <a href="#confusion">6) WIDS/WIPS/WDS Confusion</a>
+      <a href="#michael">7) Michael shutdown (TKIP)</a>
+      <a href="#defensa">8) Controles defensivos (resumen práctico)</a>
+      <a href="#lab">9) Cómo documentarlo en un laboratorio</a>
+    </article>
+
+    <article class="card span-8" id="fundamentos">
+      <h2>1) Fundamentos: por qué existe el DoS en Wi-Fi</h2>
+      <p>
+        En redes Wi-Fi (802.11) parte del control de la conexión se realiza con
+        <strong>tramas de gestión</strong> (management frames): anuncios de red, autenticación,
+        asociación, desasociación, etc. Históricamente, muchas de estas tramas no estaban protegidas
+        criptográficamente, lo que permite que un atacante cercano (en radio) pueda:
+      </p>
+      <ul>
+        <li><strong>Forzar desconexiones</strong> (impacto directo en disponibilidad).</li>
+        <li><strong>Saturar</strong> el AP o los clientes con tráfico de control.</li>
+        <li><strong>Confundir</strong> sensores y sistemas de detección (WIDS/WIPS).</li>
+      </ul>
+
+      <div class="note">
+        <strong>Conceptos clave</strong>:
+        <ul>
+          <li><strong>DoS:</strong> degradación o caída del servicio.</li>
+          <li><strong>Atacante “cercano”:</strong> necesita estar dentro del alcance radio.</li>
+          <li><strong>Impacto típico:</strong> desconexiones, latencia alta, pérdida de conectividad.</li>
+        </ul>
+      </div>
+
+      <div class="kpi">
+        <div class="k">
+          <div class="t">Capa afectada</div>
+          <div class="v">Gestión / Control 802.11</div>
+        </div>
+        <div class="k">
+          <div class="t">Requisito del atacante</div>
+          <div class="v">Proximidad RF + emisión</div>
+        </div>
+        <div class="k">
+          <div class="t">Medida defensiva estrella</div>
+          <div class="v">PMF (802.11w / MFP)</div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- 2) Deauth / Disassoc -->
+  <section class="grid" id="deauth">
+    <article class="card span-12">
+      <h2>2) Ataque Deauth / Disassoc (amok) <span class="tag">Desconexión forzada</span></h2>
+
+      <h3>¿En qué consiste?</h3>
+      <p>
+        El objetivo es provocar que un cliente se <strong>desconecte</strong> de un punto de acceso (AP)
+        enviando tramas de <strong>deautenticación</strong> o <strong>desasociación</strong>.
+        Son tramas de gestión que, si no están protegidas, pueden ser “aceptadas” por el cliente o el AP,
+        interrumpiendo la conexión.
+      </p>
+
+      <h3>¿Qué impacto produce?</h3>
+      <ul>
+        <li>Cortes intermitentes: el usuario “se cae” y se reconecta.</li>
+        <li>Inestabilidad general si se repite continuamente o afecta a muchos clientes.</li>
+        <li>En algunos casos, degradación de rendimiento por reconexiones constantes.</li>
+      </ul>
+
+      <h3>¿Qué evidencia se observa en un lab?</h3>
+      <ul>
+        <li>Eventos repetidos de “desconexión / reconexión” en el cliente.</li>
+        <li>Registros del AP con <em>re-association</em> o <em>disassociation</em> recurrente.</li>
+        <li>Picos de tramas de gestión anómalas en un monitor de RF (WIDS/Wireshark en modo monitor).</li>
+      </ul>
+
+      <h3>Mitigación y hardening (defensivo)</h3>
+      <ul>
+        <li><strong>Activar PMF / 802.11w (MFP)</strong>:
+          protege tramas de gestión críticas (incluidas deauth/disassoc) en redes compatibles.</li>
+        <li>Usar <strong>WPA3</strong> o WPA2-AES correctamente configurado (aunque PMF es el punto clave aquí).</li>
+        <li>Monitorización: alertas por “storm” de deauth/disassoc, correlación por canal/BSSID.</li>
+        <li>Buenas prácticas RF: reducir alcance innecesario, seleccionar canal y potencia adecuados.</li>
+      </ul>
+
+      <div class="warnbox">
+        <strong>Nota:</strong> El menú menciona herramientas específicas (p. ej., “amok”).
+        En auditoría defensiva lo importante no es la herramienta, sino el fenómeno:
+        <em>tramas de gestión no protegidas</em> que provocan desconexión.
+      </div>
+    </article>
+  </section>
+
+  <!-- 3) Deauth (aireplay) -->
+  <section class="grid" id="deauth2">
+    <article class="card span-12">
+      <h2>3) Ataque Deauth (aireplay) <span class="tag">Variante / implementación</span></h2>
+
+      <h3>¿Qué cambia respecto al anterior?</h3>
+      <p>
+        Conceptualmente es el <strong>mismo tipo de ataque</strong> (forzar desconexión con tramas deauth/disassoc),
+        pero implementado con otra herramienta/herramienta histórica del ecosistema.
+        Diferentes herramientas pueden variar en:
+      </p>
+      <ul>
+        <li>Cómo seleccionan objetivos (cliente/AP),</li>
+        <li>Qué patrones de envío usan (ráfagas, intervalos),</li>
+        <li>Compatibilidad con drivers/chipsets.</li>
+      </ul>
+
+      <h3>Qué debes aprender (lo que se evalúa de verdad)</h3>
+      <ul>
+        <li>Que la vulnerabilidad es del <strong>diseño/compatibilidad</strong> de tramas de gestión, no de una app concreta.</li>
+        <li>Cómo afecta a la <strong>disponibilidad</strong> y a la experiencia de usuario.</li>
+        <li>Cómo PMF (802.11w) cambia el panorama.</li>
+      </ul>
+
+      <h3>Defensa recomendada</h3>
+      <ul>
+        <li>PMF en modo <strong>capable/required</strong> (según el parque de clientes).</li>
+        <li>WIDS/WIPS con reglas de detección de ráfagas de deauth y correlación RF.</li>
+        <li>Política de actualización: firmware del AP y drivers de clientes.</li>
+      </ul>
+
+      <div class="note">
+        <strong>Idea para dossier:</strong> documenta dos escenarios:
+        <em>PMF desactivado</em> vs <em>PMF activado</em>, y describe la diferencia de comportamiento
+        desde el punto de vista de “resiliencia”.
+      </div>
+    </article>
+  </section>
+
+  <!-- 4) Auth DoS -->
+  <section class="grid" id="authdos">
+    <article class="card span-12">
+      <h2>4) Ataque Auth DoS <span class="tag">Saturación de autenticación</span></h2>
+
+      <h3>¿En qué consiste?</h3>
+      <p>
+        Se basa en saturar la fase inicial de <strong>autenticación/asociación</strong> al AP,
+        generando muchas solicitudes o condiciones anómalas que consumen recursos.
+        El resultado suele ser que los clientes legítimos:
+      </p>
+      <ul>
+        <li>Tardan mucho en conectar, o</li>
+        <li>No consiguen autenticarse/asociarse, o</li>
+        <li>Experimentan fallos intermitentes durante el alta.</li>
+      </ul>
+
+      <h3>Impacto típico</h3>
+      <ul>
+        <li>Denegación de nuevas conexiones.</li>
+        <li>CPU/memoria alta en el AP o colas de gestión saturadas.</li>
+        <li>Inestabilidad en entornos con muchos clientes.</li>
+      </ul>
+
+      <h3>Evidencias (lab)</h3>
+      <ul>
+        <li>Log del AP con muchos intentos de autenticación/asociación.</li>
+        <li>Incremento de tiempos de conexión en clientes.</li>
+        <li>Alertas WIDS por “auth flood” o anomalías de gestión.</li>
+      </ul>
+
+      <h3>Mitigaciones defensivas</h3>
+      <ul>
+        <li><strong>Rate limiting</strong> y protecciones anti-flood del AP (si el firmware lo soporta).</li>
+        <li>Separar SSIDs/segmentos por tipo de dispositivo (IoT, invitados) para reducir impacto cruzado.</li>
+        <li>WIDS/WIPS: detección de patrones y bloqueo/contención a nivel RF (en entornos empresariales).</li>
+        <li>Planificación RF y capacidad: canales, densidad de APs, potencia, airtime fairness.</li>
+      </ul>
+
+      <div class="warnbox">
+        <strong>Nota:</strong> PMF ayuda especialmente con ciertas tramas de gestión, pero un DoS por
+        saturación puede requerir controles adicionales (limitación, WIPS, diseño de capacidad).
+      </div>
+    </article>
+  </section>
+
+  <!-- 5) Beacon flood -->
+  <section class="grid" id="beacon">
+    <article class="card span-12">
+      <h2>5) Ataque Beacon Flood <span class="tag">Ruido de anuncios</span></h2>
+
+      <h3>¿Qué es un beacon en Wi-Fi?</h3>
+      <p>
+        Los <strong>beacons</strong> son anuncios periódicos que emite un AP para “decir”:
+        <em>“aquí estoy, esta es mi red, estas son mis capacidades”</em>.
+      </p>
+
+      <h3>¿En qué consiste el Beacon Flood?</h3>
+      <p>
+        Consiste en generar un volumen muy alto de beacons o anuncios similares (a menudo simulando
+        múltiples redes), con el objetivo de:
+      </p>
+      <ul>
+        <li>Consumir <strong>aire/tiempo de canal</strong> (airtime) y degradar la red.</li>
+        <li>Confundir clientes (listas de redes enormes, conexión errática).</li>
+        <li>Dificultar la detección manual: “ruido” en el espectro.</li>
+      </ul>
+
+      <h3>Evidencias (lab)</h3>
+      <ul>
+        <li>Exploración Wi-Fi del móvil/PC mostrando demasiadas redes o cambios constantes.</li>
+        <li>Mayor utilización del canal sin aumento proporcional de tráfico útil.</li>
+        <li>Alertas WIDS por anomalías en beacons o SSIDs “fantasma”.</li>
+      </ul>
+
+      <h3>Defensa y mitigación</h3>
+      <ul>
+        <li>WIDS/WIPS con detección de “beacon anomaly” y correlación por señal/huella RF.</li>
+        <li>Diseño RF: canales menos congestionados, potencia adecuada, separación física del lab.</li>
+        <li>En entornos corporativos: sensores RF que detectan emisores no autorizados.</li>
+      </ul>
+
+      <div class="note">
+        <strong>En el dossier:</strong> explica el concepto de <em>airtime</em> (tiempo de ocupación de canal)
+        como recurso finito, y por qué el “ruido” de gestión puede tumbar rendimiento sin tocar contraseñas.
+      </div>
+    </article>
+  </section>
+
+  <!-- 6) WIDS/WIPS/WDS confusion -->
+  <section class="grid" id="confusion">
+    <article class="card span-12">
+      <h2>6) Ataque WIDS / WIPS / WDS Confusion <span class="tag">Engaño / falsos positivos</span></h2>
+
+      <h3>Definiciones rápidas</h3>
+      <ul>
+        <li><strong>WIDS:</strong> Wireless Intrusion Detection System (detecta eventos sospechosos en RF).</li>
+        <li><strong>WIPS:</strong> Wireless Intrusion Prevention System (además de detectar, puede “contener”).</li>
+        <li><strong>WDS:</strong> Wireless Distribution System (enlaces/puentes inalámbricos entre APs, según implementación).</li>
+      </ul>
+
+      <h3>¿En qué consiste “confusion”?</h3>
+      <p>
+        La idea general es crear condiciones que <strong>confundan</strong> a sistemas de detección/prevención
+        (o a funcionalidades de bridging tipo WDS), generando eventos que:
+      </p>
+      <ul>
+        <li>parezcan ataques cuando no lo son (falsos positivos),</li>
+        <li>oculten un evento real dentro de mucho “ruido”,</li>
+        <li>o creen entidades “fantasma” (APs/clientes aparentes) en la visión del sensor.</li>
+      </ul>
+
+      <h3>Impacto típico</h3>
+      <ul>
+        <li>Operación defensiva saturada: demasiadas alertas.</li>
+        <li>Errores de respuesta: contención a dispositivos equivocados.</li>
+        <li>Degradación de confianza en el sistema de seguridad inalámbrica.</li>
+      </ul>
+
+      <h3>Defensa (buenas prácticas)</h3>
+      <ul>
+        <li><strong>Correlación</strong>: no depender de una sola señal (combinar RF, logs de AP, controladora, SIEM).</li>
+        <li>Sensores múltiples / triangulación: distinguir emisores por ubicación/intensidad/huella.</li>
+        <li>Endurecer la infraestructura: PMF, WPA3, desactivar WDS si no se usa, segmentación.</li>
+        <li>Higiene de reglas: ajustar umbrales para evitar alertas por ruido benigno.</li>
+      </ul>
+
+      <div class="warnbox">
+        <strong>Nota didáctica:</strong> Este tipo de “confusión” se parece mucho a lo que ocurre en seguridad:
+        el atacante intenta que el defensor se quede sin señal útil. En tu dossier, conecta esto con
+        <em>gestión de alertas</em> y <em>fatiga de SOC</em>.
+      </div>
+    </article>
+  </section>
+
+  <!-- 7) Michael shutdown (TKIP) -->
+  <section class="grid" id="michael">
+    <article class="card span-12">
+      <h2>7) Ataque Michael shutdown exploitation (TKIP) <span class="tag">Legado / WPA-TKIP</span></h2>
+
+      <h3>Contexto: ¿qué es TKIP y qué es “Michael”?</h3>
+      <p>
+        <strong>TKIP</strong> fue un mecanismo de transición (de la era WEP hacia WPA) que hoy se considera
+        <strong>legado</strong>. “Michael” es el algoritmo de integridad (MIC) usado en TKIP.
+        Para mitigar ciertos ataques históricos, muchos dispositivos implementan una “contramedida”:
+        si detectan demasiados fallos MIC en poco tiempo, pueden activar un estado de protección.
+      </p>
+
+      <h3>¿En qué consiste el ataque?</h3>
+      <p>
+        La idea es provocar fallos MIC de forma que el AP/cliente active sus contramedidas, lo que puede traducirse en:
+      </p>
+      <ul>
+        <li>desconexiones,</li>
+        <li>bloqueo temporal de tráfico,</li>
+        <li>re-key/pausa del enlace (según vendor/firmware).</li>
+      </ul>
+
+      <h3>Impacto</h3>
+      <ul>
+        <li>DoS sobre redes que aún usan WPA/TKIP o compatibilidades antiguas.</li>
+        <li>Reducción drástica del servicio hasta que expira la contramedida.</li>
+      </ul>
+
+      <h3>Mitigación (la más importante)</h3>
+      <ul>
+        <li><strong>No usar TKIP</strong>. Migrar a <strong>WPA2-AES (CCMP)</strong> o <strong>WPA3</strong>.</li>
+        <li>Revisar configuraciones “mixtas” (WPA/WPA2 con TKIP habilitado por compatibilidad).</li>
+        <li>Actualizar firmware de AP/controladora y drivers de clientes.</li>
+      </ul>
+
+      <div class="note">
+        <strong>Mensaje para tu dossier:</strong> los ataques a TKIP suelen ser una “victoria” defensiva fácil:
+        la solución casi siempre es eliminar legado. Sirve para justificar proyectos de
+        <em>modernización de cifrado</em>.
+      </div>
+    </article>
+  </section>
+
+  <!-- 8) Resumen defensivo -->
+  <section class="grid" id="defensa">
+    <article class="card span-12">
+      <h2>8) Controles defensivos (resumen práctico)</h2>
+      <p class="muted">Qué configuraciones y medidas reducen drásticamente la exposición a estos DoS.</p>
+
+      <div class="grid" style="margin-top:0">
+        <div class="card span-6">
+          <h3>Controles técnicos en el AP</h3>
+          <ul>
+            <li><strong>PMF / 802.11w</strong> (capable o required según compatibilidad).</li>
+            <li><strong>WPA3</strong> preferente; si no, <strong>WPA2-AES</strong> (sin TKIP).</li>
+            <li>Protecciones anti-flood / rate limits (si están disponibles).</li>
+            <li>Firmware actualizado; desactivar funciones no usadas (p. ej. WDS si no aplica).</li>
+          </ul>
+        </div>
+
+        <div class="card span-6">
+          <h3>Monitorización y respuesta</h3>
+          <ul>
+            <li>WIDS/WIPS o sensores RF (si es entorno enterprise).</li>
+            <li>Alertas por ráfagas de tramas de gestión (deauth/auth/beacon).</li>
+            <li>Correlación con logs del AP/controladora y métricas de canal (airtime).</li>
+            <li>Playbook: identificar canal, BSSID afectado, alcance, medidas de contención.</li>
+          </ul>
+        </div>
+
+        <div class="card span-12">
+          <h3>Diseño (arquitectura) que ayuda mucho</h3>
+          <ul>
+            <li>Segmentar SSIDs (corporativo / invitados / IoT) y limitar impacto.</li>
+            <li>Planificación RF: evitar canales congestionados, ajustar potencia, densidad de APs.</li>
+            <li>Políticas de endpoint: evitar auto-connect, gestionar perfiles Wi-Fi de forma centralizada.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- 9) Cómo documentarlo en un laboratorio -->
+  <section class="grid" id="lab">
+    <article class="card span-12">
+      <h2>9) Cómo documentarlo en un laboratorio (formato “pro” para máster)</h2>
+      <p class="muted">
+        Como estás aprendiendo, lo clave es demostrar comprensión: riesgo → evidencia → mitigación → verificación.
+      </p>
+
+      <h3>Plantilla de práctica (recomendada)</h3>
+      <pre>
+1) Escenario: configuración del AP (WPA2/WPA3, PMF, TKIP, WDS, canal, potencia)
+2) Objetivo: qué tipo de DoS quieres estudiar (deauth, auth-flood, beacon, etc.)
+3) Hipótesis: qué síntomas esperas (desconexiones, latencia, fallo de asociación, ruido SSIDs)
+4) Evidencias: logs del AP, métricas de canal, observación en el cliente, capturas (solo del lab)
+5) Análisis: por qué ocurre en 802.11 (tramas gestión, airtime, contramedidas TKIP)
+6) Mitigación: PMF, WPA2-AES/WPA3, desactivar TKIP/WDS, rate limiting, WIDS
+7) Validación: repetir el escenario con mitigación y comparar resultados
+      </pre>
+
+      <h3>Qué “conclusión” debería quedar clara</h3>
+      <ul>
+        <li>Los DoS Wi-Fi suelen ser <strong>de capa de control</strong>: no rompen claves, rompen disponibilidad.</li>
+        <li>La mitigación más efectiva contra desconexiones por tramas de gestión es <strong>PMF (802.11w)</strong>.</li>
+        <li>Eliminar legado (<strong>TKIP</strong>, WEP, WPS) reduce superficie y evita clases enteras de problemas.</li>
+        <li>La defensa real combina <strong>configuración</strong> + <strong>monitorización</strong> + <strong>diseño RF</strong>.</li>
+      </ul>
+
+    
+    </article>
+  </section>
+</main>
+
+<footer>
+  Documento educativo para laboratorio autorizado. No usar estas técnicas fuera de un entorno controlado.
+  En seguridad Wi-Fi, la ética y la legalidad forman parte de la competencia profesional.
+  <p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+</footer>
+
+</body>
+</html>

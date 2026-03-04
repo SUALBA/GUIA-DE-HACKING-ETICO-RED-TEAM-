@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Tema 9: Condicionales en Python y su Aplicación en Ciberseguridad</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; margin: 40px; background-color: #f9f9f9; color: #1c1c1c; line-height: 1.8; }
+    h1, h2, h3 { color: #003153; }
+    code { background: #f4f4f4; padding: 2px 5px; border-radius: 4px; font-family: monospace; }
+    pre { background: #f4f4f4; padding: 10px; border-left: 4px solid #0077b6; overflow-x: auto; border-radius: 5px; }
+    .cybersec { background-color: #e0f7fa; padding: 15px; border-left: 5px solid #0288d1; margin-top: 20px; border-radius: 4px; }
+    section { margin-bottom: 40px; }
+  </style>
+</head>
+<body>
+  <h1>Tema 9: Condicionales en Python y su Aplicación en Ciberseguridad</h1>
+
+  <section>
+    <h2>1. ¿Qué es una estructura condicional?</h2>
+    <p>Una estructura condicional evalúa si una condición se cumple (es <code>True</code>) o no, y ejecuta un bloque de código dependiendo del resultado. Es clave para tomar decisiones dentro de un programa.</p>
+  </section>
+
+  <section>
+    <h2>2. Sintaxis básica</h2>
+    <pre><code>if condicion:
+    # código si se cumple
+elif otra_condicion:
+    # otro bloque si se cumple la otra
+else:
+    # código si no se cumplen las anteriores</code></pre>
+  </section>
+
+  <section>
+    <h2>3. Ejemplo simple</h2>
+    <pre><code>puerto = 22
+if puerto == 22:
+    print("Puerto SSH detectado")
+elif puerto == 80:
+    print("Puerto HTTP detectado")
+else:
+    print("Puerto no identificado")</code></pre>
+  </section>
+
+  <section>
+    <h2>4. Condicionales anidados</h2>
+    <pre><code>if ip.startswith("192.168"):
+    if puerto == 80:
+        print("Servidor HTTP en red interna")</code></pre>
+  </section>
+
+  <section>
+    <h2>5. Operadores usados en condicionales</h2>
+    <ul>
+      <li><code>==</code> igualdad</li>
+      <li><code>!=</code> distinto</li>
+      <li><code>&gt;</code>, <code>&lt;</code>, <code>&gt;=</code>, <code>&lt;=</code></li>
+      <li><code>and</code>, <code>or</code>, <code>not</code></li>
+      <li><code>in</code> para verificar pertenencia</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>6. Aplicaciones en Ciberseguridad</h2>
+    <div class="cybersec">
+      <h3>🔐 Validación de IPs sospechosas</h3>
+      <pre><code>ip = "192.168.1.101"
+lista_negra = ["192.168.1.101", "10.0.0.99"]
+if ip in lista_negra:
+    print("¡Alerta! IP en lista negra")</code></pre>
+
+      <h3>🧱 Reglas para firewall (simuladas)</h3>
+      <pre><code>puerto = 23
+if puerto in [21, 23, 25]:
+    print("Bloquear: puerto vulnerable")</code></pre>
+
+      <h3>🧪 Detección de usuarios en logs</h3>
+      <pre><code>user = "root"
+if user == "root":
+    print("¡Alerta! Acceso como root detectado")</code></pre>
+
+      <h3>🔁 Automatización con condiciones múltiples</h3>
+      <pre><code>usuario = "admin"
+ip = "10.10.10.10"
+if usuario == "admin" and ip.startswith("10."):
+    print("Actividad administrativa desde red interna")</code></pre>
+    </div>
+  </section>
+
+  <section>
+    <h2>7. Buenas prácticas</h2>
+    <ul>
+      <li>Evita anidar demasiados <code>if</code></li>
+      <li>Usa <code>elif</code> cuando haya múltiples opciones</li>
+      <li>Documenta bien condiciones críticas</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>8. Conclusión</h2>
+    <p>El uso de condicionales permite dotar de inteligencia y reacción a tus scripts. Son esenciales para crear herramientas adaptativas en entornos cambiantes, tanto en el Red Team como en Blue Team.</p>
+  </section>
+ <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>1. Formateo de Cadenas en Python</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            color: #333;
+            margin: 40px;
+            line-height: 1.6;
+        }
+        h1, h2 {
+            color: #005f73;
+        }
+        pre {
+            background: #333;
+            color: #0f0;
+            padding: 10px;
+            overflow-x: auto;
+        }
+        .cyber-tip {
+            background-color: #e0f7fa;
+            border-left: 4px solid #0288d1;
+            padding: 10px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>1. Formateo de Cadenas en Python</h1>
+
+    <p>Python ofrece varias formas de insertar valores dentro de cadenas de texto. Esto es esencial para generar mensajes dinámicos, logs, nombres de archivos, comandos, etc.</p>
+
+    <h2>1.1 Uso de <code>%</code> (antiguo pero funcional)</h2>
+    <pre>nombre = "Alice"
+edad = 30
+print("Hola %s, tienes %d años." % (nombre, edad))</pre>
+
+    <h2>1.2 Uso de <code>.format()</code></h2>
+    <pre>nombre = "Bob"
+edad = 25
+print("Hola {}, tienes {} años.".format(nombre, edad))</pre>
+
+    <h2>1.3 <code>.format()</code> con nombres de variables</h2>
+    <pre>print("Hola {nombre}, tienes {edad} años.".format(nombre="Carlos", edad=28))</pre>
+
+    <h2>1.4 Uso de f-strings (desde Python 3.6+)</h2>
+    <pre>
+nombre = "Diana"
+edad = 22
+print(f"Hola {nombre}, tienes {edad} años.")</pre>
+
+    <h2>1.5 Inclusión de operaciones dentro de f-strings</h2>
+    <pre>
+a = 5
+b = 3
+print(f"La suma de {a} + {b} es {a + b}")</pre>
+
+    <div class="cyber-tip">
+        <strong>💡 Aplicaciones en Ciberseguridad:</strong>
+        <ul>
+            <li>Generar logs personalizados con f-strings para analizar eventos sospechosos.</li>
+            <li>Formar payloads o comandos dinámicos al automatizar ataques o escaneos.</li>
+            <li>Crear scripts que imprimen resultados legibles o exportan datos para análisis posterior.</li>
+            <li>Evitar errores de concatenación de cadenas en herramientas de pentesting automatizadas.</li>
+        </ul>
+    </div>
+     <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+
+</body>
+</html>

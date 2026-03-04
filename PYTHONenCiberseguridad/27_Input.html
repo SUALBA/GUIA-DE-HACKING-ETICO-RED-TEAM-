@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Tema 3 - El comando input() en Python</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 40px;
+      background-color: #fdfdfd;
+      color: #222;
+      line-height: 1.6;
+    }
+    h1, h2, h3 {
+      color: #004080;
+    }
+    pre {
+      background-color: #eee;
+      padding: 10px;
+      border-left: 4px solid #004080;
+      overflow-x: auto;
+    }
+    code {
+      background-color: #e1e1e1;
+      padding: 2px 4px;
+    }
+    .concepto {
+      background-color: #f0f9ff;
+      padding: 10px;
+      border-left: 5px solid #3399cc;
+      margin: 20px 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>Tema 3: El comando <code>input()</code> en Python</h1>
+
+  <p>El comando <code>input()</code> permite al usuario introducir datos desde la consola. Es una función muy útil para interactuar con el usuario, validar entradas y construir scripts dinámicos, especialmente en herramientas de línea de comandos para auditoría, hacking ético o automatización en ciberseguridad.</p>
+
+  <h2>Sintaxis básica</h2>
+  <div class="concepto">
+    <code>input("mensaje")</code>: Muestra un mensaje al usuario y espera una entrada por teclado. La entrada siempre será del tipo <strong>cadena de texto</strong> (<code>str</code>).
+  </div>
+
+  <h3>Ejemplo:</h3>
+  <pre><code>nombre = input("Introduce tu nombre: ")
+print("Hola,", nombre)</code></pre>
+
+  <h2>Conversión de tipos</h2>
+  <p>Como <code>input()</code> siempre devuelve texto (<code>str</code>), es común convertirlo a otros tipos:</p>
+  <pre><code>puerto = int(input("Introduce el número de puerto: "))
+print("Puerto seleccionado:", puerto)</code></pre>
+
+  <h2>Validación de entrada</h2>
+  <p>Es importante validar lo que el usuario escribe para evitar errores o entradas maliciosas:</p>
+  <pre><code>ip = input("Introduce una dirección IP: ")
+if ip.count(".") == 3:
+    print("Parece una IP válida")
+else:
+    print("Formato incorrecto")</code></pre>
+
+  <h2>Aplicaciones en Ciberseguridad</h2>
+  <ul>
+    <li>Solicitar credenciales o rutas de archivos en scripts personalizados.</li>
+    <li>Definir objetivos en un escaneo (puertos, IPs, servicios).</li>
+    <li>Elegir opciones de ejecución en herramientas interactivas.</li>
+    <li>Simular ataques con parámetros definidos por el usuario.</li>
+  </ul>
+
+  <h3>Ejemplo de uso en ciberseguridad:</h3>
+  <pre><code># Script básico de escaneo manual
+ip_objetivo = input("Introduce la IP objetivo: ")
+puertos = input("Introduce puertos separados por comas: ")
+
+lista_puertos = puertos.split(",")
+
+print(f"Escaneando {ip_objetivo} en puertos: {lista_puertos}")</code></pre>
+
+  <h2>Resumen</h2>
+  <ul>
+    <li><code>input()</code> sirve para recibir datos desde consola.</li>
+    <li>Siempre devuelve texto, por lo que suele requerir conversión.</li>
+    <li>Es fundamental validar entradas para evitar errores o vulnerabilidades.</li>
+    <li>Muy útil en scripts de automatización o interacción con el usuario en ciberseguridad.</li>
+  </ul>
+   <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+</body>
+</html>

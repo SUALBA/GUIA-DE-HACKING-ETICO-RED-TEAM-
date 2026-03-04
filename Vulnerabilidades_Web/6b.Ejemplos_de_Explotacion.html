@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🐝 Ejemplos de Explotación - Prácticas con bWAPP</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #fdfdfd;
+      color: #1b1b1b;
+      padding: 20px;
+      max-width: 1000px;
+      margin: auto;
+    }
+    h1, h2, h3 {
+      color: #003366;
+    }
+    pre, code {
+      background-color: #f0f0f0;
+      padding: 8px;
+      border-radius: 5px;
+      display: block;
+      margin-bottom: 20px;
+    }
+    ul {
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>🐝 Ejemplos de Explotación</h1>
+<p>En esta sección recopilamos ejemplos prácticos de técnicas de explotación aplicadas en entornos como bWAPP y simulaciones de laboratorio.</p>
+
+<h2>🧬 SQLMap: Qué es y cómo se lanza</h2>
+<p><strong>SQLMap</strong> es una herramienta automática para detectar y explotar vulnerabilidades de inyección SQL.</p>
+
+<h3>🔹 Ejemplo básico:</h3>
+<pre><code>sqlmap -u "http://localhost/bwapp/sqli_1.php?title=Inyeccion" --batch --dbs</code></pre>
+<p>Este comando identifica si hay inyecciones SQL y lista las bases de datos disponibles si es vulnerable.</p>
+
+<h3>🔹 Con credenciales y login:</h3>
+<pre><code>sqlmap -u "http://localhost/bwapp/sqli_2.php?id=3" --cookie="PHPSESSID=xyz123" --tables</code></pre>
+
+<h2>🗂️ Escaneo de directorios ocultos</h2>
+<p>Buscar rutas expuestas en el servidor puede dar acceso a páginas administrativas o archivos de configuración.</p>
+
+<h3>🔹 Dirb:</h3>
+<pre><code>dirb http://localhost/bwapp/</code></pre>
+
+<h3>🔹 Gobuster:</h3>
+<pre><code>gobuster dir -u http://localhost/bwapp/ -w /usr/share/wordlists/dirb/common.txt</code></pre>
+
+<h2>🛠️ Scripts de vulnerabilidad con Nmap</h2>
+<p>Nmap permite utilizar scripts NSE para detectar vulnerabilidades específicas.</p>
+
+<h3>🔹 Ejemplo: detectar vulnerabilidad SMB:</h3>
+<pre><code>nmap -p445 --script smb-vuln* 192.168.1.10</code></pre>
+
+<h3>🔹 Buscar vulnerabilidades web:</h3>
+<pre><code>nmap -p80 --script http-vuln* 192.168.1.10</code></pre>
+
+<h2>🔬 Casos prácticos observados en bWAPP</h2>
+<ul>
+  <li><strong>SQL Injection</strong> (GET/Search): ' OR '1'='1</li>
+  <li><strong>XSS</strong> almacenado: &lt;script&gt;alert('XSS')&lt;/script&gt;</li>
+  <li><strong>Insecure Login</strong>: usuario: bee / contraseña: bug</li>
+  <li><strong>CSRF</strong> en cambio de contraseña sin autenticación</li>
+  <li><strong>PHP Code Injection</strong> en parámetros manipulables</li>
+</ul>
+
+<p>Estos ejemplos ilustran cómo una simulación como bWAPP permite entrenar habilidades ofensivas en un entorno controlado y seguro.</p>
+    <p> <strong>© 2025 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. </strong>
+
+</body>
+</html>

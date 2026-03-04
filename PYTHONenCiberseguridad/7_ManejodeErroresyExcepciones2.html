@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Documento Extra: Manejo de Errores y Excepciones en Ciberseguridad</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; margin: 40px; background-color: #ffffff; color: #1c1c1c; line-height: 1.8; }
+    h1, h2, h3 { color: #003153; }
+    code { background: #f4f4f4; padding: 2px 5px; border-radius: 4px; font-family: monospace; }
+    pre { background: #f8f9fa; padding: 15px; border-left: 4px solid #0077b6; border-radius: 4px; overflow-x: auto; }
+    section { margin-bottom: 50px; }
+    .cybersec { background-color: #e0f7fa; padding: 15px; border-left: 5px solid #0288d1; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <h1>Documento Extra: Manejo Avanzado de Errores y Excepciones en Ciberseguridad</h1>
+
+  <section>
+    <h2>1. Introducción</h2>
+    <p>El manejo de errores es esencial para que un script de seguridad no se detenga ante condiciones inesperadas. En entornos reales, fallos en red, errores de lectura, ataques no previstos o datos corruptos son frecuentes.</p>
+  </section>
+
+  <section>
+    <h2>2. Manejo básico con try/except</h2>
+    <p>Captura de excepciones comunes:</p>
+    <pre><code>try:
+    resultado = 10 / 0
+except ZeroDivisionError:
+    print("División entre cero detectada")</code></pre>
+  </section>
+
+  <section>
+    <h2>3. Manejo múltiple y jerarquía</h2>
+    <p>Podemos capturar diferentes tipos de excepciones:</p>
+    <pre><code>try:
+    archivo = open("registro.txt")
+    datos = int(archivo.read())
+except FileNotFoundError:
+    print("Archivo no encontrado")
+except ValueError:
+    print("El contenido no es numérico")</code></pre>
+  </section>
+
+  <section>
+    <h2>4. Excepciones personalizadas</h2>
+    <p>Podemos crear nuestras propias clases de error:</p>
+    <pre><code>class ErrorAccesoInvalido(Exception):
+    pass
+
+usuario = "invitado"
+if usuario != "admin":
+    raise ErrorAccesoInvalido("Solo el admin puede ejecutar esto")</code></pre>
+  </section>
+
+  <section>
+    <h2>5. Registro de errores (logging)</h2>
+    <p>Usar logs para guardar errores:</p>
+    <pre><code>import logging
+logging.basicConfig(filename='errores.log', level=logging.ERROR)
+
+try:
+    resultado = 5 / 0
+except ZeroDivisionError as e:
+    logging.error(f"Error detectado: {e}")</code></pre>
+  </section>
+
+  <section>
+    <h2>6. Uso en scripts ofensivos</h2>
+    <pre><code>import socket
+ips = ["192.168.1.1", "10.0.0.1"]
+
+for ip in ips:
+    try:
+        s = socket.create_connection((ip, 80), timeout=2)
+        print(f"Conexión exitosa: {ip}")
+        s.close()
+    except Exception as err:
+        print(f"Fallo en {ip}: {err}")</code></pre>
+    <div class="cybersec">
+      <strong>Red Team:</strong> La ejecución de escaneos masivos o fuzzing necesita manejar errores de red, tiempos muertos o puertos cerrados sin detener la operación.
+    </div>
+  </section>
+
+  <section>
+    <h2>7. Uso en Blue Team y análisis de logs</h2>
+    <pre><code>try:
+    with open("syslog.txt") as f:
+        for linea in f:
+            if "ERROR" in linea:
+                raise ValueError("Alerta crítica encontrada")
+except ValueError as alerta:
+    print(f"LOG CRÍTICO: {alerta}")</code></pre>
+    <div class="cybersec">
+      <strong>Blue Team:</strong> Podemos generar alertas internas o escalar eventos con condiciones especiales de seguridad.
+    </div>
+  </section>
+
+  <section>
+    <h2>8. Conclusión</h2>
+    <p>Un manejo robusto de excepciones es esencial para la fiabilidad de herramientas ciberseguras. Permite resiliencia, registro, análisis y continuidad operativa. Su dominio marca la diferencia entre un script académico y una herramienta profesional.</p>
+  </section>
+ <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Windows Quick Command Cheat Sheet</title>
+<style>
+body{
+    font-family: Consolas, monospace;
+    background:#0f172a;
+    color:#e2e8f0;
+    padding:30px;
+}
+h1{
+    color:#38bdf8;
+}
+h2{
+    color:#22c55e;
+    margin-top:30px;
+}
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-bottom:25px;
+}
+th, td{
+    border:1px solid #334155;
+    padding:6px 8px;
+    font-size:13px;
+}
+th{
+    background:#1e293b;
+    color:#facc15;
+}
+tr:nth-child(even){
+    background:#1e293b;
+}
+.cmd{
+    color:#38bdf8;
+}
+</style>
+</head>
+<body>
+
+<h1>🖥 Windows Command Cheat Sheet (Vista Rápida)</h1>
+
+<h2>📁 Archivos</h2>
+<table>
+<tr><th>Comando</th><th>Qué hace</th><th>Ejemplo</th></tr>
+<tr><td class="cmd">dir</td><td>Lista archivos</td><td>dir C:\Users</td></tr>
+<tr><td class="cmd">cd</td><td>Cambia carpeta</td><td>cd C:\Windows</td></tr>
+<tr><td class="cmd">copy</td><td>Copia archivo</td><td>copy a.txt C:\Temp</td></tr>
+<tr><td class="cmd">move</td><td>Mueve archivo</td><td>move a.txt C:\Temp</td></tr>
+<tr><td class="cmd">del</td><td>Elimina archivo</td><td>del a.txt</td></tr>
+<tr><td class="cmd">mkdir</td><td>Crea carpeta</td><td>mkdir pruebas</td></tr>
+<tr><td class="cmd">Get-ChildItem</td><td>Listar en PowerShell</td><td>Get-ChildItem</td></tr>
+<tr><td class="cmd">Get-Content</td><td>Leer archivo</td><td>Get-Content log.txt</td></tr>
+<tr><td class="cmd">Test-Path</td><td>Comprueba existencia</td><td>Test-Path C:\Temp</td></tr>
+</table>
+
+<h2>🌐 Red</h2>
+<table>
+<tr><th>Comando</th><th>Qué hace</th><th>Ejemplo</th></tr>
+<tr><td class="cmd">ipconfig</td><td>Ver IP local</td><td>ipconfig /all</td></tr>
+<tr><td class="cmd">ping</td><td>Test conectividad</td><td>ping 8.8.8.8</td></tr>
+<tr><td class="cmd">tracert</td><td>Ruta red</td><td>tracert google.com</td></tr>
+<tr><td class="cmd">netstat -ano</td><td>Conexiones activas</td><td>netstat -ano</td></tr>
+<tr><td class="cmd">nslookup</td><td>Resolver DNS</td><td>nslookup openai.com</td></tr>
+<tr><td class="cmd">hostname</td><td>Nombre equipo</td><td>hostname</td></tr>
+<tr><td class="cmd">Get-NetTCPConnection</td><td>Conexiones PS</td><td>Get-NetTCPConnection</td></tr>
+</table>
+
+<h2>👤 Usuarios</h2>
+<table>
+<tr><th>Comando</th><th>Qué hace</th><th>Ejemplo</th></tr>
+<tr><td class="cmd">whoami</td><td>Usuario actual</td><td>whoami</td></tr>
+<tr><td class="cmd">whoami /priv</td><td>Privilegios</td><td>whoami /priv</td></tr>
+<tr><td class="cmd">net user</td><td>Lista usuarios</td><td>net user</td></tr>
+<tr><td class="cmd">net localgroup administrators</td><td>Ver admins</td><td>net localgroup administrators</td></tr>
+<tr><td class="cmd">icacls</td><td>Ver permisos</td><td>icacls archivo.txt</td></tr>
+<tr><td class="cmd">Get-LocalUser</td><td>Usuarios PS</td><td>Get-LocalUser</td></tr>
+</table>
+
+<h2>⚙ Procesos</h2>
+<table>
+<tr><th>Comando</th><th>Qué hace</th><th>Ejemplo</th></tr>
+<tr><td class="cmd">tasklist</td><td>Lista procesos</td><td>tasklist</td></tr>
+<tr><td class="cmd">taskkill</td><td>Mata proceso</td><td>taskkill /PID 1234 /F</td></tr>
+<tr><td class="cmd">Get-Process</td><td>Procesos PS</td><td>Get-Process</td></tr>
+<tr><td class="cmd">Get-Service</td><td>Servicios activos</td><td>Get-Service</td></tr>
+<tr><td class="cmd">schtasks</td><td>Tareas programadas</td><td>schtasks</td></tr>
+</table>
+
+<h2>🛡 Seguridad y Logs</h2>
+<table>
+<tr><th>Comando</th><th>Qué hace</th><th>Ejemplo</th></tr>
+<tr><td class="cmd">systeminfo</td><td>Info sistema</td><td>systeminfo</td></tr>
+<tr><td class="cmd">Get-WinEvent</td><td>Ver logs</td><td>Get-WinEvent -LogName Security</td></tr>
+<tr><td class="cmd">wevtutil</td><td>Consultar eventos</td><td>wevtutil qe Security</td></tr>
+<tr><td class="cmd">reg query</td><td>Consultar registro</td><td>reg query HKLM\Software</td></tr>
+<tr><td class="cmd">Set-ExecutionPolicy</td><td>Política PS</td><td>Set-ExecutionPolicy RemoteSigned</td></tr>
+<tr><td class="cmd">auditpol</td><td>Auditoría</td><td>auditpol /get /category:*</td></tr>
+</table>
+<p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+
+</body>
+</html>

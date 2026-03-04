@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>1.2 Subdominios, DNS y Virtual Hosts en un Lab</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#0f1a2d;
+      --text:#e8eefc;
+      --muted:#a9b7d6;
+      --accent:#7dd3fc;
+      --accent2:#a78bfa;
+      --border:rgba(255,255,255,.10);
+      --codebg:#081024;
+      --ok:#34d399;
+      --warn:#fbbf24;
+      --bad:#fb7185;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
+      background: radial-gradient(1200px 800px at 20% 0%, rgba(125,211,252,.12), transparent 60%),
+                  radial-gradient(900px 600px at 90% 20%, rgba(167,139,250,.10), transparent 60%),
+                  var(--bg);
+      color:var(--text);
+      line-height:1.55;
+    }
+    .container{max-width:980px; margin:0 auto; padding:28px 18px 70px;}
+    header{
+      padding:22px 18px;
+      background: linear-gradient(135deg, rgba(125,211,252,.12), rgba(167,139,250,.10));
+      border:1px solid var(--border);
+      border-radius:18px;
+      box-shadow: 0 12px 26px rgba(0,0,0,.25);
+    }
+    h1{margin:0 0 6px; font-size:1.75rem; letter-spacing:.2px;}
+    .subtitle{margin:0; color:var(--muted); font-size:1rem;}
+    .tagrow{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;}
+    .tag{
+      border:1px solid var(--border);
+      background: rgba(15,26,45,.55);
+      padding:6px 10px;
+      border-radius:999px;
+      color:var(--muted);
+      font-size:.85rem;
+    }
+
+    section{
+      margin-top:18px;
+      padding:18px;
+      background: rgba(15,26,45,.65);
+      border:1px solid var(--border);
+      border-radius:16px;
+    }
+    h2{margin:0 0 10px; font-size:1.25rem;}
+    h3{margin:16px 0 8px; font-size:1.05rem;}
+    p{margin:10px 0; color:var(--text);}
+    ul{margin:10px 0 10px 20px; color:var(--text);}
+    li{margin:6px 0;}
+    .muted{color:var(--muted)}
+    .callout{
+      border-left:4px solid var(--accent);
+      background: rgba(8,16,36,.65);
+      padding:12px 12px 12px 14px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      margin:12px 0;
+    }
+    .callout.warn{border-left-color: var(--warn);}
+    .callout.ok{border-left-color: var(--ok);}
+    .callout.bad{border-left-color: var(--bad);}
+
+    pre{
+      margin:12px 0;
+      background: var(--codebg);
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:12px 14px;
+      overflow:auto;
+    }
+    code{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;}
+    .grid{display:grid; gap:12px;}
+    @media(min-width:840px){ .grid.two{grid-template-columns: 1fr 1fr;} }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      margin-top:10px;
+      overflow:hidden;
+      border-radius:14px;
+      border:1px solid var(--border);
+    }
+    th, td{
+      padding:10px 12px;
+      border-bottom:1px solid var(--border);
+      vertical-align:top;
+    }
+    th{
+      text-align:left;
+      background: rgba(8,16,36,.75);
+      color: var(--muted);
+      font-weight:600;
+    }
+    tr:last-child td{border-bottom:none;}
+    .hr{
+      height:1px; background: var(--border); margin:14px 0;
+    }
+    .kbd{
+      display:inline-block;
+      padding:2px 7px;
+      border-radius:8px;
+      border:1px solid var(--border);
+      background: rgba(8,16,36,.8);
+      color: var(--text);
+      font-size:.9em;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <h1>1.2 Diferencia entre subdominios, DNS y Virtual Hosts</h1>
+      <p class="subtitle">Cómo distinguir subdominios “reales” (DNS) de Virtual Hosts (cabecera Host) y qué hacer en un lab sin DNS público.</p>
+      <div class="tagrow">
+        <span class="tag">Reconocimiento</span>
+        <span class="tag">DNS &amp; Name Resolution</span>
+        <span class="tag">HTTP Host Header</span>
+        <span class="tag">Labs / Virtualización</span>
+      </div>
+    </header>
+
+    <section id="objetivo">
+      <h2>Objetivo</h2>
+      <p>
+        En entornos de laboratorio es frecuente confundir <strong>subdominios</strong> con <strong>virtual hosts</strong>.
+        Esta sección aclara:
+      </p>
+      <ul>
+        <li>Qué es un subdominio “real” y por qué depende de DNS.</li>
+        <li>Por qué las herramientas de subdominios tienen limitaciones sin DNS público/autoridad.</li>
+        <li>Qué alternativas tienen sentido en labs: <strong>rutas/directorios</strong> y <strong>vhosts</strong>.</li>
+        <li>Qué implica “simular” subdominios con <code>/etc/hosts</code> (solo local).</li>
+      </ul>
+    </section>
+
+    <section id="conceptos">
+      <h2>1) Subdominios “reales” (dependen de DNS)</h2>
+      <p>
+        Un subdominio es una delegación de nombres dentro de una zona DNS, por ejemplo:
+        <code>app.ejemplo.com</code>, <code>api.ejemplo.com</code> o <code>dev.ejemplo.com</code>.
+      </p>
+
+      <div class="callout ok">
+        <strong>Regla de oro:</strong> un subdominio es “real” cuando existe un registro DNS (habitualmente A/AAAA o CNAME)
+        que permite resolverlo desde el sistema de nombres correspondiente.
+      </div>
+
+      <h3>Qué lo hace “real”</h3>
+      <ul>
+        <li>Existe un registro en DNS autoritativo (A/AAAA, CNAME, etc.).</li>
+        <li>Puede resolverse desde el resolver que consultes (público o interno, según el contexto).</li>
+        <li>En entornos corporativos puede existir solo en DNS interno (no público), y aun así es “real”.</li>
+      </ul>
+
+      <h3>Validación básica (conceptual)</h3>
+      <p class="muted">
+        (No depende de herramientas específicas: lo importante es el concepto de “resolver un nombre a IP”.)
+      </p>
+      <pre><code># Ejemplos típicos de validación DNS
+dig app.ejemplo.com A
+nslookup app.ejemplo.com
+host app.ejemplo.com</code></pre>
+
+      <div class="callout warn">
+        <strong>Importante en labs:</strong> si no hay DNS configurado (o no tienes acceso al DNS autoritativo),
+        la enumeración de subdominios “reales” puede no ser viable o dará resultados incompletos.
+      </div>
+    </section>
+
+    <section id="limitaciones">
+      <h2>2) Limitación de herramientas de subdominios en un lab sin DNS público</h2>
+
+      <p>
+        Herramientas de enumeración de subdominios suelen apoyarse en:
+      </p>
+      <ul>
+        <li>Consultas a DNS (bruteforce de nombres y resolución).</li>
+        <li>Fuentes OSINT (certificados, motores de búsqueda, registros públicos, etc.).</li>
+      </ul>
+
+      <p>
+        En un lab típico (VMs, red privada, sin DNS público), estas técnicas se ven limitadas porque:
+      </p>
+      <ul>
+        <li>No existe un DNS autoritativo accesible que responda por la “zona”.</li>
+        <li>Los nombres no están publicados en Internet (no hay OSINT utilizable).</li>
+        <li>Tu “dominio” puede ser solo un alias local (<code>/etc/hosts</code>), no una zona DNS real.</li>
+      </ul>
+
+      <div class="callout">
+        <strong>Consecuencia práctica:</strong> si el objetivo no tiene DNS resoluble (público o interno accesible),
+        no se puede “descubrir” subdominios reales de forma fiable. En labs, suele tener más sentido
+        enumerar <strong>rutas/directorios</strong> y/o <strong>virtual hosts</strong>.
+      </div>
+    </section>
+
+    <section id="alternativas">
+      <h2>3) Alternativas relevantes en lab</h2>
+
+      <div class="grid two">
+        <div>
+          <h3>3.1 Enumeración de rutas/directorios</h3>
+          <p>
+            En una aplicación web, gran parte de la superficie se expone como rutas:
+            <code>/admin/</code>, <code>/login</code>, <code>/api/</code>, <code>/backup.zip</code>, etc.
+          </p>
+          <ul>
+            <li>No depende de DNS (solo de alcanzar el servidor web).</li>
+            <li>Permite descubrir contenido no enlazado (content discovery).</li>
+            <li>Es especialmente útil en labs con apps deliberadamente vulnerables (p. ej. bWAPP).</li>
+          </ul>
+
+          <pre><code># Ejemplos típicos (concepto)
+feroxbuster -u http://host/
+gobuster dir -u http://host/ -w &lt;wordlist&gt;</code></pre>
+
+          <div class="callout ok">
+            <strong>Ventaja:</strong> funciona incluso cuando el “dominio” es solo un alias local en <code>/etc/hosts</code>.
+          </div>
+        </div>
+
+        <div>
+          <h3>3.2 Enumeración de virtual hosts (vhosts) por cabecera <code>Host:</code></h3>
+          <p>
+            Un <strong>Virtual Host</strong> es una configuración del servidor web que sirve contenido distinto
+            dependiendo del valor de la cabecera HTTP <code>Host:</code> (nombre del sitio solicitado).
+          </p>
+
+          <div class="callout warn">
+            <strong>Punto clave:</strong> vhosts ≠ subdominios DNS.
+            Puedes tener múltiples vhosts en la misma IP aunque DNS no esté publicado o aunque uses alias locales.
+          </div>
+
+          <p>Ejemplo conceptual de petición HTTP:</p>
+          <pre><code>GET / HTTP/1.1
+Host: app.bwapp
+User-Agent: ...</code></pre>
+
+          <p>
+            Si el servidor tiene vhosts configurados, la respuesta al mismo endpoint (<code>/</code>) puede variar
+            según <code>Host:</code>, aunque la IP sea la misma.
+          </p>
+
+          <div class="callout">
+            <strong>Cómo se valida:</strong> comparar respuestas (título, tamaño, headers, contenido) entre distintos nombres
+            apuntando a la misma IP.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="simulacion-hosts">
+      <h2>4) “Simulación” de subdominios con <code>/etc/hosts</code> (solo en tu máquina)</h2>
+
+      <p>
+        En un lab, puedes crear nombres “tipo subdominio” aunque no exista DNS real, añadiéndolos a <code>/etc/hosts</code>.
+        Ejemplo:
+      </p>
+      <pre><code>192.168.0.48  bwapp.je  bwapp.vicente  app.bwapp</code></pre>
+
+      <div class="callout warn">
+        <strong>Limitación crítica:</strong> esto solo afecta a tu máquina (Kali). No crea subdominios reales en DNS.
+        Es un <em>override local</em> para que tu sistema resuelva esos nombres a esa IP.
+      </div>
+
+      <h3>Para qué sirve realmente</h3>
+      <ul>
+        <li>Trabajar con nombres “amigables” en lugar de IPs.</li>
+        <li>Preparar pruebas de <strong>virtual hosts</strong> (cambiando el valor de <code>Host:</code>).</li>
+        <li>Estandarizar evidencias (capturas, logs, comandos) en el dossier.</li>
+      </ul>
+
+      <h3>Cómo comprobar que tu sistema resuelve esos nombres</h3>
+      <pre><code>getent hosts bwapp.je
+getent hosts bwapp.vicente
+getent hosts app.bwapp</code></pre>
+
+      <div class="callout ok">
+        <strong>Lectura correcta:</strong> si los tres nombres devuelven la misma IP, tu “simulación” local está operativa.
+        El siguiente paso es comprobar si el servidor web sirve contenido distinto según el nombre (vhost real) o si es el mismo sitio.
+      </div>
+    </section>
+
+    <section id="resumen">
+      <h2>Resumen operativo (en 6 líneas)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Concepto</th>
+            <th>Qué depende de qué</th>
+            <th>Qué hacer en un lab sin DNS</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Subdominio real</strong></td>
+            <td>Depende de un registro DNS (A/AAAA/CNAME) accesible</td>
+            <td>Difícil/limitado si no hay DNS autoritativo o accesible</td>
+          </tr>
+          <tr>
+            <td><strong>Virtual Host</strong></td>
+            <td>Depende del servidor web y la cabecera <code>Host:</code></td>
+            <td>Perfectamente viable (mismos IP, distintos <code>Host</code>)</td>
+          </tr>
+          <tr>
+            <td><strong>Alias en /etc/hosts</strong></td>
+            <td>Solo afecta a tu máquina</td>
+            <td>Útil para pruebas y documentación, no crea DNS real</td>
+          </tr>
+          <tr>
+            <td><strong>Enumeración de rutas</strong></td>
+            <td>Depende de alcanzar el servidor web</td>
+            <td>Alternativa principal y más productiva en labs</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="hr"></div>
+
+      <div class="callout">
+        <strong>Consejo :</strong> cuando uses nombres tipo <code>app.bwapp</code>,
+        especifica si es un <em>alias local</em> (hosts) y documenta la verificación con <code>getent</code>.
+        Si detectas contenido diferente por <code>Host:</code>, descríbelo como <strong>vhost</strong>, no como “subdominio DNS”.
+      </div>
+      <p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+    </section>
+  </div>
+</body>
+</html>

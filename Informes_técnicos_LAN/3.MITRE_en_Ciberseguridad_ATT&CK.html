@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MITRE en Ciberseguridad: ATT&CK y usos principales</title>
+  <meta name="description" content="Documento HTML profesional sobre MITRE, MITRE ATT&CK y sus principales usos en SOC, threat hunting, IR, purple team y reporting." />
+  <style>
+    :root{
+      --bg:#0b1220;
+      --bg2:#0f1a2e;
+      --card:#0f1f35cc;
+      --card2:#122844cc;
+      --text:#e8eefc;
+      --muted:#b4c0de;
+      --muted2:#93a3c9;
+      --accent:#53e3c2;
+      --accent2:#7aa6ff;
+      --warn:#ffcc66;
+      --danger:#ff6b6b;
+      --ok:#7CFFB2;
+      --border:#1e355a;
+      --shadow: 0 16px 40px rgba(0,0,0,.35);
+      --radius:18px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      --max: 1100px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      color:var(--text);
+      background:
+        radial-gradient(1200px 600px at 20% 10%, rgba(83,227,194,.18), transparent 60%),
+        radial-gradient(900px 500px at 85% 15%, rgba(122,166,255,.18), transparent 55%),
+        radial-gradient(900px 500px at 60% 90%, rgba(255,204,102,.10), transparent 55%),
+        linear-gradient(180deg, var(--bg), var(--bg2));
+      line-height:1.55;
+    }
+
+    a{color:var(--accent2); text-decoration:none}
+    a:hover{text-decoration:underline}
+    .wrap{max-width:var(--max); margin:0 auto; padding:28px 18px 60px}
+
+    /* Header */
+    header{
+      padding:26px 22px;
+      background: linear-gradient(180deg, rgba(15,31,53,.85), rgba(15,26,46,.55));
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow: var(--shadow);
+      position:relative;
+      overflow:hidden;
+    }
+    header::before{
+      content:"";
+      position:absolute;
+      inset:-2px;
+      background:
+        radial-gradient(600px 200px at 20% 0%, rgba(83,227,194,.25), transparent 60%),
+        radial-gradient(600px 200px at 80% 0%, rgba(122,166,255,.22), transparent 60%),
+        linear-gradient(90deg, rgba(83,227,194,.18), rgba(122,166,255,.12), transparent 70%);
+      filter: blur(10px);
+      opacity:.9;
+      pointer-events:none;
+    }
+    .hero{
+      position:relative;
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap:18px;
+      align-items:center;
+    }
+    @media (max-width: 900px){
+      .hero{grid-template-columns:1fr}
+    }
+    .kicker{
+      font-family:var(--mono);
+      font-size:12px;
+      letter-spacing:.12em;
+      text-transform:uppercase;
+      color:var(--muted2);
+    }
+    h1{
+      margin:.35rem 0 .6rem;
+      font-size: clamp(26px, 3.2vw, 38px);
+      letter-spacing:-.02em;
+    }
+    .subtitle{
+      margin:0 0 10px;
+      color:var(--muted);
+      max-width:60ch;
+    }
+    .pillrow{display:flex; gap:10px; flex-wrap:wrap; margin-top:12px}
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(18,40,68,.35);
+      font-size:12px;
+      color:var(--muted);
+      backdrop-filter: blur(6px);
+    }
+    .dot{width:8px;height:8px;border-radius:50%}
+    .dot.a{background:var(--accent)}
+    .dot.b{background:var(--accent2)}
+    .dot.c{background:var(--warn)}
+
+    /* Layout */
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 340px;
+      gap:18px;
+      margin-top:18px;
+    }
+    @media (max-width: 1000px){
+      .grid{grid-template-columns:1fr}
+    }
+
+    .card{
+      background: linear-gradient(180deg, rgba(18,40,68,.60), rgba(15,26,46,.40));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding:18px 18px 16px;
+    }
+    .card h2{margin:0 0 10px; font-size: 18px; letter-spacing:-.01em}
+    .card h3{margin:14px 0 8px; font-size: 15px; color: var(--text)}
+    .card p{margin:8px 0; color:var(--muted)}
+    .muted{color:var(--muted)}
+    .small{font-size:13px}
+
+    .toc{
+      position:sticky;
+      top:16px;
+      padding:16px;
+    }
+    @media (max-width: 1000px){
+      .toc{position:relative; top:auto}
+    }
+    .toc h2{font-size:16px}
+    .toc a{
+      display:block;
+      padding:9px 10px;
+      margin:6px 0;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.08);
+      background: rgba(15,31,53,.38);
+      color: var(--muted);
+      font-size:13px;
+    }
+    .toc a:hover{
+      background: rgba(83,227,194,.08);
+      border-color: rgba(83,227,194,.25);
+      color: var(--text);
+      text-decoration:none;
+    }
+
+    /* Highlights */
+    .callout{
+      border-left: 4px solid var(--accent);
+      padding:12px 12px;
+      background: rgba(83,227,194,.08);
+      border-radius: 14px;
+      border: 1px solid rgba(83,227,194,.18);
+      color: var(--muted);
+      margin: 12px 0;
+    }
+    .callout strong{color:var(--text)}
+    .bad{
+      border-left-color: var(--danger);
+      background: rgba(255,107,107,.08);
+      border-color: rgba(255,107,107,.18);
+    }
+
+    /* Lists */
+    ul{margin:8px 0 8px 18px; color:var(--muted)}
+    li{margin:6px 0}
+
+    /* Table */
+    .tablewrap{overflow:auto; border-radius:16px; border:1px solid var(--border); margin-top:10px}
+    table{width:100%; border-collapse:collapse; min-width:820px; background: rgba(15,26,46,.35)}
+    th,td{padding:12px 12px; border-bottom:1px solid rgba(255,255,255,.06); vertical-align:top}
+    th{
+      text-align:left;
+      font-size:12px;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+      color:var(--muted2);
+      background: rgba(18,40,68,.45);
+      position:sticky;
+      top:0;
+      backdrop-filter: blur(8px);
+    }
+    td{color:var(--muted); font-size:13px}
+    .tag{
+      display:inline-block;
+      font-family:var(--mono);
+      font-size:12px;
+      color:var(--text);
+      padding:3px 8px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(18,40,68,.55);
+      margin-right:6px;
+      white-space:nowrap;
+    }
+    .tag.ok{border-color: rgba(124,255,178,.28); background: rgba(124,255,178,.10)}
+    .tag.warn{border-color: rgba(255,204,102,.28); background: rgba(255,204,102,.10)}
+    .tag.dng{border-color: rgba(255,107,107,.28); background: rgba(255,107,107,.10)}
+
+    /* Code blocks */
+    pre{
+      margin:10px 0;
+      padding:14px 14px;
+      border-radius:16px;
+      background: rgba(10,16,28,.75);
+      border: 1px solid rgba(255,255,255,.10);
+      overflow:auto;
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,.12);
+    }
+    code{font-family:var(--mono); font-size:12.5px; color:#dbe7ff}
+
+    /* Workflow blocks */
+    .flow{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:12px;
+      margin-top:10px;
+    }
+    @media (max-width: 900px){
+      .flow{grid-template-columns:1fr}
+    }
+    .step{
+      padding:14px;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(15,31,53,.38);
+    }
+    .step .n{
+      font-family:var(--mono);
+      color:var(--accent);
+      letter-spacing:.08em;
+      font-size:12px;
+      text-transform:uppercase;
+    }
+    .step h4{margin:6px 0 6px; font-size:14px}
+    .step p{margin:0; color:var(--muted); font-size:13px}
+
+    /* Footer */
+    footer{
+      margin-top:18px;
+      padding:18px;
+      border-radius: var(--radius);
+      border:1px solid var(--border);
+      background: rgba(15,26,46,.35);
+      color: var(--muted2);
+      font-size: 12.5px;
+    }
+
+    /* Print */
+    @media print{
+      body{background:white; color:#111}
+      header,.card,.toc,footer{box-shadow:none; background:white; border:1px solid #ddd}
+      a{color:#0a4}
+      .tag{border:1px solid #bbb; background:#f7f7f7; color:#111}
+      pre{background:#f7f7f7; border:1px solid #ddd}
+      .callout{background:#f3fffb}
+      .bad{background:#fff3f3}
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div class="hero">
+        <div>
+          <div class="kicker">Dossier · Ciberseguridad · Marco de referencia</div>
+          <h1>MITRE: qué es, ATT&amp;CK y usos principales</h1>
+          <p class="subtitle">
+            MITRE no es “una herramienta” única: es una <strong>organización</strong> y, en ciberseguridad,
+            el término suele referirse a sus <strong>bases de conocimiento</strong> como <strong>MITRE ATT&amp;CK</strong>,
+            usadas para describir y analizar el comportamiento de atacantes (TTPs).
+          </p>
+          <div class="pillrow">
+            <span class="pill"><span class="dot a"></span> Lenguaje común (SOC / IR / Red Team)</span>
+            <span class="pill"><span class="dot b"></span> Detección, hunting y cobertura</span>
+            <span class="pill"><span class="dot c"></span> Reporting y mejora continua</span>
+          </div>
+        </div>
+
+        <div class="card" style="position:relative;">
+          <h2>En una frase</h2>
+          <p class="muted">
+            <strong>ATT&amp;CK</strong> organiza el “qué” (tácticas) y el “cómo” (técnicas/subtécnicas)
+            de los adversarios, para <strong>medir</strong>, <strong>diseñar</strong> y <strong>mejorar</strong>
+            defensas de forma objetiva.
+          </p>
+          <div class="callout small">
+            <strong>Idea clave:</strong> MITRE ATT&amp;CK no sustituye a un SIEM/EDR. Se usa para
+            <strong>mapear</strong> y <strong>estructurar</strong> detecciones y respuestas.
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="grid">
+      <main>
+        <section id="que-es" class="card">
+          <h2>1) ¿Qué es MITRE?</h2>
+          <p>
+            <strong>MITRE</strong> (MITRE Corporation) es una organización sin ánimo de lucro que colabora con
+            organismos públicos y privados en proyectos de ingeniería, seguridad y tecnología. En el ámbito
+            de la ciberseguridad, MITRE mantiene varias <strong>bases de conocimiento</strong> y <strong>estándares</strong>
+            muy usados por SOCs, analistas forenses, blue teams y red teams.
+          </p>
+
+          <div class="callout">
+            <strong>Importante:</strong> cuando alguien dice “lo he mapeado a MITRE”, normalmente está hablando de
+            <strong>MITRE ATT&amp;CK</strong> (matriz de tácticas y técnicas).
+          </div>
+        </section>
+
+        <section id="attack" class="card">
+          <h2>2) MITRE ATT&amp;CK: estructura y conceptos</h2>
+          <p>
+            <strong>MITRE ATT&amp;CK</strong> es una base de conocimiento pública que documenta <strong>patrones de comportamiento</strong>
+            observados en ataques reales. Se centra en <strong>TTPs</strong>:
+            <em>Tactics, Techniques &amp; Procedures</em> (tácticas, técnicas y procedimientos).
+          </p>
+
+          <h3>2.1 Tácticas, técnicas y subtécnicas</h3>
+          <ul>
+            <li><strong>Táctica</strong>: el objetivo del atacante en una fase (p. ej., <em>Initial Access</em>, <em>Persistence</em>, <em>Exfiltration</em>).</li>
+            <li><strong>Técnica (Txxxx)</strong>: el método general (p. ej., <em>Phishing</em>, <em>Command and Scripting Interpreter</em>).</li>
+            <li><strong>Subtécnica (Txxxx.xxx)</strong>: el detalle del método (p. ej., una variante concreta).</li>
+          </ul>
+
+          <h3>2.2 Matrices disponibles</h3>
+          <ul>
+            <li><strong>Enterprise</strong>: entornos Windows/Linux/macOS y también cloud.</li>
+            <li><strong>Mobile</strong>: iOS/Android.</li>
+            <li><strong>ICS</strong>: sistemas industriales (OT).</li>
+          </ul>
+
+          <div class="callout small">
+            <strong>Lectura rápida de la matriz:</strong> columnas = <strong>tácticas</strong>; tarjetas dentro de cada columna = <strong>técnicas</strong>.
+            Las subtécnicas se despliegan desde una técnica (según vista/configuración).
+          </div>
+        </section>
+
+        <section id="otros-proyectos" class="card">
+          <h2>3) Otros “MITRE” muy usados (además de ATT&amp;CK)</h2>
+          <p>
+            Aunque ATT&amp;CK es lo más popular para SOC/IR, MITRE mantiene otros recursos clave:
+          </p>
+
+          <div class="flow">
+            <div class="step">
+              <div class="n">CVE</div>
+              <h4>Vulnerabilidades</h4>
+              <p>Identificadores estándar (ej. <span class="tag">CVE-2025-XXXX</span>) para catalogar vulnerabilidades.</p>
+            </div>
+            <div class="step">
+              <div class="n">CWE</div>
+              <h4>Debilidades</h4>
+              <p>Clasificación de fallos de diseño/código (ej. inyección, validación insuficiente, etc.).</p>
+            </div>
+            <div class="step">
+              <div class="n">D3FEND</div>
+              <h4>Defensa</h4>
+              <p>Taxonomía defensiva: contramedidas y enfoques para mitigar técnicas.</p>
+            </div>
+          </div>
+
+          <div class="callout small">
+            <strong>Cómo encajan:</strong> CVE/CWE se usan más para <em>gestión de vulnerabilidades</em> y desarrollo seguro,
+            mientras que ATT&amp;CK se centra en <em>comportamiento del adversario</em> y detección/operaciones.
+          </div>
+        </section>
+
+        <section id="usos" class="card">
+          <h2>4) Usos principales de MITRE ATT&amp;CK</h2>
+
+          <h3>4.1 Lenguaje común y comunicación técnica</h3>
+          <p>
+            ATT&amp;CK permite describir incidentes y hallazgos con un vocabulario estándar:
+            “Hemos observado <span class="tag">T1059</span> (ejecución mediante intérpretes) y señales de <span class="tag">Credential Access</span>”.
+            Esto reduce ambigüedad entre equipos (SOC, IR, red team, management).
+          </p>
+
+          <h3>4.2 Diseño de detecciones (SIEM/EDR) y mapeo de reglas</h3>
+          <p>
+            Un uso muy habitual es mapear cada alerta a una técnica, para saber:
+            qué cubres, qué te falta y dónde invertir primero.
+          </p>
+          <div class="callout">
+            <strong>Objetivo práctico:</strong> convertir alertas sueltas en una <strong>cobertura medible</strong> por tácticas/técnicas.
+          </div>
+
+          <h3>4.3 Threat Hunting (caza de amenazas)</h3>
+          <p>
+            En lugar de buscar “cosas raras” sin foco, se plantean hunts por técnica o táctica:
+            <em>“Vamos a buscar indicios de Credential Dumping y movimientos laterales”</em>.
+          </p>
+
+          <h3>4.4 Respuesta a incidentes y forense</h3>
+          <p>
+            Permite reconstruir el ataque como una secuencia de TTPs:
+            <strong>entrada</strong> → <strong>ejecución</strong> → <strong>persistencia</strong> → <strong>escalada</strong> → <strong>movimiento lateral</strong> → <strong>exfiltración</strong>.
+            Esto ayuda a priorizar contención y erradicación.
+          </p>
+
+          <h3>4.5 Purple Team / Emulación de adversarios</h3>
+          <p>
+            Se usa para simular técnicas reales y validar defensas: el red team ejecuta una técnica y el blue team comprueba
+            si detecta y responde correctamente. Así se mejora con un ciclo de feedback.
+          </p>
+
+          <h3>4.6 Reporting, métricas y mejora continua</h3>
+          <p>
+            ATT&amp;CK facilita informes con métricas claras:
+            cobertura por táctica, tiempos de detección, calidad de alertas, gaps de telemetría, etc.
+          </p>
+
+          <div class="callout bad">
+            <strong>Error común:</strong> “Tener etiquetas MITRE” sin que exista telemetría, validación o pruebas.
+            El mapeo sin verificación puede dar <strong>falsa sensación de cobertura</strong>.
+          </div>
+        </section>
+
+        <section id="ejemplos" class="card">
+          <h2>5) Ejemplos prácticos: del evento a la técnica</h2>
+          <p>
+            A continuación tienes un ejemplo didáctico de cómo se relaciona una observación con ATT&amp;CK.
+            (Los IDs exactos pueden variar según la técnica/subtécnica elegida: lo importante es el enfoque).
+          </p>
+
+          <h3>5.1 Ejemplo 1: ejecución sospechosa por PowerShell</h3>
+          <pre><code># Ejemplo de telemetría (simplificada)
+Proceso: powershell.exe
+Parámetros: -NoP -W Hidden -Enc &lt;base64&gt;
+Padre: winword.exe
+Usuario: j.doe
+Host: PC-VENTAS-07</code></pre>
+          <p>
+            Posible lectura ATT&amp;CK:
+          </p>
+          <ul>
+            <li><strong>Táctica</strong>: Execution (Ejecución).</li>
+            <li><strong>Técnica</strong>: Command and Scripting Interpreter (<span class="tag">T1059</span>) y/o su subtécnica de PowerShell.</li>
+            <li><strong>Contexto</strong>: si el padre es Word, puede encajar con phishing/macro y <em>Initial Access</em>.</li>
+          </ul>
+
+          <h3>5.2 Ejemplo 2: indicios de robo de credenciales</h3>
+          <pre><code># Señales típicas
+- Acceso a memoria de LSASS / eventos de acceso a credenciales
+- Herramienta tipo "procdump" apuntando a lsass.exe
+- Conexiones a DC posteriores con autenticaciones anómalas</code></pre>
+          <p>
+            Posible lectura ATT&amp;CK:
+          </p>
+          <ul>
+            <li><strong>Táctica</strong>: Credential Access.</li>
+            <li><strong>Técnica</strong>: técnicas relacionadas con obtención de credenciales (ej. dumping de credenciales).</li>
+            <li><strong>Acción defensiva</strong>: aislar host, rotar credenciales críticas, revisar accesos laterales.</li>
+          </ul>
+        </section>
+
+        <section id="tabla" class="card">
+          <h2>6) Mini “cheat sheet” de técnicas típicas (orientativa)</h2>
+          <p class="small">
+            Esta tabla es un ejemplo para tu dossier: relaciona tácticas frecuentes con técnicas comunes, señales y fuentes de datos.
+            Ajusta el mapeo exacto (IDs/subtécnicas) según tu caso y herramienta (Wazuh, Splunk, Elastic, Sentinel, EDR, etc.).
+          </p>
+
+          <div class="tablewrap" role="region" aria-label="Tabla de técnicas MITRE ATT&CK">
+            <table>
+              <thead>
+                <tr>
+                  <th>Táctica (objetivo)</th>
+                  <th>Técnica</th>
+                  <th>Señales / evidencias típicas</th>
+                  <th>Fuentes de datos (ejemplos)</th>
+                  <th>Idea de detección</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="tag">Initial Access</span></td>
+                  <td><span class="tag">Phishing</span></td>
+                  <td>Adjuntos sospechosos, URLs maliciosas, usuario abre documento con macro.</td>
+                  <td>Gateway de correo, proxy/DNS, EDR (parent-child), logs Office.</td>
+                  <td>Correlacionar “archivo ofimático” → “proceso script/PowerShell” en &lt; 5 min.</td>
+                </tr>
+                <tr>
+                  <td><span class="tag">Execution</span></td>
+                  <td><span class="tag">T1059</span> Command &amp; Scripting Interpreter</td>
+                  <td>Uso de PowerShell/cmd/bash con flags de evasión, base64, ventanas ocultas.</td>
+                  <td>EDR, Sysmon, auditd, historial shell.</td>
+                  <td>Alertar por <span class="tag warn">-Enc</span>, <span class="tag warn">-NoP</span>, <span class="tag warn">Hidden</span> + proceso padre inusual.</td>
+                </tr>
+                <tr>
+                  <td><span class="tag">Persistence</span></td>
+                  <td><span class="tag">Run Keys / Startup</span></td>
+                  <td>Nuevas claves de inicio, tareas programadas, servicios creados.</td>
+                  <td>Registro Windows, Task Scheduler, systemd/cron en Linux.</td>
+                  <td>Detectar creación/modificación de entradas de arranque por procesos no firmados.</td>
+                </tr>
+                <tr>
+                  <td><span class="tag">Privilege Escalation</span></td>
+                  <td><span class="tag">Exploitation</span> / <span class="tag">Sudo abuse</span></td>
+                  <td>Exploits locales, binarios con permisos, uso anómalo de sudo.</td>
+                  <td>EDR, audit logs, syslog.</td>
+                  <td>Alertas por cambios de privilegio + ejecución de binarios no habituales.</td>
+                </tr>
+                <tr>
+                  <td><span class="tag">Defense Evasion</span></td>
+                  <td><span class="tag">Obfuscated/Encoded</span></td>
+                  <td>Comandos ofuscados, base64, cadenas raras, living-off-the-land.</td>
+                  <td>EDR, Sysmon, proxy, CLI logs.</td>
+                  <td>Heurísticas: alta entropía, longitudes anómalas, patrones de encoding.</td>
+                </tr>
+                <tr>
+                  <td><span class="tag">Credential Access</span></td>
+                  <td><span class="tag">Credential Dumping</span></td>
+                  <td>Acceso a LSASS, volcado de memoria, herramientas post-exploit.</td>
+                  <td>EDR, eventos de seguridad, Sysmon (acceso a procesos).</td>
+                  <td>Bloquear/alertar por dumps a lsass.exe y binarios de volcado no autorizados.</td>
+                </tr>
+                <tr>
+                  <td><span class="tag">Lateral Movement</span></td>
+                  <td><span class="tag">Remote Services</span></td>
+                  <td>RDP/SMB/WMI/SSH anómalos, picos de autenticación, salto entre hosts.</td>
+                  <td>Logs de autenticación, firewall, EDR, Windows event logs.</td>
+                  <td>Reglas de “rare peer”: host que contacta muchos equipos en poco tiempo.</td>
+                </tr>
+                <tr>
+                  <td><span class="tag">Command &amp; Control</span></td>
+                  <td><span class="tag">C2 Channel</span></td>
+                  <td>Beacons periódicos, dominios nuevos, JA3/huellas TLS raras.</td>
+                  <td>DNS, proxy, NetFlow, EDR.</td>
+                  <td>Detectar periodicidad + reputación + dominios recién registrados.</td>
+                </tr>
+                <tr>
+                  <td><span class="tag">Exfiltration</span></td>
+                  <td><span class="tag">Exfiltration Over Web</span></td>
+                  <td>Subidas masivas, compresión previa, tráfico inusual a cloud/storage.</td>
+                  <td>Proxy, DLP, logs cloud, EDR.</td>
+                  <td>Umbrales por volumen + tipo de archivo + destino no habitual.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="workflow" class="card">
+          <h2>7) Flujo recomendado en un SOC usando ATT&amp;CK</h2>
+          <p>
+            Un modo profesional de usar MITRE ATT&amp;CK es integrarlo en un ciclo continuo:
+            <strong>detección → validación → cobertura → mejora</strong>.
+          </p>
+
+          <div class="flow">
+            <div class="step">
+              <div class="n">Paso 1</div>
+              <h4>Inventario de telemetría</h4>
+              <p>¿Qué ves? EDR, Sysmon, firewall, DNS, proxy, AD, cloud, etc.</p>
+            </div>
+            <div class="step">
+              <div class="n">Paso 2</div>
+              <h4>Mapeo de reglas</h4>
+              <p>Asigna cada regla/alerta a una técnica ATT&amp;CK (con justificación).</p>
+            </div>
+            <div class="step">
+              <div class="n">Paso 3</div>
+              <h4>Validación</h4>
+              <p>Pruebas/purple team: ejecuta TTPs controladas y verifica detección.</p>
+            </div>
+            <div class="step">
+              <div class="n">Paso 4</div>
+              <h4>Gaps de cobertura</h4>
+              <p>Identifica tácticas críticas sin detecciones o sin fuentes de datos.</p>
+            </div>
+            <div class="step">
+              <div class="n">Paso 5</div>
+              <h4>Mejoras priorizadas</h4>
+              <p>Primero: Initial Access, Credential Access, Lateral Movement y C2.</p>
+            </div>
+            <div class="step">
+              <div class="n">Paso 6</div>
+              <h4>Reporting</h4>
+              <p>Cuantifica cobertura y calidad (FP/FN, MTTD/MTTR, casos verificados).</p>
+            </div>
+          </div>
+
+          <div class="callout small">
+            <strong>Consejo:</strong> el mapeo es útil cuando está respaldado por <strong>evidencia</strong> (logs) y
+            <strong>pruebas</strong> (validación), no solo por etiquetas.
+          </div>
+        </section>
+
+        <section id="buenas-practicas" class="card">
+          <h2>8) Buenas prácticas y errores frecuentes</h2>
+
+          <h3>Buenas prácticas</h3>
+          <ul>
+            <li><strong>Mapeo con evidencia</strong>: cada técnica se justifica con eventos concretos y fuentes de datos.</li>
+            <li><strong>Granularidad adecuada</strong>: técnica vs. subtécnica según el nivel de detalle disponible.</li>
+            <li><strong>Validación periódica</strong>: pruebas regulares para evitar “cobertura fantasma”.</li>
+            <li><strong>Priorización por riesgo</strong>: primero técnicas más relevantes para tu entorno (AD, cloud, endpoints, OT...).</li>
+            <li><strong>Documentación consistente</strong>: plantillas de incidentes con tácticas/técnicas y líneas temporales.</li>
+          </ul>
+
+          <h3>Errores frecuentes</h3>
+          <ul>
+            <li>Etiquetar todo como ATT&amp;CK sin comprobar si realmente se detecta.</li>
+            <li>Confundir CVEs (vulnerabilidades) con técnicas (comportamientos).</li>
+            <li>Ignorar el contexto: una técnica puede ser legítima (admin) o maliciosa (abuso).</li>
+            <li>No medir calidad: cobertura sin métricas de falsos positivos/falsos negativos.</li>
+          </ul>
+        </section>
+
+        <section id="glosario" class="card">
+          <h2>9) Glosario rápido</h2>
+          <ul>
+            <li><strong>TTPs</strong>: tácticas, técnicas y procedimientos del adversario.</li>
+            <li><strong>Coverage (cobertura)</strong>: técnicas/tácticas que tu SOC detecta o mitiga.</li>
+            <li><strong>EDR</strong>: Endpoint Detection &amp; Response (telemetría y respuesta en endpoints).</li>
+            <li><strong>SIEM</strong>: agregación/correlación de logs y alertas.</li>
+            <li><strong>Purple Team</strong>: colaboración red+blue para probar y mejorar detección.</li>
+            <li><strong>MTTD/MTTR</strong>: tiempo medio de detección / respuesta.</li>
+          </ul>
+        </section>
+
+        <section id="referencias" class="card">
+          <h2>10) Referencias (oficiales)</h2>
+          <p class="small muted">
+            Puedes incluir estos enlaces en tu dossier como fuentes primarias:
+          </p>
+          <ul class="small">
+            <li>MITRE ATT&amp;CK: <a href="https://attack.mitre.org/" target="_blank" rel="noopener">attack.mitre.org</a></li>
+            <li>MITRE (organización): <a href="https://www.mitre.org/" target="_blank" rel="noopener">mitre.org</a></li>
+            <li>CVE Program: <a href="https://www.cve.org/" target="_blank" rel="noopener">cve.org</a></li>
+            <li>CWE: <a href="https://cwe.mitre.org/" target="_blank" rel="noopener">cwe.mitre.org</a></li>
+            <li>MITRE D3FEND: <a href="https://d3fend.mitre.org/" target="_blank" rel="noopener">d3fend.mitre.org</a></li>
+          </ul>
+        </section>
+      </main>
+
+      <aside class="card toc" aria-label="Tabla de contenidos">
+        <h2>Contenido</h2>
+        <a href="#que-es">1) ¿Qué es MITRE?</a>
+        <a href="#attack">2) MITRE ATT&amp;CK: estructura</a>
+        <a href="#otros-proyectos">3) Otros proyectos MITRE (CVE, CWE, D3FEND)</a>
+        <a href="#usos">4) Usos principales</a>
+        <a href="#ejemplos">5) Ejemplos prácticos</a>
+        <a href="#tabla">6) Cheat sheet de técnicas</a>
+        <a href="#workflow">7) Flujo recomendado SOC</a>
+        <a href="#buenas-practicas">8) Buenas prácticas y errores</a>
+        <a href="#glosario">9) Glosario</a>
+        <a href="#referencias">10) Referencias</a>
+
+        <div class="callout small" style="margin-top:14px;">
+          <strong>Tip para tu máster:</strong> añade un apartado final con un <em>caso real</em> de tu laboratorio (Wazuh/Splunk),
+          mapeando 3–5 alertas a técnicas y justificándolo con logs.
+        </div>
+      </aside>
+    </div>
+
+    <footer>
+      <strong>Documento:</strong> MITRE en Ciberseguridad (ATT&amp;CK y usos principales) ·
+      
+     
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+    </footer>
+  </div>
+</body>
+</html>

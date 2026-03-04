@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía Profesional de Análisis de Puertos - Cheat Sheet Ciberseguridad</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #fdfdfd;
+            color: #1b1b1b;
+            padding: 20px;
+            max-width: 1200px;
+            margin: auto;
+        }
+        h1, h2 {
+            color: #003366;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background-color: #003366;
+            color: white;
+        }
+        pre, code {
+            background-color: #f0f0f0;
+            padding: 8px;
+            border-radius: 5px;
+            display: block;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+<h1>🔐 Guía Profesional de Análisis de Puertos</h1>
+
+<h2>📘 Tabla de Puertos Comunes y Especiales</h2>
+<table>
+    <thead>
+        <tr>
+            <th>Puerto</th>
+            <th>Protocolo</th>
+            <th>Servicio</th>
+            <th>Descripción / Observación</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr><td>20, 21</td><td>TCP</td><td>FTP</td><td>Transferencia de archivos</td></tr>
+        <tr><td>22</td><td>TCP</td><td>SSH</td><td>Acceso remoto seguro</td></tr>
+        <tr><td>23</td><td>TCP</td><td>Telnet</td><td>Obsoleto y vulnerable</td></tr>
+        <tr><td>25</td><td>TCP</td><td>SMTP</td><td>Correo electrónico (envío)</td></tr>
+        <tr><td>53</td><td>TCP/UDP</td><td>DNS</td><td>Traducción de dominios</td></tr>
+        <tr><td>67, 68</td><td>UDP</td><td>DHCP</td><td>Asignación IP automática</td></tr>
+        <tr><td>80</td><td>TCP</td><td>HTTP</td><td>Acceso web no cifrado</td></tr>
+        <tr><td>110</td><td>TCP</td><td>POP3</td><td>Correo (recepción)</td></tr>
+        <tr><td>143</td><td>TCP</td><td>IMAP</td><td>Correo (recepción moderna)</td></tr>
+        <tr><td>443</td><td>TCP</td><td>HTTPS</td><td>Acceso web cifrado</td></tr>
+        <tr><td>3306</td><td>TCP</td><td>MySQL</td><td>Base de datos</td></tr>
+        <tr><td>3389</td><td>TCP</td><td>RDP</td><td>Remote Desktop (Windows)</td></tr>
+        <tr><td>5900</td><td>TCP</td><td>VNC</td><td>Escritorio remoto gráfico</td></tr>
+        <tr><td>8080</td><td>TCP</td><td>HTTP-alt</td><td>HTTP alternativo</td></tr>
+        <tr><td>9090</td><td>TCP</td><td>Custom Web/API</td><td>Usado por Jenkins y otros</td></tr>
+        <tr><td>6004, 65123</td><td>TCP</td><td>Privado/Desconocido</td><td>Investigar con escaneo</td></tr>
+    </tbody>
+</table>
+
+<h2>🛠 Comprobación con Nmap</h2>
+<pre><code>nmap -sS -sV -p- -T4 IP_OBJETIVO
+nmap -A IP_OBJETIVO
+nmap --script vuln IP_OBJETIVO
+nmap -sV --script=banner IP_OBJETIVO</code></pre>
+
+<h2>🔎 Interpretación de Banners</h2>
+<pre><code>HTTP/1.1 200 OK
+Server: Apache/2.4.54 (Debian)</code></pre>
+<p>El banner revela el tipo de servidor y su versión, útil para buscar CVEs asociados.</p>
+
+<h2>🚩 Detección de Servicios Ocultos o Sospechosos</h2>
+<p>Utiliza escaneos detallados y accesos manuales:</p>
+<pre><code>curl http://IP_OBJETIVO:9090
+nc IP_OBJETIVO 6004</code></pre>
+<p>Observa mensajes de bienvenida, respuestas HTTP, encabezados inusuales.</p>
+
+<h2>💡 Consejos</h2>
+<ul>
+    <li>Verifica puertos por encima del 1024: suelen usarse para servicios personalizados.</li>
+    <li>Escanea también protocolos UDP con <code>-sU</code>.</li>
+    <li>Compara resultados entre <code>nmap</code>, <code>netcat</code> y navegador.</li>
+    <li>Identifica servicios por su comportamiento ante peticiones.</li>
+</ul>
+    <p> <strong>© 2025 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. </strong>
+
+
+</body>
+</html>

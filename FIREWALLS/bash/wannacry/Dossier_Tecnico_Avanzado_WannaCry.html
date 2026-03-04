@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dossier Técnico Avanzado – WannaCry</title>
+<style>
+body{font-family:Arial,Helvetica,sans-serif;margin:0;background:#0f172a;color:#e2e8f0;line-height:1.7}
+header{background:#111827;padding:40px;text-align:center}
+h1{margin:0;color:#22d3ee}
+h2{color:#fbbf24;margin-top:40px;border-bottom:1px solid #334155;padding-bottom:8px}
+h3{color:#38bdf8;margin-top:25px}
+section{padding:30px 60px}
+.card{background:#1e293b;padding:25px;margin:20px 0;border-radius:12px;box-shadow:0 0 15px rgba(0,0,0,0.4)}
+.code{background:#0b1120;padding:14px;border-radius:8px;font-family:monospace;color:#22d3ee;overflow-x:auto}
+ul,ol{margin-left:25px}
+strong{color:#f87171}
+.footer{text-align:center;padding:25px;background:#111827;color:#94a3b8;font-size:0.9em}
+</style>
+</head>
+<body>
+
+<header>
+<h1>WannaCry – Dossier Técnico Avanzado para Examen</h1>
+<p>Análisis profundo: explotación, cifrado, red, defensa y respuesta a incidentes</p>
+</header>
+
+<section>
+<h2>1. Contexto histórico y arquitectura real del ataque</h2>
+<div class="card">
+<p>WannaCry es un ransomware tipo worm que combina explotación remota automática + cifrado masivo. Fue especialmente devastador porque no dependía de phishing ni interacción del usuario.</p>
+<h3>Componentes principales:</h3>
+<ul>
+<li>Exploit EternalBlue (MS17-010)</li>
+<li>Backdoor DoublePulsar</li>
+<li>Payload ransomware</li>
+<li>Módulo de propagación lateral</li>
+<li>Kill switch check</li>
+</ul>
+</div>
+</section>
+
+<section>
+<h2>2. Explotación técnica – EternalBlue</h2>
+<div class="card">
+<h3>Vector:</h3>
+<ul>
+<li>Puerto 445/TCP</li>
+<li>Protocolo SMBv1</li>
+<li>Vulnerabilidad MS17-010</li>
+</ul>
+<h3>Secuencia simplificada:</h3>
+<ol>
+<li>Escaneo de red buscando 445 abierto.</li>
+<li>Envío de paquete SMB manipulado.</li>
+<li>Desbordamiento en srv.sys.</li>
+<li>Ejecución remota de código.</li>
+<li>Instalación de DoublePulsar.</li>
+<li>Inyección del ransomware.</li>
+</ol>
+<p><strong>Concepto clave:</strong> Puerto abierto ≠ vulnerable. Se necesita versión sin parche y SMBv1 activo.</p>
+</div>
+</section>
+
+<section>
+<h2>3. Cifrado – Funcionamiento criptográfico real</h2>
+<div class="card">
+<h3>Modelo híbrido:</h3>
+<ul>
+<li>AES-128 por archivo.</li>
+<li>Clave AES cifrada con RSA-2048.</li>
+</ul>
+<h3>Proceso:</h3>
+<ol>
+<li>Genera clave AES aleatoria.</li>
+<li>Cifra archivo original.</li>
+<li>Cifra clave AES con clave pública RSA.</li>
+<li>Elimina archivo original.</li>
+<li>Guarda archivo con extensión .WNCRY.</li>
+</ol>
+<p>Sin la clave privada RSA del atacante, la recuperación matemática es inviable.</p>
+</div>
+</section>
+
+<section>
+<h2>4. Kill Switch</h2>
+<div class="card">
+<p>Antes de iniciar el cifrado, el malware intentaba resolver un dominio específico.</p>
+<ul>
+<li>Si el dominio respondía → el malware se detenía.</li>
+<li>Fue un error de programación.</li>
+<li>Solo afectó a la primera variante.</li>
+</ul>
+</div>
+</section>
+
+<section>
+<h2>5. Indicadores de Compromiso (IOC)</h2>
+<div class="card">
+<ul>
+<li>Archivos con extensión .WNCRY</li>
+<li>Proceso @WanaDecryptor@.exe</li>
+<li>Servicio mssecsvc2.0</li>
+<li>Puerto 445 con actividad anómala</li>
+<li>Comando ejecutado: vssadmin delete shadows</li>
+</ul>
+</div>
+</section>
+
+<section>
+<h2>6. Análisis en laboratorio </h2>
+<div class="card">
+<h3>Escaneo básico:</h3>
+<div class="code">nmap -p 445 &lt;IP&gt;</div>
+<ul>
+<li>open → SMB activo</li>
+<li>filtered → firewall bloqueando</li>
+<li>closed → no superficie de ataque</li>
+</ul>
+<h3>Despues que se podria hacer:</h3>
+<ul>
+<li>Desactivó Firewall</li>
+<li>Desactivó Defender</li>
+<li>Posible activación manual de SMBv1</li>
+<li>Recreación artificial de entorno vulnerable</li>
+</ul>
+</div>
+</section>
+
+<section>
+<h2>7. Defensa en profundidad</h2>
+<div class="card">
+<ul>
+<li>Desactivar SMBv1 permanentemente</li>
+<li>Aplicar parches de seguridad</li>
+<li>Segmentación de red</li>
+<li>Bloquear 445 hacia internet</li>
+<li>Backups offline</li>
+<li>EDR y monitorización</li>
+</ul>
+</div>
+</section>
+
+<section>
+<h2>8. Preguntas típicas de examen</h2>
+<div class="card">
+<h3>¿Por qué WannaCry fue tan efectivo?</h3>
+<p>Porque combinó explotación automática + propagación lateral + cifrado fuerte.</p>
+<h3>¿Por qué Windows 11 no es vulnerable por defecto?</h3>
+<p>Porque SMBv1 está deshabilitado y MS17-010 está parcheado.</p>
+<h3>¿Existe desencriptador universal?</h3>
+<p>No, salvo casos muy concretos con errores criptográficos.</p>
+<h3>¿Qué harías ante una infección real?</h3>
+<ol>
+<li>Aislar máquina.</li>
+<li>No apagar inmediatamente (preservar evidencia).</li>
+<li>Analizar IOCs.</li>
+<li>Restaurar desde backup.</li>
+</ol>
+</div>
+</section>
+
+<section>
+<h2>9. Diferencia entre ejecución y explotación remota</h2>
+<div class="card">
+<p>Ejecutar el binario manualmente ≠ explotar vulnerabilidad.</p>
+<p>Explotación real implica ejecución remota sin interacción.</p>
+</div>
+</section>
+
+<section>
+<h2>10. Conceptos que debes dominar</h2>
+<div class="card">
+<ul>
+<li>SMBv1 vs SMBv2</li>
+<li>Puerto 445</li>
+<li>MS17-010</li>
+<li>EternalBlue</li>
+<li>DoublePulsar</li>
+<li>Cifrado híbrido</li>
+<li>Movimiento lateral</li>
+<li>Defensa en profundidad</li>
+</ul>
+</div>
+</section>
+
+<div class="footer">
+Material avanzado de estudio – Preparación examen ransomware
+
+<p>
+
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad.</p>
+</div>
+
+</body>
+</html>

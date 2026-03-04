@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ejemplos prácticos - Seguridad en Redes Wi-Fi (DD-WRT)</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #111;
+      color: #eee;
+      padding: 2rem;
+    }
+    h1, h2 {
+      color: #00e0ff;
+    }
+    pre {
+      background-color: #222;
+      padding: 1rem;
+      border-left: 4px solid #00e0ff;
+      overflow-x: auto;
+    }
+    img {
+      max-width: 100%;
+      margin: 1rem 0;
+      border: 1px solid #444;
+    }
+    section {
+      margin-bottom: 2.5rem;
+      border-left: 3px solid #00e0ff;
+      padding-left: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <h1>Ejemplos prácticos de configuración y análisis Wi-Fi con DD-WRT</h1>
+
+  <section>
+    <h2>1. Visualización de canales Wi-Fi</h2>
+    <p>En DD-WRT, accede a <strong>Status > Wireless > Site Survey</strong> para escanear redes:</p>
+    <img src="img/site-survey-ddwrt.png" alt="Site Survey en DD-WRT">
+    <p>Esto te permite ver el canal, RSSI y nombre de cada red.</p>
+  </section>
+
+  <section>
+    <h2>2. Comando <code>ipconfig</code> en Windows</h2>
+    <p>Para ver tu IP local y puerta de enlace:</p>
+    <pre>ipconfig</pre>
+    <p>Resultado esperado:</p>
+    <pre>
+Adaptador de LAN inalámbrica Wi-Fi:
+   Dirección IPv4. . . . . . . : 192.168.1.103
+   Máscara de subred  . . . . : 255.255.255.0
+   Puerta de enlace pred. . . : 192.168.1.1
+    </pre>
+  </section>
+
+  <section>
+    <h2>3. Ejemplo de configuración DNS en DD-WRT</h2>
+    <p>Para usar DNS de Cloudflare y Google, añade esto en Setup > Basic Setup:</p>
+    <pre>
+Static DNS 1: 1.1.1.1
+Static DNS 2: 8.8.8.8
+Static DNS 3: 9.9.9.9
+    </pre>
+    <p>Activa <strong>Ignore WAN DNS</strong> para que se apliquen estos valores.</p>
+  </section>
+
+  <section>
+    <h2>4. Script para escanear dispositivos en red (Windows)</h2>
+    <p>Un pequeño script en PowerShell para detectar dispositivos activos en tu red:</p>
+    <pre>
+1..254 | ForEach-Object {
+    $ip = "192.168.1.$_"
+    if (Test-Connection -ComputerName $ip -Count 1 -Quiet) {
+        Write-Output "$ip está activo"
+    }
+}
+    </pre>
+  </section>
+
+  <section>
+    <h2>5. Activar aislamiento de clientes (AP Isolation)</h2>
+    <p>Ideal para seguridad en redes de invitados:</p>
+    <img src="img/ap-isolation-ddwrt.png" alt="Activar AP Isolation">
+    <p>Ubicado en Wireless > Basic Settings > AP Isolation: <strong>Enable</strong></p>
+  </section>
+
+  <section>
+    <h2>6. Comprobar RSSI con herramienta externa</h2>
+    <p>Ejemplo con app <strong>WiFi Analyzer (Android)</strong>:</p>
+    <img src="img/wifi-analyzer-rssi.png" alt="Lectura de RSSI en app WiFi Analyzer">
+    <p>Visualiza el canal, intensidad de señal y congestión del espectro.</p>
+  </section>
+            <p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+
+
+</body>
+</html>

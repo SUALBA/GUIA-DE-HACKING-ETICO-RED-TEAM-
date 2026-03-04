@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Filtrado de Logs Masivos con Python en Ciberseguridad</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; margin: 40px; background-color: #fdfdfd; color: #1b1b1b; line-height: 1.7; }
+    h1, h2, h3 { color: #003153; }
+    code { background: #f4f4f4; padding: 2px 6px; border-radius: 4px; font-family: monospace; }
+    pre { background: #f4f4f4; padding: 10px; border-left: 4px solid #0096c7; overflow-x: auto; border-radius: 5px; }
+    .cybersec { background-color: #fffde7; padding: 15px; border-left: 5px solid #f9a825; margin-top: 20px; border-radius: 4px; }
+    section { margin-bottom: 50px; }
+  </style>
+</head>
+<body>
+  <h1>Filtrado de Logs Masivos con Python en Ciberseguridad</h1>
+  <p>Los logs masivos son una fuente crítica de información en ciberseguridad. Python permite automatizar el análisis y filtrado de estos archivos, extrayendo eventos relevantes, anomalías y patrones sospechosos.</p>
+
+  <section>
+    <h2>1. Carga de logs desde un archivo</h2>
+    <pre><code>with open("syslog.txt", "r") as archivo:
+    logs = archivo.readlines()
+print(f"Se han cargado {len(logs)} líneas de log")</code></pre>
+    <div class="cybersec">📥 Útil para tratar logs de firewalls, IDS, antivirus o SIEM.</div>
+  </section>
+
+  <section>
+    <h2>2. Filtrado por eventos críticos (palabras clave)</h2>
+    <pre><code>eventos_criticos = [linea for linea in logs if "FAILED LOGIN" in linea or "PORT SCAN" in linea]
+for e in eventos_criticos:
+    print(e)</code></pre>
+    <div class="cybersec">🚨 Detecta accesos fallidos o escaneos de red rápidamente.</div>
+  </section>
+
+  <section>
+    <h2>3. Extracción de IPs maliciosas</h2>
+    <pre><code>import re
+ips_sospechosas = []
+for linea in logs:
+    match = re.search(r"\d+\.\d+\.\d+\.\d+", linea)
+    if match and ("FAILED" in linea or "unauthorized" in linea):
+        ips_sospechosas.append(match.group())
+
+print("IPs sospechosas detectadas:", set(ips_sospechosas))</code></pre>
+    <div class="cybersec">🛡️ Permite generar listas negras de forma automatizada.</div>
+  </section>
+
+  <section>
+    <h2>4. Conteo de eventos por tipo</h2>
+    <pre><code>eventos = {"LOGIN FAILED": 0, "SCAN": 0, "ACCESS DENIED": 0}
+for linea in logs:
+    for clave in eventos:
+        if clave in linea:
+            eventos[clave] += 1
+
+for tipo, total in eventos.items():
+    print(f"{tipo}: {total} eventos")</code></pre>
+    <div class="cybersec">📊 Muy útil para reportes o dashboards de alertas de seguridad.</div>
+  </section>
+
+  <section>
+    <h2>5. Exclusión de eventos benignos (whitelist)</h2>
+    <pre><code>excluir = ["CRON", "Service Started", "Heartbeat"]
+logs_filtrados = [linea for linea in logs if not any(w in linea for w in excluir)]</code></pre>
+    <div class="cybersec">✅ Reduce el ruido en auditorías masivas y se enfoca en lo importante.</div>
+  </section>
+
+  <section>
+    <h2>6. Detección de actividad fuera de horario laboral</h2>
+    <pre><code>for linea in logs:
+    if "LOGIN" in linea:
+        hora = int(linea[11:13])  # suponiendo formato tipo "2023-01-01 23:45:12 LOGIN root"
+        if hora < 6 or hora > 20:
+            print(f"🔔 Login fuera de horario: {linea.strip()}")</code></pre>
+    <div class="cybersec">🔐 Detección de actividad anómala o de intrusiones nocturnas.</div>
+  </section>
+
+  <section>
+    <h2>7. Clasificación de logs por severidad</h2>
+    <pre><code>errores = []
+avisos = []
+for linea in logs:
+    if "ERROR" in linea:
+        errores.append(linea)
+    elif "WARNING" in linea:
+        avisos.append(linea)
+
+print(f"Errores: {len(errores)} | Avisos: {len(avisos)}")</code></pre>
+    <div class="cybersec">📂 Organización clara para priorizar acciones.</div>
+  </section>
+
+  <section>
+    <h2>8. Conclusión</h2>
+    <p>El filtrado automatizado de logs masivos con Python es una herramienta esencial tanto en Blue Team como en tareas de respuesta ante incidentes. Aumenta la velocidad, precisión y eficiencia del análisis forense y del monitoreo continuo.</p>
+  </section>
+   <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+</body>
+</html>

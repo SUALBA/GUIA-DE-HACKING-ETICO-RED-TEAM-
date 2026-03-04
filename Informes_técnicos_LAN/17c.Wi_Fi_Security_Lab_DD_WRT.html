@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wi-Fi Security Lab – DD-WRT</title>
+
+<style>
+
+body{
+font-family:Segoe UI,Arial;
+margin:0;
+background:#0b0f14;
+color:#e6edf3;
+}
+
+header{
+background:#111827;
+padding:25px;
+text-align:center;
+border-bottom:1px solid #30363d;
+}
+
+h1{
+color:#00e0ff;
+margin:0;
+}
+
+h2{
+color:#58a6ff;
+}
+
+.container{
+display:grid;
+grid-template-columns:250px 1fr;
+min-height:100vh;
+}
+
+.sidebar{
+background:#0d1117;
+border-right:1px solid #30363d;
+padding:20px;
+}
+
+.sidebar a{
+display:block;
+color:#c9d1d9;
+text-decoration:none;
+padding:10px;
+margin-bottom:5px;
+border-radius:6px;
+}
+
+.sidebar a:hover{
+background:#161b22;
+}
+
+.content{
+padding:30px;
+}
+
+.card{
+background:#111827;
+padding:25px;
+border-radius:10px;
+border:1px solid #30363d;
+margin-bottom:30px;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:15px;
+}
+
+th,td{
+padding:12px;
+border-bottom:1px solid #30363d;
+}
+
+th{
+background:#161b22;
+}
+
+pre{
+background:#161b22;
+padding:15px;
+border-left:4px solid #00e0ff;
+overflow-x:auto;
+}
+
+.diagram{
+background:#161b22;
+padding:20px;
+border-radius:10px;
+text-align:center;
+font-family:monospace;
+}
+
+.metric{
+display:flex;
+gap:20px;
+margin-top:15px;
+}
+
+.metric div{
+background:#161b22;
+padding:15px;
+border-radius:8px;
+flex:1;
+text-align:center;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+<h1>Wi-Fi Security Lab – DD-WRT</h1>
+<p>Laboratorio práctico de análisis y seguridad en redes inalámbricas</p>
+</header>
+
+<div class="container">
+
+<div class="sidebar">
+
+<a href="#arquitectura">Arquitectura</a>
+<a href="#seguridad">Seguridad Wi-Fi</a>
+<a href="#rssi">Análisis RSSI</a>
+<a href="#auditoria">Auditoría Wi-Fi</a>
+<a href="#comandos">Comandos de análisis</a>
+<a href="#soc">Checklist SOC</a>
+
+</div>
+
+<div class="content">
+
+<div class="card" id="arquitectura">
+
+<h2>Arquitectura del laboratorio Wi-Fi</h2>
+
+<div class="diagram">
+
+Internet  
+&nbsp;&nbsp;│  
+&nbsp;&nbsp;Router DD-WRT  
+&nbsp;&nbsp;│  
+───────────────  
+│         │  
+LAN     Wi-Fi Network  
+
+&nbsp;&nbsp;│  
+
+Laptop Kali Linux  
+Laptop Windows  
+Dispositivos IoT  
+
+</div>
+
+<p>
+El router con firmware DD-WRT actúa como punto central de la red,
+permitiendo analizar tráfico, gestionar seguridad y segmentar
+la red mediante VLAN o redes de invitados.
+</p>
+
+</div>
+
+<div class="card" id="seguridad">
+
+<h2>Configuración segura recomendada</h2>
+
+<table>
+
+<tr>
+<th>Parámetro</th>
+<th>Valor recomendado</th>
+</tr>
+
+<tr>
+<td>Encryption</td>
+<td>WPA2-AES o WPA3</td>
+</tr>
+
+<tr>
+<td>WPS</td>
+<td>Disabled</td>
+</tr>
+
+<tr>
+<td>SSID</td>
+<td>No usar el nombre del router</td>
+</tr>
+
+<tr>
+<td>Firmware</td>
+<td>Actualizado</td>
+</tr>
+
+<tr>
+<td>Guest Network</td>
+<td>Separada de la LAN</td>
+</tr>
+
+</table>
+
+</div>
+
+<div class="card" id="rssi">
+
+<h2>Análisis de señal RSSI</h2>
+
+<p>
+El RSSI (Received Signal Strength Indicator) permite medir
+la intensidad de señal de una red inalámbrica.
+</p>
+
+<table>
+
+<tr>
+<th>RSSI</th>
+<th>Calidad de señal</th>
+</tr>
+
+<tr>
+<td>-30 dBm</td>
+<td>Excelente</td>
+</tr>
+
+<tr>
+<td>-50 dBm</td>
+<td>Muy buena</td>
+</tr>
+
+<tr>
+<td>-70 dBm</td>
+<td>Aceptable</td>
+</tr>
+
+<tr>
+<td>-80 dBm</td>
+<td>Débil</td>
+</tr>
+
+<tr>
+<td>-90 dBm</td>
+<td>Muy mala</td>
+</tr>
+
+</table>
+
+</div>
+
+<div class="card" id="auditoria">
+
+<h2>Auditoría Wi-Fi en laboratorio</h2>
+
+<p>
+En un entorno de pruebas autorizado es posible analizar redes Wi-Fi
+para identificar configuraciones débiles o vulnerabilidades.
+</p>
+
+<ul>
+
+<li>Identificación de redes y canales</li>
+
+<li>Análisis de intensidad de señal</li>
+
+<li>Detección de puntos de acceso falsos</li>
+
+<li>Revisión de protocolos de cifrado</li>
+
+<li>Monitorización del tráfico</li>
+
+</ul>
+
+</div>
+
+<div class="card" id="comandos">
+
+<h2>Comandos útiles de análisis</h2>
+
+<h3>Escaneo de redes Wi-Fi</h3>
+
+<pre>
+iw dev wlan0 scan
+</pre>
+
+<h3>Información de interfaz inalámbrica</h3>
+
+<pre>
+iwconfig
+</pre>
+
+<h3>Ver dispositivos conectados al router</h3>
+
+<pre>
+arp -a
+</pre>
+
+<h3>Ver configuración IP</h3>
+
+<pre>
+ipconfig
+</pre>
+
+</div>
+
+<div class="card" id="soc">
+
+<h2>Checklist SOC – Seguridad Wi-Fi</h2>
+
+<div class="metric">
+
+<div>
+<h3>Encryption</h3>
+WPA2 / WPA3
+</div>
+
+<div>
+<h3>WPS</h3>
+Disabled
+</div>
+
+<div>
+<h3>Firmware</h3>
+Updated
+</div>
+
+<div>
+<h3>Guest Network</h3>
+Enabled
+</div>
+
+</div>
+
+<p>
+Este checklist permite evaluar rápidamente el estado de seguridad
+de una red inalámbrica dentro de un entorno doméstico o empresarial.
+</p>
+
+</div>
+
+</div>
+
+</div>
+           <p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+
+</body>
+</html>

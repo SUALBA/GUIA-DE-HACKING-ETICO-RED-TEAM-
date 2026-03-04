@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Análisis de Puertos y Servicios - Dossier de Ciberseguridad</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            color: #222;
+            max-width: 960px;
+            margin: auto;
+            padding: 20px;
+        }
+        h1, h2 {
+            color: #0d3c6e;
+        }
+        code {
+            background-color: #e9e9e9;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+        pre {
+            background-color: #eeeeee;
+            padding: 10px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+        ul {
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔎 Análisis de Puertos y Servicios</h1>
+
+    <section>
+        <h2>¿Por qué es importante analizar puertos?</h2>
+        <p>Conocer los puertos abiertos y los servicios que corren en ellos es crucial para identificar posibles vectores de ataque y priorizar acciones defensivas o de auditoría.</p>
+    </section>
+
+    <section>
+        <h2>Puertos comunes en bWAPP</h2>
+        <ul>
+            <li><strong>80</strong> - HTTP: acceso a la interfaz de bWAPP.</li>
+            <li><strong>443</strong> - HTTPS: si se configura un certificado SSL.</li>
+            <li><strong>3306</strong> - MySQL: base de datos de bWAPP.</li>
+            <li><strong>9090</strong> - Servicios alternativos web o API.</li>
+            <li><strong>6004, 65123</strong> - Posibles servicios no documentados (uso de escaneo manual).</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>Comprobación con Nmap</h2>
+        <pre><code>nmap -sS -sV -p- -T4 localhost</code></pre>
+        <p>Este escaneo identifica todos los puertos y los servicios asociados. Se recomienda usar también:</p>
+        <pre><code>nmap -sV --script=banner localhost</code></pre>
+    </section>
+
+    <section>
+        <h2>Interpretación del banner</h2>
+        <p>Cuando Nmap o netcat revelan un banner, puedes ver:</p>
+        <ul>
+            <li>Tipo de servicio (Apache, nginx, etc.)</li>
+            <li>Versión exacta (útil para CVEs)</li>
+            <li>Mensajes personalizados (pistas o configuraciones)</li>
+        </ul>
+        <p>Ejemplo:</p>
+        <pre><code>HTTP/1.1 200 OK
+Server: Apache/2.4.54 (Debian)</code></pre>
+    </section>
+
+    <section>
+        <h2>Identificación de servicios ocultos o sospechosos</h2>
+        <p>Algunos puertos pueden parecer inofensivos pero alojar:</p>
+        <ul>
+            <li>Backdoors</li>
+            <li>Aplicaciones personalizadas</li>
+            <li>Paneles de administración sin protección</li>
+        </ul>
+        <p>Verifica siempre mediante navegador o cURL:</p>
+        <pre><code>curl http://localhost:9090</code></pre>
+    </section>
+
+    <section>
+        <h2>Casos especiales</h2>
+        <ul>
+            <li><strong>Puerto 6004:</strong> podría tener una interfaz web obsoleta.</li>
+            <li><strong>Puerto 65123:</strong> usar scripts NSE para descubrir el servicio.</li>
+            <li><strong>9090:</strong> comúnmente usado por paneles o APIs (ej: Jenkins).</li>
+        </ul>
+    </section>
+        <p> <strong>© 2025 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. </strong>
+
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Tema 5: Estructuras de Control - Bucles en Python</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; margin: 40px; background-color: #fefefe; color: #1c1c1c; line-height: 1.7; }
+    h1, h2 { color: #003153; }
+    code { background: #f0f0f0; padding: 2px 5px; border-radius: 4px; font-family: monospace; }
+    pre { background: #f4f4f4; padding: 15px; border-left: 4px solid #0077b6; border-radius: 4px; overflow-x: auto; }
+    section { margin-bottom: 40px; }
+    .cybersec { background-color: #e0f7fa; padding: 15px; border-left: 5px solid #0288d1; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <h1>Tema 5: Estructuras de Control - Bucles en Python</h1>
+
+  <section>
+    <h2>5.1 Bucle <code>while</code></h2>
+    <p>Se ejecuta mientras la condición sea verdadera.</p>
+    <pre><code>contador = 0
+while contador < 3:
+    print("Intento", contador)
+    contador += 1
+    </code></pre>
+    <p>Útil cuando no sabemos cuántas veces necesitamos repetir.</p>
+  </section>
+
+  <section>
+    <h2>5.2 Bucle <code>for</code></h2>
+    <p>Se usa para recorrer secuencias (listas, cadenas, rangos, etc.).</p>
+    <pre><code>usuarios = ["admin", "invitado", "root"]
+for u in usuarios:
+    print("Analizando usuario:", u)
+    </code></pre>
+    <pre><code>for i in range(5):
+    print("Evento número", i)
+    </code></pre>
+  </section>
+
+  <section>
+    <h2>5.3 Control de bucles: <code>break</code>, <code>continue</code>, <code>else</code></h2>
+    <ul>
+      <li><code>break</code>: sale del bucle.</li>
+      <li><code>continue</code>: salta a la siguiente iteración.</li>
+      <li><code>else</code>: se ejecuta si el bucle finaliza sin <code>break</code>.</li>
+    </ul>
+    <pre><code>ips = ["192.168.1.1", "10.0.0.1", "8.8.8.8"]
+for ip in ips:
+    if ip == "10.0.0.1":
+        print("IP sospechosa detectada")
+        break
+    print("IP segura:", ip)
+else:
+    print("Todas las IPs son seguras")
+    </code></pre>
+  </section>
+
+  <section class="cybersec">
+    <h2>🔐 Aplicación en Ciberseguridad</h2>
+    <ul>
+      <li>Automatización de escaneos de red o listas de IPs.</li>
+      <li>Revisión masiva de registros en logs.</li>
+      <li>Procesamiento de diccionarios para ataques de fuerza bruta.</li>
+      <li>Exploración de puertos, usuarios, contraseñas.</li>
+    </ul>
+    <pre><code># Ejemplo de uso ofensivo:
+usuarios = ["admin", "user", "test"]
+for usuario in usuarios:
+    print(f"Probando acceso con usuario: {usuario}")
+    # Simulación de intento de login...
+    if usuario == "admin":
+        print("✅ Acceso conseguido con", usuario)
+        break
+    </code></pre>
+  </section>
+
+  <section>
+    <h2>5.4 Conclusión</h2>
+    <p>Los bucles son fundamentales para repetir tareas, analizar listas de objetivos o datos, y automatizar procesos repetitivos. En ciberseguridad, dominarlos permite construir scripts de análisis, exploración y defensa adaptativos.</p>
+  </section>
+ <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+</body>
+</html>

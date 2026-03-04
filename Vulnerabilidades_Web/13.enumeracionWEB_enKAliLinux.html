@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Chuleta — Enumeración Web en Kali Linux (Conceptos + Herramientas)</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --panel:#0f1a2e;
+      --panel2:#0b172b;
+      --text:#e7eefc;
+      --muted:#a8b6d3;
+      --accent:#4ef0c6;
+      --accent2:#7aa8ff;
+      --warn:#ffcc66;
+      --ok:#6cf0a3;
+      --bad:#ff6b6b;
+      --border:rgba(255,255,255,.08);
+      --shadow: 0 12px 30px rgba(0,0,0,.35);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:var(--sans); background:
+        radial-gradient(900px 500px at 15% -10%, rgba(78,240,198,.18), transparent 60%),
+        radial-gradient(700px 450px at 85% 0%, rgba(122,168,255,.16), transparent 55%),
+        var(--bg);
+      color:var(--text); line-height:1.55;
+    }
+    header{
+      padding:28px 18px 10px;
+      max-width:1100px; margin:0 auto;
+    }
+    .title{
+      display:flex; gap:14px; align-items:flex-start; flex-wrap:wrap;
+    }
+    .badge{
+      padding:6px 10px; border:1px solid var(--border); border-radius:999px;
+      color:var(--muted); background:rgba(255,255,255,.03); font-size:.88rem;
+    }
+    h1{margin:0; font-size:1.65rem; letter-spacing:.2px}
+    .subtitle{margin:10px 0 0; color:var(--muted); max-width:82ch}
+    .wrap{max-width:1100px; margin:0 auto; padding:12px 18px 40px}
+    nav{
+      display:flex; flex-wrap:wrap; gap:10px;
+      padding:12px; border:1px solid var(--border); border-radius:14px;
+      background:rgba(255,255,255,.03); box-shadow:var(--shadow);
+      position:sticky; top:10px; z-index:10;
+      backdrop-filter: blur(8px);
+    }
+    nav a{
+      color:var(--text); text-decoration:none; padding:8px 10px; border-radius:10px;
+      border:1px solid transparent;
+      background:rgba(255,255,255,.02);
+      font-size:.95rem;
+    }
+    nav a:hover{border-color:var(--border); background:rgba(255,255,255,.04)}
+    section{
+      border:1px solid var(--border); border-radius:16px;
+      background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.02));
+      box-shadow:var(--shadow);
+      padding:16px;
+      margin-top:16px;
+    }
+    .grid{
+      display:grid; grid-template-columns: 1fr 1fr; gap:16px;
+    }
+    @media (max-width: 980px){ .grid{grid-template-columns:1fr} nav{position:static} }
+    h2{margin:0 0 10px; font-size:1.18rem}
+    h3{margin:14px 0 8px; font-size:1.02rem; color:var(--accent2)}
+    p{margin:10px 0}
+    .muted{color:var(--muted)}
+    ul{margin:8px 0 8px 18px; padding:0}
+    li{margin:6px 0}
+    code, pre{
+      font-family:var(--mono);
+      background:rgba(0,0,0,.25);
+      border:1px solid var(--border);
+      border-radius:12px;
+    }
+    code{padding:2px 6px}
+    pre{padding:12px; overflow:auto; margin:10px 0}
+    .callout{
+      border-left:3px solid var(--accent);
+      padding:10px 12px; background:rgba(78,240,198,.08);
+      border-radius:12px; margin:10px 0;
+    }
+    .warn{
+      border-left:3px solid var(--warn);
+      background:rgba(255,204,102,.10);
+    }
+    table{
+      width:100%; border-collapse:separate; border-spacing:0;
+      margin-top:10px; overflow:hidden; border-radius:12px;
+      border:1px solid var(--border); background:rgba(255,255,255,.02);
+    }
+    th, td{
+      text-align:left; padding:10px 10px; border-bottom:1px solid var(--border);
+      vertical-align:top;
+    }
+    th{color:var(--muted); font-weight:600; background:rgba(255,255,255,.02)}
+    tr:last-child td{border-bottom:none}
+    .pill{
+      display:inline-block; padding:3px 8px; border-radius:999px;
+      border:1px solid var(--border); background:rgba(255,255,255,.03);
+      font-size:.84rem; color:var(--muted);
+    }
+    .tool-card{
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:12px;
+      background:rgba(255,255,255,.02);
+      margin-top:12px;
+    }
+    .tool-card h4{
+      margin:0 0 6px;
+      font-size:1rem;
+      display:flex;
+      gap:10px;
+      align-items:center;
+      flex-wrap:wrap;
+    }
+    .tag{
+      font-size:.82rem;
+      padding:2px 8px;
+      border:1px solid var(--border);
+      border-radius:999px;
+      color:var(--muted);
+      background:rgba(255,255,255,.03);
+    }
+    .kpi{
+      display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; margin-top:10px;
+    }
+    @media (max-width: 700px){ .kpi{grid-template-columns:1fr} }
+    .kpi > div{
+      padding:12px; border-radius:14px; border:1px solid var(--border);
+      background:rgba(255,255,255,.02);
+    }
+    .kpi strong{display:block; font-size:1.05rem}
+    .print{
+      margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;
+    }
+    button{
+      border:1px solid var(--border); background:rgba(255,255,255,.03);
+      color:var(--text); padding:10px 12px; border-radius:12px; cursor:pointer;
+      font-family:var(--sans);
+    }
+    button:hover{background:rgba(255,255,255,.05)}
+    footer{
+      max-width:1100px; margin:16px auto 40px; padding:0 18px; color:var(--muted);
+      font-size:.92rem;
+    }
+    @media print{
+      body{background:#fff; color:#111}
+      section, nav{box-shadow:none}
+      nav{display:none}
+      code, pre{background:#f6f6f6}
+      .badge, .pill, .tag{border-color:#ddd; color:#444}
+      .callout{background:#eefaf6}
+      .warn{background:#fff5e6}
+      button{display:none}
+    }
+  </style>
+</head>
+
+<body>
+<header>
+  <div class="title">
+    <h1>Enumeración Web en Kali — Qué es y qué herramientas usar (Burp, WhatWeb, ffuf, Gobuster, etc.)</h1>
+    <span class="badge">Uso exclusivo en entornos autorizados (lab/CTF/tu web)</span>
+    <span class="badge">Objetivo: conocer superficie de ataque, no “explotar”</span>
+  </div>
+  <p class="subtitle">
+    Documento para dossier/clase: explica qué significa <strong>enumerar</strong>, qué conceptos aparecen en la práctica
+    (rutas, parámetros, vhosts, subdominios, WAF, wordlists) y cómo encajan las herramientas más comunes de Kali.
+  </p>
+  <div class="print">
+    <button onclick="window.print()">Imprimir / Guardar en PDF</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav>
+    <a href="#que-es">Qué es enumerar</a>
+    <a href="#conceptos">Conceptos clave</a>
+    <a href="#herramientas">Herramientas (Kali)</a>
+    <a href="#flujo">Flujo recomendado</a>
+    <a href="#buenas">Buenas prácticas</a>
+    <a href="#plantilla">Plantilla de notas</a>
+  </nav>
+
+  <section id="que-es">
+    <h2>1) ¿Qué es “enumerar” una web?</h2>
+    <p>
+      <strong>Enumeración web</strong> es el proceso de <strong>descubrir y catalogar</strong> todo lo que un sitio expone:
+      páginas, endpoints, rutas ocultas, parámetros, servicios, tecnologías, configuraciones y comportamientos.
+      Es una fase clave porque te dice <em>“qué hay”</em>, <em>“cómo está montado”</em> y <em>“por dónde podría fallar”</em>.
+    </p>
+
+    <div class="kpi">
+      <div>
+        <strong>Qué buscamos</strong>
+        <span class="muted">Superficie: rutas, endpoints, parámetros, subdominios, versiones visibles, paneles.</span>
+      </div>
+      <div>
+        <strong>Cómo lo hacemos</strong>
+        <span class="muted">Combinando observación (manual) + herramientas (semi-automatizadas).</span>
+      </div>
+      <div>
+        <strong>Para qué sirve</strong>
+        <span class="muted">Orientar auditoría/pruebas: reduces ruido y aumentas aciertos.</span>
+      </div>
+    </div>
+
+    <div class="callout warn">
+      <strong>Importante:</strong> enumerar implica “tocar” el objetivo. Hazlo solo con permiso y dentro del alcance definido.
+      En clase/lab, controla velocidad y evita tirar el servicio.
+    </div>
+
+    <h3>Enumeración vs Reconocimiento</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Fase</th>
+          <th>Tipo</th>
+          <th>Ejemplos</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Reconocimiento</strong></td>
+          <td>Pasivo (idealmente)</td>
+          <td>Buscar tecnologías visibles, leer HTML, ver headers, OSINT (si aplica).</td>
+        </tr>
+        <tr>
+          <td><strong>Enumeración</strong></td>
+          <td>Activo (interactúas)</td>
+          <td>Descubrir rutas con wordlists, parámetros, vhosts, subdominios, endpoints de API.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="conceptos">
+    <h2>2) Conceptos clave de enumeración web (los que salen en prácticas)</h2>
+
+    <div class="grid">
+      <div class="tool-card">
+        <h4>Fingerprinting <span class="tag">tecnologías</span></h4>
+        <p class="muted">Identificar servidor, framework, CMS, librerías, WAF, etc.</p>
+        <ul>
+          <li>Pistas: headers, HTML, rutas de assets, cookies, respuestas.</li>
+          <li>Resultado: sabes “qué stack” probable hay detrás.</li>
+        </ul>
+      </div>
+
+      <div class="tool-card">
+        <h4>Forced browsing / Descubrimiento de rutas <span class="tag">dirs &amp; files</span></h4>
+        <p class="muted">Probar muchas rutas/archivos a partir de diccionarios (wordlists).</p>
+        <ul>
+          <li>Ej.: <code>/admin</code>, <code>/backup</code>, <code>/api</code>, <code>/uploads</code>…</li>
+          <li>Resultado: encuentras endpoints no enlazados desde la home.</li>
+        </ul>
+      </div>
+
+      <div class="tool-card">
+        <h4>Wordlists <span class="tag">diccionarios</span></h4>
+        <p class="muted">Listas de rutas, nombres comunes, parámetros, subdominios, etc.</p>
+        <ul>
+          <li>Pequeña: rápida, menos cobertura.</li>
+          <li>Grande: más cobertura, más ruido/tiempo.</li>
+        </ul>
+      </div>
+
+      <div class="tool-card">
+        <h4>Fuzzing (web) <span class="tag">descubrimiento</span></h4>
+        <p class="muted">Sustituir una parte de la request por múltiples valores para “ver qué responde”.</p>
+        <ul>
+          <li>Se usa para rutas, vhosts, parámetros, valores, etc.</li>
+          <li>Muy útil cuando no hay enlaces ni documentación.</li>
+        </ul>
+      </div>
+
+      <div class="tool-card">
+        <h4>Parámetros <span class="tag">GET / POST</span></h4>
+        <p class="muted">Campos que controlan la respuesta (búsquedas, filtros, IDs).</p>
+        <ul>
+          <li>GET: suelen verse en la URL (<code>?q=</code>).</li>
+          <li>POST: van en el cuerpo del request (no se ven en la URL).</li>
+        </ul>
+      </div>
+
+      <div class="tool-card">
+        <h4>Virtual Hosts (vhosts) <span class="tag">host header</span></h4>
+        <p class="muted">Múltiples “sitios” en la misma IP; depende del <code>Host</code>.</p>
+        <ul>
+          <li>El mismo servidor responde distinto según el nombre de host.</li>
+          <li>Puede “esconder” paneles o entornos (dev/stage).</li>
+        </ul>
+      </div>
+
+      <div class="tool-card">
+        <h4>Subdominios <span class="tag">DNS</span></h4>
+        <p class="muted">Ampliar superficie: <code>api.</code>, <code>dev.</code>, <code>admin.</code>, etc.</p>
+        <ul>
+          <li>Puede revelar APIs, paneles, staging, servicios antiguos.</li>
+        </ul>
+      </div>
+
+      <div class="tool-card">
+        <h4>WAF (Web Application Firewall) <span class="tag">protección</span></h4>
+        <p class="muted">Capa defensiva que filtra o bloquea patrones sospechosos.</p>
+        <ul>
+          <li>Se detecta por respuestas, headers, bloqueos (403), challenges, etc.</li>
+          <li>Importa para entender por qué ciertas requests fallan.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Interpretación de códigos HTTP (lo típico en enumeración)</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Significado práctico</th>
+          <th>Qué apuntas</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong style="color:var(--ok)">200 / 204</strong></td>
+          <td>Existe / respuesta válida</td>
+          <td>Ruta interesante, contenido, endpoints, parámetros posibles.</td>
+        </tr>
+        <tr>
+          <td><strong style="color:var(--accent2)">301 / 302</strong></td>
+          <td>Redirección</td>
+          <td>Destino, si manda a login o a otra ruta “real”.</td>
+        </tr>
+        <tr>
+          <td><strong style="color:var(--warn)">401 / 403</strong></td>
+          <td>Existe pero protegido</td>
+          <td>Muy valioso: indica panel o endpoint restringido.</td>
+        </tr>
+        <tr>
+          <td><strong style="color:var(--bad)">404</strong></td>
+          <td>No existe (o lo ocultan)</td>
+          <td>Normal en brute force, no pasa nada.</td>
+        </tr>
+        <tr>
+          <td><strong style="color:var(--bad)">500</strong></td>
+          <td>Fallo del servidor</td>
+          <td>Pista: input mal gestionado o excepción (anotar request exacto).</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout warn">
+      <strong>Falsos positivos:</strong> algunas webs devuelven “200” para todo con una página de error bonita.
+      En ese caso, compara tamaño/longitud de respuesta o contenido para distinguir lo real.
+    </div>
+  </section>
+
+  <section id="herramientas">
+    <h2>3) Herramientas “divertidas” en Kali para enumeración web (qué hacen y cuándo usarlas)</h2>
+
+    <div class="tool-card">
+      <h4>Burp Suite <span class="tag">proxy</span> <span class="tag">manual</span></h4>
+      <p><strong>Qué es:</strong> un proxy interceptador para ver y manipular requests/responses.</p>
+      <p><strong>Cuándo usar:</strong> cuando quieres entender la app “por dentro”: formularios, cookies, parámetros, flujos.</p>
+      <ul>
+        <li><span class="pill">Pros</span> súper visual e interactivo (ideal para clase y aprender).</li>
+        <li><span class="pill">Ojo</span> no es “automático”; es para investigar con cabeza.</li>
+      </ul>
+    </div>
+
+    <div class="tool-card">
+      <h4>WhatWeb <span class="tag">fingerprinting</span></h4>
+      <p><strong>Qué es:</strong> detecta tecnologías visibles (server, CMS, librerías) a partir de huellas.</p>
+      <p><strong>Cuándo usar:</strong> al inicio, para orientar el resto (extensiones, wordlists, rutas típicas).</p>
+      <ul>
+        <li><span class="pill">Pros</span> rápido para “situarte”.</li>
+        <li><span class="pill">Ojo</span> lo que diga es “indicio”; valida con headers/HTML si dudas.</li>
+      </ul>
+    </div>
+
+    <div class="tool-card">
+      <h4>wafw00f <span class="tag">WAF</span> <span class="tag">detección</span></h4>
+      <p><strong>Qué es:</strong> intenta identificar si hay WAF y de qué tipo.</p>
+      <p><strong>Cuándo usar:</strong> si ves bloqueos o comportamiento raro y quieres explicarlo/documentarlo.</p>
+      <ul>
+        <li><span class="pill">Pros</span> te da contexto defensivo.</li>
+        <li><span class="pill">Ojo</span> no siempre acierta; úsalo como señal adicional.</li>
+      </ul>
+    </div>
+
+    <div class="tool-card">
+      <h4>ffuf <span class="tag">fuzzing</span> <span class="tag">rápido</span></h4>
+      <p><strong>Qué es:</strong> fuzzing para rutas, vhosts y parámetros con mucha velocidad y filtros.</p>
+      <p><strong>Cuándo usar:</strong> para descubrir rutas/endpoints o nombres cuando no hay enlaces.</p>
+      <ul>
+        <li><span class="pill">Pros</span> flexible (filtrar por código, tamaño, palabras, etc.).</li>
+        <li><span class="pill">Ojo</span> ajusta velocidad en labs compartidos para no saturar.</li>
+      </ul>
+    </div>
+
+    <div class="tool-card">
+      <h4>feroxbuster <span class="tag">forced browsing</span> <span class="tag">recursivo</span></h4>
+      <p><strong>Qué es:</strong> fuerza bruta de rutas con recursividad (entra en carpetas encontradas).</p>
+      <p><strong>Cuándo usar:</strong> cuando quieres mapear estructura de directorios de forma rápida.</p>
+      <ul>
+        <li><span class="pill">Pros</span> muy útil para sacar “árbol” de rutas.</li>
+        <li><span class="pill">Ojo</span> recursividad = más tráfico; controlar alcance.</li>
+      </ul>
+    </div>
+
+    <div class="tool-card">
+      <h4>gobuster <span class="tag">dirs/files</span> <span class="tag">DNS/VHOST</span></h4>
+      <p><strong>Qué es:</strong> herramienta clásica para descubrir directorios/archivos y también DNS/vhosts.</p>
+      <p><strong>Cuándo usar:</strong> cuando quieres algo simple, directo y fácil de explicar en clase.</p>
+      <ul>
+        <li><span class="pill">Pros</span> estable y muy usado en prácticas.</li>
+        <li><span class="pill">Ojo</span> requiere buen filtrado para evitar ruido/falsos positivos.</li>
+      </ul>
+    </div>
+
+    <div class="tool-card">
+      <h4>Arjun <span class="tag">parámetros</span></h4>
+      <p><strong>Qué es:</strong> ayuda a descubrir parámetros “interesantes” en endpoints (especialmente en requests web).</p>
+      <p><strong>Cuándo usar:</strong> cuando sospechas que una ruta tiene parámetros no documentados (filtros ocultos, IDs, etc.).</p>
+      <ul>
+        <li><span class="pill">Pros</span> útil para encontrar “controles” de la app.</li>
+        <li><span class="pill">Ojo</span> valida resultados con Burp/DevTools (no todo lo detectado será relevante).</li>
+      </ul>
+    </div>
+
+    <div class="tool-card">
+      <h4>Nikto <span class="tag">auditoría</span> <span class="tag">checks</span></h4>
+      <p><strong>Qué es:</strong> un escáner con comprobaciones conocidas de servidor/configuración.</p>
+      <p><strong>Cuándo usar:</strong> como “barrido” rápido para ver configuraciones llamativas.</p>
+      <ul>
+        <li><span class="pill">Pros</span> da pistas de hardening/misconfig.</li>
+        <li><span class="pill">Ojo</span> puede generar ruido; en labs compartidos, con calma.</li>
+      </ul>
+    </div>
+
+    <div class="tool-card">
+      <h4>Nuclei <span class="tag">templates</span> <span class="tag">detección</span></h4>
+      <p><strong>Qué es:</strong> motor de escaneo por plantillas (detecta cosas específicas según templates).</p>
+      <p><strong>Cuándo usar:</strong> cuando ya tienes un mapa del objetivo y quieres checks repetibles/documentables.</p>
+      <ul>
+        <li><span class="pill">Pros</span> automatizable y consistente.</li>
+        <li><span class="pill">Ojo</span> puede ser agresivo si no filtras; úsalo con control de alcance.</li>
+      </ul>
+    </div>
+
+    <div class="tool-card">
+      <h4>Sublist3r <span class="tag">subdominios</span> <span class="tag">OSINT</span></h4>
+      <p><strong>Qué es:</strong> herramienta de descubrimiento de subdominios basada en fuentes OSINT.</p>
+      <p><strong>Cuándo usar:</strong> si tu práctica incluye “superficie externa” (dominio real) o labs con subdominios.</p>
+      <ul>
+        <li><span class="pill">Pros</span> amplía superficie sin forzar tanto.</li>
+        <li><span class="pill">Ojo</span> no siempre ve todo; combínalo con otros métodos si procede.</li>
+      </ul>
+    </div>
+
+    <div class="tool-card">
+      <h4>dnsrecon <span class="tag">DNS</span> <span class="tag">enumeración</span></h4>
+      <p><strong>Qué es:</strong> enumeración de DNS (registros, posibles subdominios, info de zona según contexto).</p>
+      <p><strong>Cuándo usar:</strong> cuando el objetivo incluye el dominio y su infraestructura DNS.</p>
+      <ul>
+        <li><span class="pill">Pros</span> aporta contexto de infraestructura.</li>
+        <li><span class="pill">Ojo</span> depende del entorno: en labs internos quizá no aplique.</li>
+      </ul>
+    </div>
+
+    <div class="tool-card">
+      <h4>SecLists / wordlists <span class="tag">diccionarios</span></h4>
+      <p><strong>Qué es:</strong> colección de listas para rutas, parámetros, subdominios, nombres comunes, etc.</p>
+      <p><strong>Cuándo usar:</strong> siempre que necesites una lista base fiable para descubrimiento.</p>
+      <ul>
+        <li><span class="pill">Pros</span> estándar de facto para prácticas.</li>
+        <li><span class="pill">Ojo</span> elige la lista adecuada al objetivo (no “la más grande” por defecto).</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="flujo">
+    <h2>4) Mini-flujo recomendado (sin liarte)</h2>
+    <p class="muted">Este flujo encaja con lo típico en clase: primero contexto, luego descubrimiento, luego validación manual.</p>
+
+    <ol>
+      <li><strong>Recon/Fingerprint:</strong> mirar HTML, headers, cookies, tecnologías (WhatWeb).</li>
+      <li><strong>WAF (si aplica):</strong> detectar si hay protecciones y anotar comportamiento (wafw00f).</li>
+      <li><strong>Descubrimiento:</strong> rutas/endpoints con wordlists (ffuf / feroxbuster / gobuster).</li>
+      <li><strong>Parámetros:</strong> identificar qué controla la app (Arjun + verificación manual).</li>
+      <li><strong>Validación:</strong> Burp Suite para entender requests/responses, reproducir y documentar.</li>
+      <li><strong>Checks extra:</strong> Nikto (misconfig) y Nuclei (templates) si entra en el alcance.</li>
+    </ol>
+
+    <div class="callout">
+      <strong>Idea clave:</strong> enumerar no es “tirar herramientas”. Es <em>hacer preguntas</em> y comprobarlas con evidencias:
+      request → respuesta → anotación → siguiente paso.
+    </div>
+  </section>
+
+  <section id="buenas">
+    <h2>5) Buenas prácticas (para que el profe te puntúe bien)</h2>
+    <ul>
+      <li><strong>Alcance claro:</strong> qué dominio/ruta/host está permitido y qué no.</li>
+      <li><strong>Impacto controlado:</strong> si la web va lenta, baja intensidad y evita recursividad agresiva.</li>
+      <li><strong>Evidencias:</strong> captura requests/responses (DevTools o Burp) y anota fechas/horas.</li>
+      <li><strong>Evita suposiciones:</strong> “parece X” ≠ “es X”. Valida con headers/indicadores.</li>
+      <li><strong>Explica el porqué:</strong> cada herramienta tiene un motivo (no por usar muchas, mejor).</li>
+    </ul>
+
+    <div class="callout warn">
+      <strong>Recordatorio:</strong> este documento describe conceptos. La “parte de explotación” o pruebas invasivas
+      deben hacerse solo cuando el entorno y el docente lo indiquen, y siempre con permiso.
+    </div>
+  </section>
+
+  <section id="plantilla">
+    <h2>6) Plantilla de notas para tu práctica (lista para pegar)</h2>
+    <pre><code>OBJETIVO / LAB:
+Fecha / Hora:
+URL base:
+Alcance permitido:
+
+1) Fingerprinting / Recon
+- Headers relevantes:
+- Cookies/sesión:
+- Tecnologías probables:
+- Observaciones del HTML:
+
+2) Descubrimiento de rutas (ffuf/feroxbuster/gobuster)
+- Wordlist usada:
+- Extensiones consideradas:
+- Rutas encontradas (200/301):
+- Rutas protegidas (401/403):
+- Posibles falsos positivos:
+
+3) Parámetros (manual + Arjun)
+- Endpoint(s) analizados:
+- Parámetros detectados:
+- Comportamiento al variar valores (cambios observables):
+
+4) Validación (Burp Suite)
+- Request(s) clave guardadas:
+- Evidencias (capturas, logs):
+- Próximos pasos propuestos:
+</code></pre>
+  </section>
+</div>
+
+<footer>
+  
+
+      <p> <strong>© 2025 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. </strong>
+
+</footer>
+</body>
+</html>

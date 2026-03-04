@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seguridad Wi-Fi con DD-WRT</title>
+
+<style>
+
+body{
+    font-family:'Segoe UI', sans-serif;
+    background:#111;
+    color:#eee;
+    padding:2rem;
+}
+
+h1,h2{
+    color:#00e0ff;
+}
+
+section{
+    margin-bottom:2.5rem;
+    border-left:3px solid #00e0ff;
+    padding-left:1rem;
+}
+
+pre{
+    background:#222;
+    padding:1rem;
+    border-left:4px solid #00e0ff;
+    overflow-x:auto;
+}
+
+table{
+    border-collapse:collapse;
+    width:100%;
+    margin-top:1rem;
+}
+
+th,td{
+    border:1px solid #444;
+    padding:10px;
+    text-align:left;
+}
+
+th{
+    background:#1b1b1b;
+}
+
+code{
+    background:#222;
+    padding:2px 6px;
+    border-radius:4px;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>Seguridad Wi-Fi con DD-WRT</h1>
+
+<p>
+DD-WRT es un firmware basado en Linux que permite convertir routers domésticos en dispositivos
+de red avanzados con funciones profesionales de seguridad, monitorización y control del tráfico.
+Su uso es común en laboratorios de redes, entornos de ciberseguridad y configuraciones avanzadas
+de infraestructura doméstica o empresarial.
+</p>
+
+<section>
+
+<h2>1. ¿Qué es DD-WRT?</h2>
+
+<p>
+DD-WRT reemplaza el firmware original del router para ofrecer mayor control sobre la red.
+Entre sus ventajas destacan:
+</p>
+
+<ul>
+<li>Configuración avanzada de seguridad</li>
+<li>Firewall integrado</li>
+<li>VPN Server y VPN Client</li>
+<li>Control de ancho de banda (QoS)</li>
+<li>Monitorización del tráfico</li>
+<li>Configuración avanzada de Wi-Fi</li>
+</ul>
+
+</section>
+
+<section>
+
+<h2>2. Protocolos de seguridad Wi-Fi</h2>
+
+<table>
+
+<tr>
+<th>Protocolo</th>
+<th>Seguridad</th>
+<th>Estado actual</th>
+</tr>
+
+<tr>
+<td>WEP</td>
+<td>Muy débil</td>
+<td>Obsoleto</td>
+</tr>
+
+<tr>
+<td>WPA</td>
+<td>Mejorado respecto a WEP</td>
+<td>No recomendado</td>
+</tr>
+
+<tr>
+<td>WPA2</td>
+<td>Seguro con AES</td>
+<td>Estándar actual</td>
+</tr>
+
+<tr>
+<td>WPA3</td>
+<td>Muy seguro</td>
+<td>Recomendado si el router lo soporta</td>
+</tr>
+
+</table>
+
+</section>
+
+<section>
+
+<h2>3. Amenazas comunes en redes Wi-Fi</h2>
+
+<table>
+
+<tr>
+<th>Amenaza</th>
+<th>Descripción</th>
+</tr>
+
+<tr>
+<td>Sniffing</td>
+<td>Captura de tráfico inalámbrico mediante herramientas como Wireshark.</td>
+</tr>
+
+<tr>
+<td>Captura de handshake</td>
+<td>Obtención del intercambio de autenticación WPA2 para ataques de diccionario.</td>
+</tr>
+
+<tr>
+<td>Deauthentication Attack</td>
+<td>Desconexión forzada de clientes para capturar credenciales.</td>
+</tr>
+
+<tr>
+<td>Rogue Access Point</td>
+<td>Punto de acceso falso que imita una red legítima.</td>
+</tr>
+
+<tr>
+<td>WPS Attack</td>
+<td>Ataques contra el protocolo WPS para recuperar la contraseña.</td>
+</tr>
+
+</table>
+
+</section>
+
+<section>
+
+<h2>4. Configuración segura en DD-WRT</h2>
+
+<p>
+Para proteger correctamente una red Wi-Fi en DD-WRT se recomienda aplicar las siguientes
+medidas de seguridad:
+</p>
+
+<ul>
+
+<li>Desactivar <strong>WPS</strong></li>
+
+<li>Utilizar cifrado <strong>WPA2-AES o WPA3</strong></li>
+
+<li>Configurar una contraseña robusta (mínimo 16 caracteres)</li>
+
+<li>Cambiar el <strong>SSID</strong> por defecto del router</li>
+
+<li>Desactivar la administración remota del router</li>
+
+<li>Actualizar regularmente el firmware</li>
+
+<li>Separar la red de invitados de la red principal</li>
+
+<li>Activar el firewall SPI</li>
+
+</ul>
+
+</section>
+
+<section>
+
+<h2>5. Configuración recomendada en DD-WRT</h2>
+
+<p>Ejemplo de parámetros seguros:</p>
+
+<pre>
+Wireless Security Mode: WPA2 Personal
+Encryption: AES
+WPA Shared Key: contraseña robusta
+WPS: Disabled
+SSID Broadcast: Enabled
+AP Isolation (guest network): Enabled
+</pre>
+
+</section>
+
+<section>
+
+<h2>6. Herramientas para análisis de redes Wi-Fi</h2>
+
+<table>
+
+<tr>
+<th>Herramienta</th>
+<th>Uso</th>
+</tr>
+
+<tr>
+<td>Wireshark</td>
+<td>Análisis de tráfico de red</td>
+</tr>
+
+<tr>
+<td>Aircrack-ng</td>
+<td>Auditoría de seguridad Wi-Fi</td>
+</tr>
+
+<tr>
+<td>Kismet</td>
+<td>Detección de redes y dispositivos</td>
+</tr>
+
+<tr>
+<td>WiFi Analyzer</td>
+<td>Análisis de señal y canales Wi-Fi</td>
+</tr>
+
+</table>
+
+</section>
+
+<section>
+
+<h2>7. Buenas prácticas de seguridad</h2>
+
+<ul>
+
+<li>Ubicar el router en una zona central de la vivienda</li>
+
+<li>Reducir potencia de señal si la cobertura es excesiva</li>
+
+<li>Usar VLAN para segmentar dispositivos</li>
+
+<li>Separar dispositivos IoT de la red principal</li>
+
+<li>Monitorizar logs del router periódicamente</li>
+
+</ul>
+
+</section>
+          <p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+
+
+</body>
+</html>

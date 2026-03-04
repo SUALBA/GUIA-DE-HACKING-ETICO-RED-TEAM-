@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Informe técnico (LAN) — Descubrimiento y enumeración con Nmap</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#0f1b33;
+      --muted:#91a4c7;
+      --text:#e8f0ff;
+      --accent:#64ffda;
+      --warn:#ffd166;
+      --bad:#ff5c7a;
+      --ok:#5bff9a;
+      --line:rgba(255,255,255,.10);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Liberation Sans", sans-serif;
+    }
+    body{
+      margin:0;
+      font-family:var(--sans);
+      color:var(--text);
+      background: radial-gradient(1200px 600px at 20% 10%, rgba(100,255,218,.10), transparent 60%),
+                  radial-gradient(1200px 600px at 80% 30%, rgba(255,92,122,.10), transparent 55%),
+                  var(--bg);
+      line-height:1.55;
+    }
+    header{
+      padding:40px 20px 18px;
+      max-width:1100px;
+      margin:0 auto;
+    }
+    h1{
+      margin:0 0 6px 0;
+      font-size: clamp(1.4rem, 2.4vw, 2.1rem);
+      letter-spacing:.2px;
+    }
+    .subtitle{
+      color:var(--muted);
+      margin:0;
+      font-size:1rem;
+    }
+    main{
+      max-width:1100px;
+      margin:0 auto;
+      padding:20px;
+      display:grid;
+      gap:16px;
+    }
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.03));
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.25);
+    }
+    h2{
+      margin:0 0 12px 0;
+      font-size:1.15rem;
+      color: var(--accent);
+    }
+    h3{
+      margin:16px 0 8px 0;
+      font-size:1.02rem;
+      color:#cfe3ff;
+    }
+    p,li{ color:#dbe7ff; }
+    .muted{ color:var(--muted); }
+    .badge{
+      display:inline-block;
+      font-size:.82rem;
+      padding:4px 10px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      margin-right:6px;
+    }
+    .badge.ok{ border-color: rgba(91,255,154,.35); }
+    .badge.warn{ border-color: rgba(255,209,102,.35); }
+    .badge.bad{ border-color: rgba(255,92,122,.35); }
+
+    code, pre{
+      font-family:var(--mono);
+    }
+    pre{
+      margin:10px 0;
+      padding:12px;
+      border-radius:14px;
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.25);
+      overflow:auto;
+      font-size:.92rem;
+    }
+    .grid2{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:12px;
+    }
+    @media(min-width: 900px){
+      .grid2{ grid-template-columns: 1fr 1fr; }
+    }
+    table{
+      width:100%;
+      border-collapse: collapse;
+      margin-top:10px;
+      overflow:hidden;
+      border-radius:14px;
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.18);
+    }
+    th,td{
+      padding:10px 10px;
+      border-bottom:1px solid var(--line);
+      vertical-align: top;
+      font-size:.95rem;
+    }
+    th{
+      text-align:left;
+      color:#cfe3ff;
+      background: rgba(255,255,255,.04);
+    }
+    tr:last-child td{ border-bottom:0; }
+    details{
+      border:1px dashed rgba(255,255,255,.18);
+      border-radius:14px;
+      padding:10px 12px;
+      background: rgba(255,255,255,.03);
+      margin-top:10px;
+    }
+    summary{
+      cursor:pointer;
+      color:#cfe3ff;
+      font-weight:600;
+    }
+    .note{
+      border-left:4px solid rgba(100,255,218,.55);
+      padding:10px 12px;
+      margin:10px 0;
+      background: rgba(100,255,218,.06);
+      border-radius:10px;
+    }
+    .danger{
+      border-left:4px solid rgba(255,92,122,.65);
+      background: rgba(255,92,122,.07);
+    }
+    .small{ font-size:.92rem; }
+    footer{
+      max-width:1100px;
+      margin:0 auto;
+      padding:14px 20px 40px;
+      color:var(--muted);
+      font-size:.9rem;
+    }
+    a{ color: var(--accent); text-decoration: none; }
+    a:hover{ text-decoration: underline; }
+  </style>
+</head>
+
+<body>
+<header>
+  <h1>Informe técnico (LAN): descubrimiento y enumeración de servicios con Nmap</h1>
+  <p class="subtitle">
+    Dossier de ciberseguridad — Evidencias, interpretación y medidas de reducción de superficie de ataque.
+  </p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>1) Objetivo y alcance</h2>
+    <!-- IMPORTANTE: Asegura que este análisis se realiza únicamente en entornos propios o con autorización explícita. -->
+    <div class="note">
+      <strong>Nota ética/legal:</strong> todos los comandos y técnicas mostrados son de <em>enumeración</em> y deben ejecutarse
+      únicamente en redes/dispositivos propios o con permiso.
+    </div>
+
+    <p>
+      El objetivo de este ejercicio es:
+    </p>
+    <ul>
+      <li>Identificar hosts activos en la LAN y sus servicios expuestos.</li>
+      <li>Interpretar estados de Nmap (closed, filtered, tcpwrapped) y respuestas HTTP (401/403/404).</li>
+      <li>Proponer medidas defensivas para minimizar la superficie de ataque en dispositivos IoT (TVs, streaming, etc.).</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>2) Contexto de red (Kali / interfaces)</h2>
+    <p class="muted small">
+      Evidencia basada en la salida mostrada en captura (interfaz principal y redes Docker).
+    </p>
+
+    <!-- Comando observado en la captura: ip a -->
+    <pre><code># Mostrar IPs e interfaces de red (Kali Linux)
+ip a
+
+# (Opcional recomendado) Ver rutas para entender por qué alcanzas 192.168.0.0/24 desde tu VM
+ip r</code></pre>
+
+    <details>
+      <summary>Resumen de lo observado</summary>
+      <ul>
+        <li><strong>eth0</strong> activa con IP <code>192.168.122.215/24</code> (entorno típico VM/NAT o red virtual).</li>
+        <li>Varias interfaces de <strong>Docker</strong> con redes <code>172.17/16</code>, <code>172.18/16</code>, <code>172.19/16</code>, <code>172.20/16</code>.</li>
+        <li>Los objetivos escaneados pertenecen a <code>192.168.0.0/24</code> (otra subred alcanzable desde la máquina).</li>
+      </ul>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2>3) Metodología (pasos) + comandos recreados</h2>
+    <p>
+      A continuación se reconstruyen los comandos típicos que generan salidas como las de tus capturas.
+      Incluyo comentarios para que puedas justificarlos en el dossier.
+    </p>
+
+    <div class="grid2">
+      <div>
+        <h3>3.1 Descubrimiento de hosts (recomendado)</h3>
+        <!-- Aunque no aparezca en la captura, es el paso estándar previo para obtener la lista de IPs -->
+        <pre><code># Ping scan (descubre hosts activos sin escanear puertos)
+sudo nmap -sn 192.168.0.0/24
+
+# (Opcional) Descubrimiento a nivel ARP en LAN (muy eficaz si estás en la misma capa 2)
+# Requiere estar en la misma red local y tener permisos
+sudo arp-scan --localnet</code></pre>
+      </div>
+
+      <div>
+        <h3>3.2 Enumeración de servicios (Nmap)</h3>
+        <!-- Los outputs de tus capturas encajan con -sV (service detection) + -sC (default scripts) -->
+        <pre><code># Escaneo estándar con detección de servicios y scripts por defecto
+# -sV: identifica versiones/servicios
+# -sC: ejecuta scripts "default" (http-title, ssl-cert, etc.)
+# -T4: acelera (con cuidado en redes sensibles)
+sudo nmap -sV -sC -T4 192.168.0.13
+
+# Repetir para cada host detectado
+sudo nmap -sV -sC -T4 192.168.0.27
+sudo nmap -sV -sC -T4 192.168.0.32
+sudo nmap -sV -sC -T4 192.168.0.35</code></pre>
+      </div>
+    </div>
+
+    <h3>3.3 Enumeración focalizada por puertos concretos (según hallazgos)</h3>
+    <!-- Esto ayuda a justificar un segundo escaneo más “quirúrgico” y menos ruidoso -->
+    <pre><code># Enumeración focalizada de puertos vistos en las capturas:
+# 80 (HTTP), 1070 (UPnP), 3000/3001 (LG), 5000 (RTSP?), 7000 (AirTunes/RTSP),
+# 8002 (SmartViewSDK SSL), 8080 (lighttpd), 9080 (glrpc?)
+sudo nmap -sV -sC -p 80,1070,3000,3001,5000,7000,8002,8080,9080 192.168.0.27
+
+# Scripts específicos (más control sobre qué se ejecuta)
+sudo nmap -p 3001,8002 --script ssl-cert,ssl-date,ssl-enum-ciphers 192.168.0.27
+
+sudo nmap -p 80,8080 --script http-title,http-headers,http-methods 192.168.0.13
+
+sudo nmap -p 5000,7000 --script rtsp-methods 192.168.0.35</code></pre>
+
+    <h3>3.4 Exportación de resultados (ideal para informes)</h3>
+    <pre><code># Guardar salida legible (para adjuntar al dossier)
+sudo nmap -sV -sC -T4 192.168.0.27 -oN nmap_192.168.0.27.txt
+
+# Guardar en XML (útil para parsear y generar reportes automáticos)
+sudo nmap -sV -sC -T4 192.168.0.27 -oX nmap_192.168.0.27.xml</code></pre>
+  </section>
+
+  <section class="card">
+    <h2>4) Resultados observados (según capturas)</h2>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Host</th>
+          <th>Puertos/servicios detectados</th>
+          <th>Evidencias y notas</th>
+          <th>Riesgo (orientativo)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>192.168.0.27</strong><br><span class="muted">TV/IoT (webOS)</span></td>
+          <td>
+            <ul>
+              <li><code>1070/tcp</code> open <strong>upnp</strong> (LG webOS upnpd)</li>
+              <li><code>3000/tcp</code> open <strong>tcpwrapped</strong></li>
+              <li><code>3001/tcp</code> open <strong>ssl/http</strong> (LG Smart TV HTTP service)</li>
+              <li><code>7000/tcp</code> open <strong>rtsp</strong> (AirTunes rtspd)</li>
+              <li><code>9080/tcp</code> open <strong>glrpc?</strong></li>
+            </ul>
+          </td>
+          <td>
+            <span class="badge warn">UPnP expuesto</span>
+            <span class="badge warn">RTSP/AirTunes</span>
+            <span class="badge ok">HTTPS activo</span>
+            <p class="small muted">
+              Nmap muestra certificado con <em>LG Electronics</em> y servicios típicos de TV.
+              Parte de los puertos aparecen como <code>tcpwrapped</code> o con scripts fallando.
+            </p>
+            <p class="small muted">
+              Nota: en una línea de la captura aparece un OUI de fabricante diferente; puede ser salida intercalada o detección parcial.
+              Las evidencias de servicio (LG webOS) son claras.
+            </p>
+          </td>
+          <td>
+            <span class="badge warn">Medio</span>
+          </td>
+        </tr>
+
+        <tr>
+          <td><strong>192.168.0.32</strong><br><span class="muted">Dispositivo no identificado</span></td>
+          <td>
+            <ul>
+              <li><code>49152/tcp</code> open <strong>tcpwrapped</strong></li>
+              <li><code>62078/tcp</code> open <strong>tcpwrapped</strong></li>
+            </ul>
+          </td>
+          <td>
+            <span class="badge warn">Enumeración limitada</span>
+            <p class="small muted">
+              <code>tcpwrapped</code> sugiere que el host corta conexiones no válidas o está protegido por ACL/firewall.
+              No se identifica servicio concreto.
+            </p>
+          </td>
+          <td>
+            <span class="badge warn">Bajo–Medio</span>
+          </td>
+        </tr>
+
+        <tr>
+          <td><strong>192.168.0.35</strong><br><span class="muted">Servicio en 5000</span></td>
+          <td>
+            <ul>
+              <li><code>5000/tcp</code> open <strong>rtsp?</strong></li>
+            </ul>
+          </td>
+          <td>
+            <span class="badge warn">403 Forbidden</span>
+            <p class="small muted">
+              Nmap intenta RTSP pero aparece <code>rtsp-methods: ERROR</code> y respuestas <code>HTTP 403 Forbidden</code>.
+              Esto suele indicar protocolo no estándar, endpoint protegido o filtrado de enumeración.
+            </p>
+          </td>
+          <td>
+            <span class="badge warn">Medio</span>
+          </td>
+        </tr>
+
+        <tr>
+          <td><strong>192.168.0.13</strong><br><span class="muted">Apple / AirTunes</span></td>
+          <td>
+            <ul>
+              <li><code>80/tcp</code> open <strong>http</strong> (respuestas text/plain)</li>
+              <li>Probes devuelven huellas de <strong>AirTunes</strong> (RTSP 403)</li>
+            </ul>
+          </td>
+          <td>
+            <span class="badge warn">Stack “mixto”</span>
+            <p class="small muted">
+              Respuestas frecuentes <code>404 Not Found</code> y <code>400 Bad Request (Invalid Header)</code>.
+              Nmap sugiere “1 service unrecognized” pese a devolver datos, típico de servicios no web convencionales.
+            </p>
+          </td>
+          <td>
+            <span class="badge warn">Bajo–Medio</span>
+          </td>
+        </tr>
+
+        <tr>
+          <td><strong>(IP no visible en captura)</strong><br><span class="muted">SmartViewSDK (prob. Samsung TV)</span></td>
+          <td>
+            <ul>
+              <li><code>8002/tcp</code> open <strong>ssl</strong> (cert: <em>SmartViewSDK</em>)</li>
+              <li><code>8080/tcp</code> open <strong>http</strong> (lighttpd)</li>
+            </ul>
+          </td>
+          <td>
+            <span class="badge warn">401 / 403 / 404</span>
+            <p class="small muted">
+              Se observan respuestas <code>401 Unauthorized</code> (requiere autenticación) y <code>403 Forbidden</code> (bloqueo).
+              Servidor HTTP ligero <strong>lighttpd</strong> en 8080.
+            </p>
+          </td>
+          <td>
+            <span class="badge warn">Medio</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <details>
+      <summary>Fragmentos de evidencia (resumen breve)</summary>
+      <pre><code># 192.168.0.27 (TV/IoT)
+1070/tcp open  upnp      LG webOS upnpd (WebOS 4.1.0; UPnP 1.0)
+3001/tcp open  ssl/http  LG smart TV http service
+7000/tcp open  rtsp      AirTunes rtspd 377.25.06
+9080/tcp open  glrpc?
+
+# 192.168.0.35
+5000/tcp open  rtsp
+rtsp-methods: ERROR: Script execution failed
+... HTTP/1.1 403 Forbidden ...
+
+# 192.168.0.32
+49152/tcp open tcpwrapped
+62078/tcp open tcpwrapped
+
+# 192.168.0.13 (Apple)
+80/tcp open http
+... 404 Not Found / 400 Bad Request ...
+... RTSP/1.0 403 Forbidden (AirTunes) ...
+
+# SmartViewSDK / lighttpd (IP no visible)
+8002/tcp open ssl (cert: SmartViewSDK)
+8080/tcp open http lighttpd</code></pre>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2>5) Interpretación técnica (qué significa cada pista)</h2>
+
+    <h3>5.1 Estados de puertos (Nmap)</h3>
+    <ul>
+      <li><strong>closed (reset)</strong>: el host responde activamente “cerrado” (RST). El puerto no ofrece servicio.</li>
+      <li><strong>filtered (no-response)</strong>: un firewall/ACL descarta paquetes. No se puede confirmar si hay servicio.</li>
+      <li><strong>admin-prohibited</strong>: filtrado explícito por firewall (prohibición administrativa).</li>
+      <li><strong>tcpwrapped</strong>: el servicio corta rápido la conexión (ACL, whitelist, rate-limit, o protección ante sondas).</li>
+    </ul>
+
+    <h3>5.2 Respuestas HTTP comunes en enumeración</h3>
+    <ul>
+      <li><strong>401 Unauthorized</strong>: existe endpoint/servicio pero requiere autenticación.</li>
+      <li><strong>403 Forbidden</strong>: existe endpoint/servicio pero bloquea accesos no autorizados o probes automáticos.</li>
+      <li><strong>404 Not Found</strong>: el servidor está vivo; simplemente no existe la ruta solicitada.</li>
+      <li><strong>400 Bad Request</strong>: el servidor rechaza el formato de la petición (headers/protocolo no esperado).</li>
+    </ul>
+
+    <div class="note danger">
+      <strong>Conclusión práctica:</strong> aunque un servicio devuelva 401/403/400, eso ya confirma su existencia
+      y ayuda a perfilar el dispositivo (IoT/TV/streaming) y el tipo de stack (HTTP/HTTPS/RTSP/UPnP).
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>6) Riesgos típicos (IoT / streaming / control remoto)</h2>
+    <ul>
+      <li><strong>UPnP expuesto (1070/tcp)</strong>: puede facilitar descubrimiento y control en redes planas (sin segmentación).</li>
+      <li><strong>Servicios de streaming/control (RTSP/AirTunes)</strong>: amplían superficie de ataque y pueden filtrar metadatos.</li>
+      <li><strong>Servidores HTTP/HTTPS en TVs</strong>: paneles, APIs locales o endpoints de control (a menudo con auth débil o rutas ocultas).</li>
+      <li><strong>Puertos “tcpwrapped”</strong>: indican protección, pero también pueden esconder servicios sensibles accesibles a clientes específicos.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>7) Medidas defensivas recomendadas (reducción de superficie)</h2>
+    <ol>
+      <li><strong>Actualizar firmware</strong> de TVs y dispositivos (IoT/AppleTV/HomePod/etc.).</li>
+      <li><strong>Desactivar UPnP</strong> en el router si no es imprescindible.</li>
+      <li><strong>Segmentar IoT</strong> (VLAN o red de invitados) y limitar accesos a tu red principal.</li>
+      <li><strong>Filtrar puertos</strong> desde el router/switch (reglas: IoT → solo Internet y servicios necesarios).</li>
+      <li><strong>Inventario</strong>: documentar IP, MAC, dispositivo, versión y puertos permitidos (“baseline” de seguridad).</li>
+    </ol>
+
+    <details>
+      <summary>Checklist rápida para el dossier</summary>
+      <ul>
+        <li>¿Qué dispositivo es cada IP? (nombre, fabricante, función)</li>
+        <li>¿Qué puertos deberían estar abiertos “por necesidad”? (y cerrar el resto)</li>
+        <li>¿Está UPnP activo? ¿Se puede desactivar?</li>
+        <li>¿IoT separado en VLAN/red invitados?</li>
+        <li>¿Firmware actualizado? ¿Servicios de control remoto desactivados si no se usan?</li>
+      </ul>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2>8) Conclusión</h2>
+    <p>
+      El escaneo confirma la presencia de varios dispositivos de tipo <strong>media/IoT</strong> en la LAN
+      con servicios de control y streaming (UPnP, HTTP/HTTPS, RTSP/AirTunes).
+      Parte de la enumeración está limitada por <code>tcpwrapped</code> y respuestas <code>401/403</code>,
+      lo cual es habitual en firmwares de TVs y servicios protegidos.
+    </p>
+    <p class="muted">
+      El valor clave del ejercicio es convertir el output de Nmap en: <strong>inventario</strong>, <strong>interpretación</strong>,
+      y <strong>acciones defensivas</strong> (segmentación, desactivación de servicios innecesarios y actualización).
+    </p>
+  </section>
+</main>
+
+<footer>
+<p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+</footer>
+</body>
+</html>

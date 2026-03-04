@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Práctica Combinada: Wireshark + Airgeddon</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #0d1117;
+      color: #e6edf3;
+      line-height: 1.6;
+      padding: 20px;
+    }
+    h1, h2 {
+      color: #58a6ff;
+    }
+    h3 {
+      color: #79c0ff;
+    }
+    code {
+      background: #161b22;
+      color: #a5d6ff;
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+    ul {
+      margin-left: 20px;
+    }
+    .resalte {
+      background: #21262d;
+      padding: 10px;
+      border-left: 4px solid #3fb950;
+      margin: 1em 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>Práctica combinada: Análisis de red con Airgeddon + Wireshark</h1>
+
+  <h2>Objetivo de la práctica</h2>
+  <p>Observar tráfico Wi-Fi y analizarlo de forma controlada usando <strong>Airgeddon</strong> para captura y <strong>Wireshark</strong> para inspección detallada, aplicando técnicas legales y defensivas sobre una red propia.</p>
+
+  <h2>Entorno de pruebas</h2>
+  <ul>
+    <li>Sistema: Kali Linux en VirtualBox</li>
+    <li>Adaptador: USB Wi-Fi con modo monitor (ej. RTL8812AU)</li>
+    <li>Red: Router con DD-WRT (o similar)</li>
+  </ul>
+
+  <h2>1. Preparar interfaz para captura</h2>
+  <pre><code>sudo airmon-ng start wlan0</code></pre>
+  <p>Esto crea <code>wlan0mon</code> o similar. Verifica con:</p>
+  <pre><code>iwconfig</code></pre>
+
+  <h2>2. Usar Airgeddon para escaneo pasivo</h2>
+  <ul>
+    <li>Ejecutar: <code>sudo airgeddon</code></li>
+    <li>Seleccionar interfaz monitor (wlan0mon)</li>
+    <li>Escanear redes sin atacar</li>
+    <li>Filtrar por canal de tu router</li>
+  </ul>
+  <p>No selecciones ataques activos, solo capturas pasivas.</p>
+
+  <h2>3. Capturar paquetes para análisis</h2>
+  <p>Desde Airgeddon puedes usar un módulo para lanzar <code>airodump-ng</code> y guardar tráfico.</p>
+  <pre><code>airodump-ng --channel 6 --bssid 00:14:BF:E2:B4:6C -w captura wlan0mon</code></pre>
+  <p>Esto generará archivos: <code>captura.cap</code>, <code>captura.csv</code>, etc.</p>
+
+  <h2>4. Abrir la captura con Wireshark</h2>
+  <pre><code>wireshark captura.cap</code></pre>
+  <p>Filtra tramas relevantes:</p>
+  <ul>
+    <li><code>wlan.fc.type == 0</code> (tramas de gestión)</li>
+    <li><code>eapol</code> (intercambio de autenticación)</li>
+    <li><code>wlan.sa == 00:14:BF:E2:B4:6C</code> (MAC del AP)</li>
+  </ul>
+
+  <div class="resalte">
+    <strong>Consejo:</strong> Puedes exportar paquetes seleccionados desde Wireshark para análisis más fino o informes.
+  </div>
+
+  <h2>5. Interpretación para defensa</h2>
+  <ul>
+    <li>Detecta si el SSID está visible (tramas beacon)</li>
+    <li>Verifica si hay intento de conexión WPS (alerta de riesgo)</li>
+    <li>Inspecciona tipo de cifrado (WEP, WPA, WPA2...)</li>
+    <li>Revisa cantidad de clientes conectados</li>
+  </ul>
+
+  <h2>6. Recomendaciones para tu red</h2>
+  <ul>
+    <li>Usar WPA2 o WPA3 con clave fuerte</li>
+    <li>Desactivar WPS</li>
+    <li>Ocultar SSID si es viable</li>
+    <li>Activar aislamiento entre clientes</li>
+    <li>Cambiar la contraseña por defecto del panel del router</li>
+  </ul>
+
+  <h2>7. Conclusión</h2>
+  <p>La combinación Airgeddon + Wireshark permite una auditoría educativa muy completa. Entender cómo circula la información por nuestra red Wi-Fi es el primer paso para protegerla.</p>
+
+  <p><strong>Solo para uso legal, ético y educativo en tu propia red.</strong></p>
+           <p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Tema Extra: Condicionales aplicados a la Ciberseguridad</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; margin: 40px; background: #fff; color: #1c1c1c; line-height: 1.6; }
+    h1, h2 { color: #003153; }
+    code { background: #f4f4f4; padding: 2px 4px; border-radius: 4px; font-family: monospace; }
+    pre { background: #f4f4f4; padding: 15px; border-left: 4px solid #0077b6; border-radius: 4px; overflow-x: auto; }
+    section { margin-bottom: 40px; }
+  </style>
+</head>
+<body>
+  <h1>Tema Extra: Aplicación de Condicionales en Ciberseguridad</h1>
+
+  <section>
+    <h2>1. Validación de accesos y autenticaciones</h2>
+    <p>El uso de condicionales permite validar credenciales de usuarios, bloquear accesos no autorizados o registrar intentos fallidos.</p>
+    <pre><code>
+usuario = input("Usuario: ")
+clave = input("Contraseña: ")
+
+if usuario == "admin" and clave == "s3guro":
+    print("✅ Acceso permitido")
+else:
+    print("🚨 Acceso denegado. Intento registrado.")
+    # Aquí podríamos añadir logging, alertas o bloqueo por IP.
+    </code></pre>
+  </section>
+
+  <section>
+    <h2>2. Filtros en logs, IPs o eventos sospechosos</h2>
+    <p>Se puede aplicar lógica condicional para detectar anomalías en logs o tráfico de red.</p>
+    <pre><code>
+evento = "[ALERTA] IP sospechosa 192.168.1.45"
+if "ALERTA" in evento or "sospechosa" in evento:
+    print("⚠️ Evento potencialmente malicioso detectado")
+    </code></pre>
+    <p>También puede aplicarse a listas:</p>
+    <pre><code>
+ips_bloqueadas = ["10.10.1.1", "192.168.1.45"]
+ip_origen = "192.168.1.45"
+
+if ip_origen in ips_bloqueadas:
+    print("❌ Conexión rechazada desde IP bloqueada")
+    </code></pre>
+  </section>
+
+  <section>
+    <h2>3. Construcción de reglas en firewalls, IDS, WAFs...</h2>
+    <p>Muchos scripts de automatización para firewalls o sistemas IDS usan condicionales para aplicar reglas de respuesta.</p>
+    <pre><code>
+protocolo = "FTP"
+puerto = 21
+
+if protocolo == "FTP" and puerto == 21:
+    print("🔐 Bloqueo por política de seguridad: FTP no permitido")
+    # comando ficticio: firewall_block(port=21)
+    </code></pre>
+  </section>
+
+  <section>
+    <h2>4. Control de flujo en scripts de automatización (Red Team / Blue Team)</h2>
+    <p>Ya sea en escaneos, pruebas de explotación o recolección de información, los condicionales permiten ejecutar acciones específicas según el contexto.</p>
+    <pre><code>
+resultado_scan = "puerto abierto"
+if resultado_scan == "puerto abierto":
+    print("🎯 Ejecutar intento de acceso con exploit")
+else:
+    print("📄 Registrar puerto como cerrado")
+    </code></pre>
+
+    <p>En Blue Team, se puede usar para reaccionar automáticamente a eventos:</p>
+    <pre><code>
+usuario_log = "invitado"
+
+if usuario_log not in ["admin", "soporte"]:
+    print("🚨 Usuario desconocido accediendo. Activar alerta.")
+    </code></pre>
+  </section>
+
+  <section>
+    <h2>Conclusión</h2>
+    <p>Los condicionales son una herramienta básica pero fundamental para la lógica de ciberseguridad. Permiten automatizar respuestas, construir reglas, y hacer que un sistema reaccione en tiempo real a amenazas o condiciones específicas. Su dominio es clave tanto para scripts sencillos como para sistemas complejos.</p>
+  </section>
+   <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+
+</body>
+</html>

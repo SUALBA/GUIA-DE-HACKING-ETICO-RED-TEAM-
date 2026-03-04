@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Tema 5 - Módulo os en Python para Ciberseguridad</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 40px;
+      background-color: #fcfcfc;
+      color: #222;
+      line-height: 1.6;
+    }
+    h1, h2, h3 {
+      color: #004080;
+    }
+    pre {
+      background-color: #eee;
+      padding: 10px;
+      border-left: 4px solid #004080;
+      overflow-x: auto;
+    }
+    code {
+      background-color: #e1e1e1;
+      padding: 2px 4px;
+    }
+    .concepto {
+      background-color: #f0f9ff;
+      padding: 10px;
+      border-left: 5px solid #3399cc;
+      margin: 20px 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>Tema 5: Módulo <code>os</code> en Python para Ciberseguridad</h1>
+
+  <p>El módulo <code>os</code> proporciona funciones para interactuar con el sistema operativo. Es clave en scripts de ciberseguridad, ya que permite navegar directorios, ejecutar comandos del sistema, gestionar archivos, procesos y entornos.</p>
+
+  <h2>Importación</h2>
+  <pre><code>import os</code></pre>
+
+  <h2>Funciones clave del módulo <code>os</code></h2>
+
+  <h3><code>os.getcwd()</code></h3>
+  <p>Devuelve el directorio de trabajo actual.</p>
+  <pre><code>print("Directorio actual:", os.getcwd())</code></pre>
+
+  <h3><code>os.listdir()</code></h3>
+  <p>Lista los archivos y carpetas en el directorio actual o especificado.</p>
+  <pre><code>print(os.listdir("/home"))</code></pre>
+
+  <h3><code>os.mkdir()</code> y <code>os.makedirs()</code></h3>
+  <p>Crea un nuevo directorio (uno o varios niveles).</p>
+  <pre><code>os.mkdir("pruebas")
+os.makedirs("logs/2026/enero")</code></pre>
+
+  <h3><code>os.remove()</code> y <code>os.rmdir()</code></h3>
+  <p>Elimina archivos y directorios (vacíos).</p>
+  <pre><code>os.remove("archivo.txt")
+os.rmdir("directorio_vacio")</code></pre>
+
+  <h3><code>os.rename()</code></h3>
+  <p>Cambia el nombre de un archivo o carpeta.</p>
+  <pre><code>os.rename("old.txt", "new.txt")</code></pre>
+
+  <h3><code>os.system()</code></h3>
+  <p>Ejecuta comandos del sistema como si se escribieran en la terminal.</p>
+  <pre><code>os.system("ls -la")
+os.system("ping -c 3 8.8.8.8")</code></pre>
+
+  <h3><code>os.environ</code></h3>
+  <p>Accede a variables de entorno del sistema.</p>
+  <pre><code>print(os.environ["HOME"])</code></pre>
+
+  <h2>Ejemplo práctico en ciberseguridad</h2>
+  <p>Script para crear un log de archivos sospechosos:</p>
+  <pre><code>import os
+
+ruta = "/tmp"
+log = open("log_sospechosos.txt", "w")
+
+for archivo in os.listdir(ruta):
+    if archivo.endswith(".sh") or archivo.startswith(".hidden"):
+        log.write(f"Archivo sospechoso: {archivo}\n")
+
+log.close()</code></pre>
+
+  <h2>Aplicaciones del módulo <code>os</code> en ciberseguridad</h2>
+  <ul>
+    <li>Automatización de tareas forenses (listar carpetas, analizar scripts ocultos).</li>
+    <li>Scripts para recolección de evidencias.</li>
+    <li>Ejecutar herramientas del sistema desde Python.</li>
+    <li>Crear logs de cambios en el sistema.</li>
+    <li>Inspección de variables de entorno (por ejemplo, PATH).</li>
+  </ul>
+
+  <h2>Resumen</h2>
+  <ul>
+    <li><code>os</code> permite manipular archivos, carpetas y ejecutar comandos.</li>
+    <li>Es esencial para automatizar scripts en sistemas Linux y Windows.</li>
+    <li>Muy utilizado en análisis forense, hardening y pruebas de penetración.</li>
+  </ul>
+   <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Buenas Prácticas Profesionales en Python y Ciberseguridad</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; margin: 40px; background-color: #f9f9f9; color: #111; line-height: 1.75; }
+    h1, h2, h3 { color: #0d47a1; }
+    code { background: #eeeeee; padding: 2px 6px; border-radius: 4px; font-family: monospace; }
+    pre { background: #eeeeee; padding: 12px; border-left: 4px solid #0d47a1; overflow-x: auto; border-radius: 5px; }
+    section { margin-bottom: 50px; }
+  </style>
+</head>
+<body>
+  <h1>Buenas Prácticas Profesionales en Python aplicadas a la Ciberseguridad</h1>
+
+  <section>
+    <h2>1. Refactorización como arma defensiva</h2>
+    <p>Refactorizar no solo mejora el código, también <strong>reduce vectores de ataque</strong>. Un código limpio minimiza errores lógicos, mejora la revisión entre equipos y permite una respuesta más ágil ante incidentes.</p>
+
+    <h3>Ejemplo: Refactorización de un analizador de logs</h3>
+    <pre><code># Código desorganizado
+for line in open("/var/log/syslog"):
+    if "failed" in line.lower():
+        print("ALERTA: ", line)
+
+# Refactorizado con funciones y seguridad
+import os
+
+def analizar_log(ruta):
+    if not os.path.exists(ruta):
+        raise FileNotFoundError("Ruta de log inválida")
+    with open(ruta) as f:
+        for line in f:
+            if "failed" in line.lower():
+                print("[ALERTA]", line.strip())
+
+analizar_log("/var/log/syslog")</code></pre>
+  </section>
+
+  <section>
+    <h2>2. Seguridad por diseño en scripts Python</h2>
+    <ul>
+      <li>✅ Validar <strong>entradas del usuario</strong></li>
+      <li>✅ Manejar <strong>errores con try/except</strong></li>
+      <li>✅ Evitar <strong>comandos peligrosos en shell sin validación</strong></li>
+      <li>✅ Uso de logs en vez de prints directos</li>
+      <li>✅ Uso de variables de entorno para credenciales</li>
+    </ul>
+
+    <pre><code># Mal ejemplo
+os.system("rm -rf " + input("Carpeta a eliminar: "))
+
+# Bien hecho
+import subprocess
+import shlex
+
+def eliminar_carpeta(path):
+    if path.startswith("/tmp/"):
+        subprocess.run(["rm", "-rf", path])
+    else:
+        print("Ruta no autorizada")</code></pre>
+  </section>
+
+  <section>
+    <h2>3. Estilo limpio con PEP8 + linters</h2>
+    <p>Seguir la guía <strong>PEP8</strong> es esencial. Herramientas como <code>flake8</code>, <code>black</code> o <code>pylint</code> ayudan a estandarizar el código y evitar errores de estilo o estructura.</p>
+
+    <p>Un script claro es más fácil de analizar durante auditorías o revisiones de incidentes.</p>
+  </section>
+
+  <section>
+    <h2>4. Ejemplo de uso en Blue Team: Bloqueo automático</h2>
+    <p>Un buen diseño permite usar scripts para responder a eventos en tiempo real:</p>
+    <pre><code>import ipaddress
+
+def bloquear_ip(ip):
+    try:
+        ipaddress.ip_address(ip)
+        with open("ips_bloqueadas.txt", "a") as f:
+            f.write(ip + "\n")
+        print("Bloqueada:", ip)
+    except ValueError:
+        print("IP inválida")</code></pre>
+    <p>Este código está separado por responsabilidades: validación, persistencia y acción. Esto permite escalarlo, conectarlo a un SIEM o integrarlo con firewalls.</p>
+  </section>
+
+  <section>
+    <h2>5. Buenas prácticas para Red Team</h2>
+    <ul>
+      <li>🧪 Modularizar payloads para adaptarlos en tiempo real</li>
+      <li>🎯 Separar lógica ofensiva y recolectora</li>
+      <li>💀 Usar funciones con nombres genéricos para evitar detección</li>
+      <li>🎭 Utilizar codificación y ofuscación solo de forma ética en entornos controlados</li>
+    </ul>
+
+    <pre><code># Estructura recomendada
+class Recolector:
+    def __init__(self):
+        self.resultados = []
+
+    def recolectar_info_sistema(self):
+        # Añadir módulos aquí
+        pass
+
+    def exportar_resultados(self):
+        # Exportar a servidor o archivo
+        pass</code></pre>
+  </section>
+
+  <section>
+    <h2>6. Aplicación a documentación y equipos</h2>
+    <ul>
+      <li>📘 Documentar con docstrings <code>"""Descripción de la función"""</code></li>
+      <li>🛡️ Escribir funciones cortas y especializadas</li>
+      <li>🔍 Usar nombres explicativos (evitar <code>x, y, a</code>)</li>
+      <li>🧠 Permitir que cualquier miembro del equipo entienda el flujo lógico</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>7. Conclusión</h2>
+    <p>Las buenas prácticas no solo mejoran la estética del código, sino que <strong>refuerzan la seguridad, mantenibilidad y escalabilidad</strong>. En un contexto profesional de ciberseguridad, estas prácticas son esenciales tanto para Red como Blue Team.</p>
+  </section>
+   <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+</body>
+</html>

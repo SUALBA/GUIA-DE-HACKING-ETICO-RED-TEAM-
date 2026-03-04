@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>PowerShell DFIR Playbook – Advanced Windows Forensics</title>
+
+<style>
+
+body{
+background:#0b0f14;
+color:#c9d1d9;
+font-family:Segoe UI,Consolas,monospace;
+margin:0;
+padding:0;
+}
+
+header{
+background:#111827;
+padding:35px;
+text-align:center;
+border-bottom:1px solid #30363d;
+}
+
+h1{color:#58a6ff}
+h2{color:#7dd3fc;margin-top:50px}
+
+.container{
+max-width:1200px;
+margin:auto;
+padding:40px;
+}
+
+.card{
+background:#111827;
+padding:25px;
+margin-bottom:30px;
+border-radius:8px;
+border:1px solid #30363d;
+}
+
+code{
+background:#020617;
+display:block;
+padding:12px;
+margin-top:10px;
+border-radius:6px;
+color:#7ee787;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:20px;
+}
+
+th,td{
+border:1px solid #30363d;
+padding:10px;
+}
+
+th{background:#1f2937}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>PowerShell DFIR Playbook</h1>
+<p>Advanced Windows Forensics & Threat Hunting</p>
+</header>
+
+<div class="container">
+
+<h2>1. Enumeración completa del sistema</h2>
+
+<div class="card">
+
+Inventario rápido del sistema comprometido.
+
+<code>
+Get-ComputerInfo
+</code>
+
+Extraer versión exacta del sistema:
+
+<code>
+Get-CimInstance Win32_OperatingSystem | Select Caption,Version,BuildNumber
+</code>
+
+Información útil para identificar vulnerabilidades explotables.
+
+MITRE: Discovery (TA0007)
+
+</div>
+
+
+<h2>2. Timeline forense de archivos</h2>
+
+<div class="card">
+
+Construir línea temporal basada en modificación.
+
+<code>
+Get-ChildItem C:\ -Recurse -Force |
+Sort-Object LastWriteTime |
+Select FullName,LastWriteTime
+</code>
+
+Buscar archivos creados recientemente:
+
+<code>
+Get-ChildItem -Recurse |
+Where-Object {$_.CreationTime -gt (Get-Date).AddDays(-1)}
+</code>
+
+Permite detectar artefactos de malware desplegados durante el incidente.
+
+</div>
+
+
+<h2>3. Hunting de procesos sospechosos</h2>
+
+<div class="card">
+
+Listar procesos con path completo.
+
+<code>
+Get-CimInstance Win32_Process |
+Select Name,ProcessId,ParentProcessId,ExecutablePath
+</code>
+
+Detectar procesos ejecutándose desde carpetas inusuales:
+
+<code>
+Get-CimInstance Win32_Process |
+Where {$_.ExecutablePath -like "*AppData*"}
+</code>
+
+Carpetas comunes de malware:
+
+- AppData
+- Temp
+- Public
+
+MITRE: Execution (TA0002)
+
+</div>
+
+
+<h2>4. Relación proceso → red</h2>
+
+<div class="card">
+
+Correlacionar procesos con conexiones de red.
+
+<code>
+Get-NetTCPConnection |
+Select LocalAddress,LocalPort,RemoteAddress,RemotePort,State,OwningProcess
+</code>
+
+Relacionar PID con proceso:
+
+<code>
+Get-Process -Id <PID>
+</code>
+
+Detección de C2 activo.
+
+MITRE: Command & Control (TA0011)
+
+</div>
+
+
+<h2>5. Persistencia en Run Keys</h2>
+
+<div class="card">
+
+Claves de persistencia más comunes.
+
+<code>
+Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run
+</code>
+
+<code>
+Get-ItemProperty HKLM:\Software\Microsoft\Windows\CurrentVersion\Run
+</code>
+
+Persistencia típica usada por malware.
+
+MITRE: Persistence (TA0003)
+
+</div>
+
+
+<h2>6. Enumeración completa de tareas programadas</h2>
+
+<div class="card">
+
+<code>
+Get-ScheduledTask |
+Select TaskName,TaskPath,State
+</code>
+
+Ver comando ejecutado:
+
+<code>
+Get-ScheduledTask |
+ForEach-Object {Get-ScheduledTaskInfo $_}
+</code>
+
+MITRE: Scheduled Task Persistence (T1053)
+
+</div>
+
+
+<h2>7. Detección de PowerShell malicioso</h2>
+
+<div class="card">
+
+Buscar uso de PowerShell en logs.
+
+<code>
+Get-WinEvent -LogName "Microsoft-Windows-PowerShell/Operational"
+</code>
+
+Filtrar eventos de ejecución:
+
+<code>
+Get-WinEvent -LogName "Microsoft-Windows-PowerShell/Operational" |
+Where {$_.Id -eq 4104}
+</code>
+
+Evento 4104 = Script Block Logging.
+
+Crítico para detectar:
+
+- download cradle
+- ejecución remota
+- payloads
+
+</div>
+
+
+<h2>8. Análisis de usuarios y privilegios</h2>
+
+<div class="card">
+
+Usuarios locales:
+
+<code>
+Get-LocalUser
+</code>
+
+Usuarios administradores:
+
+<code>
+Get-LocalGroupMember Administrators
+</code>
+
+Detección de escalada de privilegios.
+
+MITRE: Privilege Escalation (TA0004)
+
+</div>
+
+
+<h2>9. Servicios maliciosos</h2>
+
+<div class="card">
+
+<code>
+Get-Service |
+Where {$_.Status -eq "Running"}
+</code>
+
+Relacionar con binario:
+
+<code>
+Get-CimInstance Win32_Service |
+Select Name,State,PathName
+</code>
+
+Servicios apuntando a:
+
+- Temp
+- AppData
+- directorios no estándar
+
+son altamente sospechosos.
+
+</div>
+
+
+<h2>10. Extracción avanzada de eventos de seguridad</h2>
+
+<div class="card">
+
+Login events:
+
+<code>
+Get-WinEvent -FilterHashtable @{LogName="Security";ID=4624}
+</code>
+
+Intentos fallidos:
+
+<code>
+Get-WinEvent -FilterHashtable @{LogName="Security";ID=4625}
+</code>
+
+Creación de usuario:
+
+<code>
+Get-WinEvent -FilterHashtable @{LogName="Security";ID=4720}
+</code>
+
+Escalada a admin:
+
+<code>
+Get-WinEvent -FilterHashtable @{LogName="Security";ID=4732}
+</code>
+
+</div>
+
+
+<h2>11. Artefactos de ejecución reciente</h2>
+
+<div class="card">
+
+Prefetch analysis:
+
+<code>
+Get-ChildItem C:\Windows\Prefetch
+</code>
+
+Prefetch permite saber:
+
+- qué programas se ejecutaron
+- cuándo
+
+Clave en análisis forense.
+
+</div>
+
+
+<h2>12. Hunting de archivos sospechosos por hash</h2>
+
+<div class="card">
+
+Calcular hash SHA256:
+
+<code>
+Get-FileHash malware.exe -Algorithm SHA256
+</code>
+
+Se puede comparar con:
+
+- VirusTotal
+- MISP
+- Threat Intel feeds
+
+</div>
+
+
+<h2>13. Enumeración completa de red</h2>
+
+<div class="card">
+
+Interfaces:
+
+<code>
+Get-NetIPAddress
+</code>
+
+Rutas:
+
+<code>
+Get-NetRoute
+</code>
+
+ARP:
+
+<code>
+arp -a
+</code>
+
+</div>
+
+
+<h2>14. Dump de procesos para análisis malware</h2>
+
+<div class="card">
+
+Extraer memoria de proceso sospechoso:
+
+<code>
+procdump -ma PID dump.dmp
+</code>
+
+Luego analizar con:
+
+- Volatility
+- Rekall
+
+</div>
+
+
+<h2>15. Artefactos críticos en Windows</h2>
+
+<table>
+
+<tr>
+<th>Artefacto</th>
+<th>Ubicación</th>
+</tr>
+
+<tr>
+<td>Prefetch</td>
+<td>C:\Windows\Prefetch</td>
+</tr>
+
+<tr>
+<td>Amcache</td>
+<td>C:\Windows\AppCompat\Programs</td>
+</tr>
+
+<tr>
+<td>ShimCache</td>
+<td>Registry</td>
+</tr>
+
+<tr>
+<td>Event Logs</td>
+<td>C:\Windows\System32\winevt\Logs</td>
+</tr>
+
+<tr>
+<td>Scheduled Tasks</td>
+<td>C:\Windows\System32\Tasks</td>
+</tr>
+
+</table>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+</div>
+
+</div>
+
+</body>
+</html>

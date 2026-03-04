@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>1.4 Feroxbuster: uso profesional e interpretación de resultados</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#0f1a2d;
+      --text:#e8eefc;
+      --muted:#a9b7d6;
+      --accent:#7dd3fc;
+      --accent2:#a78bfa;
+      --border:rgba(255,255,255,.10);
+      --codebg:#081024;
+      --ok:#34d399;
+      --warn:#fbbf24;
+      --bad:#fb7185;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
+      background: radial-gradient(1200px 800px at 20% 0%, rgba(125,211,252,.12), transparent 60%),
+                  radial-gradient(900px 600px at 90% 20%, rgba(167,139,250,.10), transparent 60%),
+                  var(--bg);
+      color:var(--text);
+      line-height:1.55;
+    }
+    .container{max-width:1020px; margin:0 auto; padding:28px 18px 80px;}
+    header{
+      padding:22px 18px;
+      background: linear-gradient(135deg, rgba(125,211,252,.12), rgba(167,139,250,.10));
+      border:1px solid var(--border);
+      border-radius:18px;
+      box-shadow: 0 12px 26px rgba(0,0,0,.25);
+    }
+    h1{margin:0 0 6px; font-size:1.75rem; letter-spacing:.2px;}
+    .subtitle{margin:0; color:var(--muted); font-size:1rem;}
+    .tagrow{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;}
+    .tag{
+      border:1px solid var(--border);
+      background: rgba(15,26,45,.55);
+      padding:6px 10px;
+      border-radius:999px;
+      color:var(--muted);
+      font-size:.85rem;
+    }
+
+    section{
+      margin-top:18px;
+      padding:18px;
+      background: rgba(15,26,45,.65);
+      border:1px solid var(--border);
+      border-radius:16px;
+    }
+    h2{margin:0 0 10px; font-size:1.25rem;}
+    h3{margin:16px 0 8px; font-size:1.05rem;}
+    p{margin:10px 0; color:var(--text);}
+    ul,ol{margin:10px 0 10px 20px; color:var(--text);}
+    li{margin:6px 0;}
+    .muted{color:var(--muted)}
+    .callout{
+      border-left:4px solid var(--accent);
+      background: rgba(8,16,36,.65);
+      padding:12px 12px 12px 14px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      margin:12px 0;
+    }
+    .callout.warn{border-left-color: var(--warn);}
+    .callout.ok{border-left-color: var(--ok);}
+    .callout.bad{border-left-color: var(--bad);}
+
+    pre{
+      margin:12px 0;
+      background: var(--codebg);
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:12px 14px;
+      overflow:auto;
+    }
+    code{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;}
+
+    .grid{display:grid; gap:12px;}
+    @media(min-width:920px){ .grid.two{grid-template-columns: 1fr 1fr;} }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      margin-top:10px;
+      overflow:hidden;
+      border-radius:14px;
+      border:1px solid var(--border);
+    }
+    th, td{
+      padding:10px 12px;
+      border-bottom:1px solid var(--border);
+      vertical-align:top;
+    }
+    th{
+      text-align:left;
+      background: rgba(8,16,36,.75);
+      color: var(--muted);
+      font-weight:600;
+    }
+    tr:last-child td{border-bottom:none;}
+    .hr{height:1px; background: var(--border); margin:14px 0;}
+    .pill{
+      display:inline-block;
+      padding:3px 8px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background: rgba(8,16,36,.65);
+      color:var(--muted);
+      font-size:.85rem;
+      margin-right:6px;
+      margin-top:6px;
+      white-space:nowrap;
+    }
+    .kbd{
+      display:inline-block;
+      padding:2px 7px;
+      border-radius:8px;
+      border:1px solid var(--border);
+      background: rgba(8,16,36,.8);
+      color: var(--text);
+      font-size:.9em;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <h1>1.4 Feroxbuster (uso y lectura de salida)</h1>
+      <p class="subtitle">Guía “senior” para usar feroxbuster en descubrimiento web, interpretar su salida, reducir falsos positivos y documentar hallazgos.</p>
+      <div class="tagrow">
+        <span class="tag">Feroxbuster</span>
+        <span class="tag">Content Discovery</span>
+        <span class="tag">Recursión • Filtros</span>
+        <span class="tag">Burp Proxy</span>
+        <span class="tag">Reporting</span>
+      </div>
+    </header>
+
+    <section id="que-es">
+      <h2>¿Qué es feroxbuster y para qué sirve?</h2>
+      <p>
+        <strong>Feroxbuster</strong> es una herramienta de <strong>enumeración web</strong> enfocada en <strong>descubrir contenido</strong>
+        mediante diccionarios (wordlists) y técnicas de rastreo: directorios, archivos y endpoints que no aparecen en la navegación normal.
+      </p>
+
+      <div class="grid two">
+        <div class="callout">
+          <strong>Qué aporta feroxbuster</strong>
+          <ul>
+            <li>Escaneo rápido con <strong>concurrencia</strong> (threads).</li>
+            <li><strong>Recursión</strong> nativa (entra en directorios descubiertos).</li>
+            <li><strong>Extract links</strong>: extrae enlaces del HTML para ampliar descubrimiento.</li>
+            <li>Detección de <strong>directory listing</strong> y opciones para explorarlo.</li>
+            <li>Gestión interactiva de escaneo (menú, filtros, cancelar scans).</li>
+          </ul>
+        </div>
+        <div class="callout ok">
+          <strong>Cuándo es especialmente útil</strong>
+          <ul>
+            <li>Labs (bWAPP, DVWA, Juice Shop) y entornos con rutas no enlazadas.</li>
+            <li>Auditorías web donde se necesita un mapa de superficie reproducible.</li>
+            <li>Detección de misconfiguraciones: <em>autoindex</em>, backups expuestos, recursos sensibles.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout warn">
+        <strong>Nota ética:</strong> aplicar solo en objetivos autorizados. En el dossier debe constar el contexto “entorno controlado/laboratorio”.
+      </div>
+    </section>
+
+    <section id="help-target">
+      <h2>Opciones y bloques del help (Target selection)</h2>
+      <p>
+        Feroxbuster agrupa opciones por propósito. En “Target selection” se define cómo recibe el objetivo.
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Opción</th>
+            <th>Qué hace</th>
+            <th>Uso recomendado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>-u, --url &lt;URL&gt;</code></td>
+            <td>Define la URL objetivo (método estándar de uso).</td>
+            <td>Escaneo típico de un host o ruta concreta.</td>
+          </tr>
+          <tr>
+            <td><code>--stdin</code></td>
+            <td>Lee URLs desde la entrada estándar (pipe).</td>
+            <td>Escanear una lista de objetivos: <code>cat urls.txt | feroxbuster --stdin</code></td>
+          </tr>
+          <tr>
+            <td><code>--resume-from &lt;STATE_FILE&gt;</code></td>
+            <td>Reanuda un escaneo a partir de un fichero de estado <code>.state</code>.</td>
+            <td>Recuperar un escaneo interrumpido sin repetirlo.</td>
+          </tr>
+          <tr>
+            <td><code>--request-file &lt;REQUEST_FILE&gt;</code></td>
+            <td>Usa una petición HTTP “raw” como plantilla (headers/cookies/método, etc.).</td>
+            <td>Escenarios autenticados o con headers obligatorios (Auth/Cookie/Host específico).</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout">
+        <strong>Tip senior:</strong> si una aplicación cambia comportamiento al estar autenticado, <code>--request-file</code> te permite
+        replicar el contexto exacto (cabeceras/cookies) de una petición real.
+      </div>
+    </section>
+
+    <section id="composite">
+      <h2>“Composite settings” (atajos que activan varias opciones)</h2>
+      <p class="muted">
+        Estas opciones son “presets”: al activarlas, feroxbuster configura varias flags de golpe para un caso de uso concreto.
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Opción</th>
+            <th>Qué activa</th>
+            <th>Para qué sirve</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>--burp</code></td>
+            <td><code>--proxy http://127.0.0.1:8080</code> + <code>--insecure true</code></td>
+            <td>Enviar tráfico a Burp Suite (proxy local) y evitar fallos TLS por certificados.</td>
+          </tr>
+          <tr>
+            <td><code>--burp-replay</code></td>
+            <td><code>--replay-proxy http://127.0.0.1:8080</code> + <code>--insecure true</code></td>
+            <td>Reenviar peticiones a Burp para análisis/replay (según versión/config).</td>
+          </tr>
+          <tr>
+            <td><code>--data-urlencoded &lt;DATA&gt;</code></td>
+            <td><code>Content-Type: application/x-www-form-urlencoded</code> + método POST</td>
+            <td>Enumerar contra endpoints que requieren POST con body tipo formulario.</td>
+          </tr>
+          <tr>
+            <td><code>--data-json &lt;DATA&gt;</code></td>
+            <td><code>Content-Type: application/json</code> + método POST</td>
+            <td>Enumerar contra endpoints que requieren JSON (APIs internas, formularios JSON).</td>
+          </tr>
+          <tr>
+            <td><code>--smart</code></td>
+            <td><code>--auto-tune</code> + <code>--collect-words</code> + <code>--collect-backups</code></td>
+            <td>Modo “inteligente”: ajusta, aprende palabras y prueba patrones de backups.</td>
+          </tr>
+          <tr>
+            <td><code>--thorough</code></td>
+            <td>Preset “exhaustivo” (conjunto de opciones según versión)</td>
+            <td>Escaneo más agresivo/profundo (más tiempo y más resultados).</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout warn">
+        <strong>Nota:</strong> el contenido exacto de <code>--thorough</code> puede variar por versión. En entornos reales
+        conviene revisar el help completo (<code>feroxbuster -h</code>) y documentar la configuración efectiva.
+      </div>
+    </section>
+
+    <section id="burp">
+      <h2>Explicación detallada de <code>--burp</code></h2>
+
+      <p>
+        La opción <code>--burp</code> está diseñada para integrar feroxbuster con <strong>Burp Suite</strong> en modo proxy.
+        Es un atajo que aplica:
+      </p>
+      <pre><code>--proxy http://127.0.0.1:8080
+--insecure true</code></pre>
+
+      <h3>1) <code>--proxy http://127.0.0.1:8080</code></h3>
+      <ul>
+        <li><strong>127.0.0.1</strong> significa “mi propia máquina”.</li>
+        <li><strong>8080</strong> es el puerto por defecto del proxy de Burp.</li>
+        <li>Resultado: todo el tráfico HTTP/HTTPS que genera ferox pasa por Burp y queda registrado.</li>
+      </ul>
+
+      <h3>2) <code>--insecure true</code></h3>
+      <ul>
+        <li>Desactiva la validación estricta de certificados TLS.</li>
+        <li>Es útil cuando Burp intercepta HTTPS y presenta certificados no confiables si no instalaste su CA.</li>
+      </ul>
+
+      <div class="callout warn">
+        <strong>Buenas prácticas:</strong> en laboratorio, <code>--insecure</code> es práctico. En entornos reales,
+        lo correcto es instalar/gestionar la CA del proxy o trabajar con TLS correctamente para evitar asumir riesgos.
+      </div>
+
+      <h3>Ventaja principal: visibilidad y depuración</h3>
+      <ul>
+        <li>Ver exactamente qué rutas prueba ferox (requests).</li>
+        <li>Analizar respuestas: redirecciones, 403, 404 custom, headers, cookies, etc.</li>
+        <li>Diagnosticar falsos positivos (mismo tamaño, misma plantilla de error).</li>
+      </ul>
+
+      <pre><code># Ejemplo conceptual de uso
+feroxbuster --burp -u http://bwapp.je:9000/</code></pre>
+    </section>
+
+    <section id="instalacion-uso">
+      <h2>Instalación, uso básico y comandos típicos</h2>
+
+      <h3>Instalación en Kali (repositorios)</h3>
+      <pre><code>sudo apt update
+sudo apt install feroxbuster</code></pre>
+
+      <h3>Ver ayuda y versión</h3>
+      <pre><code>feroxbuster -h</code></pre>
+
+      <h3>Escaneo base (rápido, controlado)</h3>
+      <pre><code>feroxbuster -u http://bwapp.je:9000/ -d 2 -t 50 -o ferox_root.txt</code></pre>
+
+      <h3>Escaneo con extensiones (archivos)</h3>
+      <pre><code>feroxbuster -u http://bwapp.je:9000/ \
+  -x php,html,txt,js,xml,pdf,bak,old,zip \
+  -d 2 -t 50 -o ferox_ext.txt</code></pre>
+
+      <h3>Escaneo por carpeta (foco)</h3>
+      <pre><code>feroxbuster -u http://bwapp.je:9000/passwords/ \
+  -x bak,old,zip,xml,txt,php -d 2 -t 50 -o ferox_passwords.txt</code></pre>
+
+      <div class="callout ok">
+        <strong>Principio senior:</strong> prioriza escaneos por carpeta cuando ya tienes rutas “hot” (p. ej. <code>/admin/</code>, <code>/passwords/</code>).
+        Reduce ruido y acelera el valor.
+      </div>
+    </section>
+
+    <section id="lectura-salida">
+      <h2>Interpretación de resultados (lectura de salida)</h2>
+      <p>
+        Feroxbuster imprime líneas con un patrón estable. Ejemplo:
+      </p>
+      <pre><code>200 GET 51l 90w 1288c http://bwapp.je:9000/passwords/Heroes.xml</code></pre>
+
+      <h3>Significado de columnas</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Campo</th>
+            <th>Significado</th>
+            <th>Uso en análisis</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>200 / 301 / 302 / 403 / 404 / 500</strong></td>
+            <td>Código HTTP devuelto por el servidor</td>
+            <td>Clasificar accesible, redirección, restringido, inexistente o error interno</td>
+          </tr>
+          <tr>
+            <td><strong>GET</strong></td>
+            <td>Método HTTP usado</td>
+            <td>Enumeración estándar; POST se usa en casos específicos</td>
+          </tr>
+          <tr>
+            <td><strong>l</strong> (líneas)</td>
+            <td>Número de líneas del body</td>
+            <td>Detectar plantillas repetidas (errores custom/catch-all)</td>
+          </tr>
+          <tr>
+            <td><strong>w</strong> (palabras)</td>
+            <td>Número de palabras del body</td>
+            <td>Muy útil para falsos positivos cuando el status no ayuda</td>
+          </tr>
+          <tr>
+            <td><strong>c</strong> (caracteres)</td>
+            <td>Tamaño aproximado del body</td>
+            <td>Filtro por tamaño para eliminar ruido repetitivo</td>
+          </tr>
+          <tr>
+            <td><strong>URL</strong></td>
+            <td>Recurso hallado</td>
+            <td>Se valida con <code>curl -I</code> y se documenta</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Interpretación práctica de códigos HTTP</h3>
+      <ul>
+        <li><strong>200:</strong> existe y es accesible (hallazgo directo).</li>
+        <li><strong>301/302:</strong> redirección (común en directorios; validar destino).</li>
+        <li><strong>403:</strong> existe pero restringido (ruta sensible, documentar).</li>
+        <li><strong>404:</strong> no existe (normalmente se filtra/no se reporta).</li>
+        <li><strong>500:</strong> error interno (zona inestable o mala gestión de errores).</li>
+      </ul>
+
+      <div class="callout warn">
+        <strong>Senior mindset:</strong> un <code>500</code> no prueba “vulnerabilidad” por sí solo; sí indica un fallo reproducible
+        que debe documentarse como <em>robustez/gestión de errores</em> y analizarse en contexto.
+      </div>
+    </section>
+
+    <section id="falsos-positivos">
+      <h2>Detección de falsos positivos (tamaños repetidos)</h2>
+
+      <p>
+        Muchos servidores usan páginas de error “custom” o reglas que devuelven siempre un HTML similar.
+        En ese caso, podrías ver múltiples rutas con:
+      </p>
+      <ul>
+        <li>El mismo <strong>status</strong> (a veces incluso 200), y</li>
+        <li>Los mismos valores <strong>l/w/c</strong> repetidos.</li>
+      </ul>
+
+      <div class="callout ok">
+        <strong>Heurística simple:</strong> si 50 rutas distintas devuelven exactamente <code>51l 90w 1288c</code>, sospecha de “plantilla”.
+        La respuesta correcta es inspeccionar el body (por ejemplo con Burp) o filtrar por tamaño.
+      </div>
+
+      <h3>Validación mínima de un hallazgo</h3>
+      <pre><code>curl -I http://bwapp.je:9000/algo_encontrado</code></pre>
+
+      <p class="muted">
+        En el dossier, documenta: ruta + status + headers relevantes + evidencia de que no es un error camuflado.
+      </p>
+    </section>
+
+    <section id="recursion">
+      <h2>Recursividad y profundidad (<code>-d</code>)</h2>
+      <p>
+        Feroxbuster puede entrar en directorios que descubre y seguir enumerando dentro. La profundidad se controla con <code>-d</code>.
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Profundidad</th>
+            <th>Cuándo usar</th>
+            <th>Riesgo</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>-d 1</code></td>
+            <td>Barrido rápido (solo primer nivel)</td>
+            <td>Podrías perder rutas internas</td>
+          </tr>
+          <tr>
+            <td><code>-d 2</code></td>
+            <td>Equilibrio ideal para labs y auditoría inicial</td>
+            <td>Moderado</td>
+          </tr>
+          <tr>
+            <td><code>-d 3+</code></td>
+            <td>Exploración profunda (cuando hay evidencia de estructura compleja)</td>
+            <td>Más tiempo, más ruido, más carga al servidor</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <pre><code># Ejemplo
+feroxbuster -u http://bwapp.je:9000/ -d 2</code></pre>
+    </section>
+
+    <section id="extract-links">
+      <h2>Extracción de enlaces (Extract Links)</h2>
+      <p>
+        Cuando la opción de extracción de enlaces está activa (frecuentemente aparece como <strong>Extract Links: true</strong> en el banner),
+        feroxbuster intenta encontrar URLs en el HTML para ampliar el descubrimiento.
+      </p>
+
+      <div class="callout">
+        <strong>Ventaja:</strong> combina diccionario + rastreo básico: si una página contiene enlaces “no obvios”, ferox puede seguirlos.
+      </div>
+
+      <div class="callout warn">
+        <strong>Nota:</strong> en apps con mucho contenido dinámico o JS, la extracción puede ser limitada. Aun así es útil como señal.
+      </div>
+    </section>
+
+    <section id="dir-listing">
+      <h2>Directory listing y <code>--scan-dir-listings</code></h2>
+      <p>
+        Un <strong>directory listing</strong> (autoindex) ocurre cuando el servidor lista el contenido de una carpeta al acceder a ella,
+        en lugar de devolver un 403 o un index controlado.
+      </p>
+
+      <div class="callout ok">
+        <strong>Impacto:</strong> facilita la enumeración, puede exponer documentos, backups y archivos internos. En términos de OWASP,
+        suele encajar con <em>Security Misconfiguration</em>.
+      </div>
+
+      <p>
+        Si ferox detecta un listing, puede sugerir explorar esos listados con:
+      </p>
+      <pre><code>feroxbuster -u http://bwapp.je:9000/ --scan-dir-listings</code></pre>
+
+      <div class="callout warn">
+        <strong>Consecuencia práctica:</strong> esta opción puede iniciar múltiples escaneos (uno por directorio detectado),
+        generando muchos hallazgos y un menú de gestión (Scan Management Menu).
+      </div>
+    </section>
+
+    <section id="scan-management">
+      <h2>Menú de gestión del escaneo (Scan Management Menu)</h2>
+      <p>
+        Cuando ferox está ejecutando varios escaneos en paralelo (por ejemplo, tras detectar varios listings), puede mostrar un menú
+        interactivo con:
+      </p>
+      <ul>
+        <li><strong>Scans running</strong>: lista de objetivos concurrentes (IDs 0,1,2...).</li>
+        <li><strong>Filters</strong>: filtros activos (por status, tamaño, similitud, etc.).</li>
+        <li><strong>Commands</strong>: acciones: añadir, cancelar, crear filtros, eliminar filtros, ajustar límites.</li>
+      </ul>
+
+      <div class="grid two">
+        <div class="callout">
+          <strong>Acciones típicas</strong>
+          <ul>
+            <li><span class="pill">cancel</span> Cancelar escaneos por ID (p. ej. dejar solo el que te interesa).</li>
+            <li><span class="pill">new-filter</span> Crear filtros (status/size/words/lines/similarity).</li>
+            <li><span class="pill">rm-filter</span> Quitar filtros si están ocultando algo relevante.</li>
+            <li><span class="pill">set-limit</span> Ajustar límites para controlar expansión.</li>
+          </ul>
+        </div>
+        <div class="callout ok">
+          <strong>Buenas prácticas</strong>
+          <ul>
+            <li>Si el output se dispara, cancela scans secundarios y vuelve con escaneos por carpeta.</li>
+            <li>Documenta filtros aplicados (evita dudas al reproducir resultados).</li>
+            <li>Usa Burp para validar plantillas repetidas y falsos positivos.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="soap-500">
+      <h2>Interpretación de <code>500</code> en <code>/soap/</code> (zona inestable)</h2>
+      <p>
+        En tu lab observaste múltiples respuestas <strong>500</strong> al enumerar rutas bajo <code>/soap/</code>.
+        Esto se interpreta como:
+      </p>
+      <ul>
+        <li>La aplicación o componente SOAP no maneja correctamente ciertas rutas o entradas.</li>
+        <li>Existe una <strong>fragilidad</strong> o mala gestión de excepciones (error interno reproducible).</li>
+        <li>Desde un punto de vista de calidad, es un hallazgo de robustez/gestión de errores.</li>
+      </ul>
+
+      <div class="callout warn">
+        <strong>Clave para el dossier:</strong> documenta 500 como “error interno reproducible” y su ubicación, no como “explotación” por defecto.
+        Se recomienda adjuntar evidencia mínima: ruta + status + timestamp + headers (sin descargar datos sensibles).
+      </div>
+    </section>
+
+    <section id="state-file">
+      <h2>Guardado de estado <code>.state</code> al interrumpir con <span class="kbd">CTRL</span>+<span class="kbd">C</span></h2>
+      <p>
+        Al detener feroxbuster con <span class="kbd">CTRL</span>+<span class="kbd">C</span>, la herramienta puede guardar un fichero de estado
+        (habitualmente con extensión <code>.state</code>). Esto permite:
+      </p>
+      <ul>
+        <li>Reanudar el escaneo sin repetir trabajo.</li>
+        <li>Conservar el contexto de rutas/colas/filtros.</li>
+      </ul>
+
+      <h3>Reanudar un escaneo</h3>
+      <pre><code>feroxbuster --resume-from scan.state</code></pre>
+
+      <div class="callout ok">
+        <strong>Tip senior:</strong> conservar <code>.state</code> y el output (<code>-o</code>) aporta reproducibilidad. En auditoría,
+        poder reanudar sin “generar tráfico de nuevo” es una ventaja operativa.
+      </div>
+    </section>
+
+    <section id="checklist">
+      <h2>Checklist (ejecución + documentación “nivel máster”)</h2>
+      <ol>
+        <li>Confirmé URL objetivo con <code>curl -I</code> y registré headers base.</li>
+        <li>Ejecuté ferox con <code>-d 2</code> (o el valor justificado) y guardé salida con <code>-o</code>.</li>
+        <li>Amplié extensiones según tecnología (<code>-x</code>) de forma razonada.</li>
+        <li>Interpreté resultados por códigos HTTP y validé hallazgos críticos.</li>
+        <li>Detecté falsos positivos por repetición de tamaños (<code>l/w/c</code>).</li>
+        <li>Si hubo directory listing, documenté impacto y decidí uso de <code>--scan-dir-listings</code> (con control).</li>
+        <li>Si aparecieron 500 en rutas como <code>/soap/</code>, lo documenté como error interno reproducible.</li>
+        <li>Conservé el estado <code>.state</code> (si procede) para reanudar y aportar trazabilidad.</li>
+      </ol>
+
+      <div class="callout">
+        <strong>Cierre senior:</strong> feroxbuster no se “usa por usar”. Se utiliza para producir un mapa de superficie y
+        evidencias sólidas: rutas sensibles, exposición de contenido, misconfiguraciones y errores reproducibles.
+     
+      </div>
+    </section>
+         <p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+
+  </div>
+</body>
+</html>

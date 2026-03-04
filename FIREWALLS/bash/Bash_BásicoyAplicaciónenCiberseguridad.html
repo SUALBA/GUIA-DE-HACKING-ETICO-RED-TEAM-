@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bash Básico y Aplicación en Ciberseguridad</title>
+
+<style>
+body {
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    background-color: #0f172a;
+    color: #e2e8f0;
+    line-height: 1.7;
+    margin: 0;
+    padding: 0;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+    padding: 40px 20px;
+}
+
+h1, h2, h3 {
+    color: #38bdf8;
+}
+
+code {
+    background-color: #1e293b;
+    padding: 4px 8px;
+    border-radius: 6px;
+    color: #facc15;
+}
+
+pre {
+    background-color: #1e293b;
+    padding: 15px;
+    border-radius: 8px;
+    overflow-x: auto;
+}
+
+.section {
+    margin-bottom: 50px;
+}
+
+.highlight {
+    background-color: #1e293b;
+    border-left: 5px solid #38bdf8;
+    padding: 15px;
+    margin: 20px 0;
+}
+
+.footer {
+    margin-top: 60px;
+    font-size: 0.9em;
+    color: #94a3b8;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>Bash Básico y su Aplicación en Ciberseguridad</h1>
+
+<p>
+Bash (Bourne Again Shell) es el intérprete de comandos por defecto en la mayoría
+de sistemas Linux. En ciberseguridad, dominar Bash no es opcional: es una herramienta
+fundamental para automatización, análisis de logs, auditorías y explotación controlada.
+</p>
+
+<hr>
+
+<div class="section">
+<h2>1. Variables en Bash</h2>
+
+<pre><code>nombre="f3rtx0"
+edad=31
+
+echo "Mi nombre es $nombre y tengo $edad"</code></pre>
+
+<p>Reglas importantes:</p>
+<ul>
+<li>No usar espacios en la asignación: <code>edad=31</code></li>
+<li>Usar <code>$variable</code> para acceder al valor</li>
+<li>Bash trabaja con enteros en operaciones aritméticas</li>
+</ul>
+
+<h3>Operaciones aritméticas</h3>
+
+<pre><code>a=10
+b=5
+suma=$(( a + b ))
+echo "$suma"</code></pre>
+
+</div>
+
+<hr>
+
+<div class="section">
+<h2>2. Parámetros en Scripts</h2>
+
+<pre><code>#!/usr/bin/env bash
+
+echo "Has pasado $# parámetros"
+a=$1
+b=$2</code></pre>
+
+<ul>
+<li><code>$0</code> → nombre del script</li>
+<li><code>$1</code> → primer argumento</li>
+<li><code>$2</code> → segundo argumento</li>
+<li><code>$#</code> → número de argumentos</li>
+</ul>
+
+<h3>Validación profesional</h3>
+
+<pre><code>if [ "$#" -ne 2 ]; then
+    echo "Uso: $0 num1 num2"
+    exit 1
+fi</code></pre>
+
+</div>
+
+<hr>
+
+<div class="section">
+<h2>3. Condicionales</h2>
+
+<h3>Formato clásico</h3>
+
+<pre><code>if [ "$edad" -ge 18 ]; then
+    echo "Mayor de edad"
+else
+    echo "Menor de edad"
+fi</code></pre>
+
+<h3>Formato moderno recomendado</h3>
+
+<pre><code>if (( edad >= 18 && edad <= 65 )); then
+    echo "Edad laboral"
+fi</code></pre>
+
+<p>
+En auditorías, las condicionales permiten evaluar estados del sistema,
+verificar configuraciones o decidir acciones automatizadas.
+</p>
+
+</div>
+
+<hr>
+
+<div class="section">
+<h2>4. Bucles</h2>
+
+<h3>For</h3>
+
+<pre><code>for i in {1..5}; do
+    echo "contador: $i"
+done</code></pre>
+
+<h3>While</h3>
+
+<pre><code>numero=0
+while (( numero <= 5 )); do
+    echo "$numero"
+    ((numero++))
+done</code></pre>
+
+<p>
+En ciberseguridad, los bucles se usan para:
+</p>
+
+<ul>
+<li>Iterar sobre direcciones IP</li>
+<li>Procesar archivos de log</li>
+<li>Automatizar escaneos</li>
+<li>Enumerar usuarios o puertos</li>
+</ul>
+
+</div>
+
+<hr>
+
+<div class="section">
+<h2>5. Permisos y Ejecución</h2>
+
+<pre><code>chmod +x script.sh
+./script.sh</code></pre>
+
+<p>
+Diferencia clave:
+</p>
+
+<pre><code>./script.sh      # Usa el shebang
+bash script.sh   # Fuerza bash</code></pre>
+
+<p>
+Comprender esto es esencial al ejecutar exploits, herramientas o scripts
+en entornos restringidos.
+</p>
+
+</div>
+
+<hr>
+
+<div class="section">
+<h2>6. Aplicación en Ciberseguridad</h2>
+
+<h3>Ejemplo: búsqueda de archivos con permisos peligrosos</h3>
+
+<pre><code>find / -perm -4000 2>/dev/null</code></pre>
+
+<h3>Procesar logs</h3>
+
+<pre><code>while read linea; do
+    echo "$linea"
+done < /var/log/auth.log</code></pre>
+
+<h3>Automatizar escaneo básico</h3>
+
+<pre><code>for ip in 192.168.1.{1..10}; do
+    ping -c 1 $ip
+done</code></pre>
+
+<div class="highlight">
+Bash es el pegamento que conecta herramientas como Nmap, Netcat,
+grep, awk y herramientas de auditoría en un flujo automatizado.
+</div>
+
+</div>
+
+<hr>
+
+<div class="section">
+<h2>Conclusión</h2>
+
+<p>
+Dominar Bash básico permite:
+</p>
+
+<ul>
+<li>Automatizar tareas repetitivas</li>
+<li>Reducir errores humanos</li>
+<li>Construir herramientas propias</li>
+<li>Comprender mejor cómo operan scripts maliciosos</li>
+</ul>
+
+<p>
+Para un profesional de ciberseguridad, Bash no es solo un intérprete:
+es un multiplicador de capacidad técnica.
+</p>
+
+</div>
+
+<div class="footer">
+Artículo técnico — Máster en Ciberseguridad | Automatización y Control en Linux
+
+<p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+</div>
+
+</div>
+</body>
+</html>

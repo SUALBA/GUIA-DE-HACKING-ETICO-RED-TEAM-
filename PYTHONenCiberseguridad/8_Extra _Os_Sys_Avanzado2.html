@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Automatización de Tareas con os y sys en Operaciones de Ciberseguridad</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; margin: 40px; background-color: #ffffff; color: #1c1c1c; line-height: 1.8; }
+    h1, h2, h3 { color: #003153; }
+    code { background: #f4f4f4; padding: 2px 5px; border-radius: 4px; font-family: monospace; }
+    pre { background: #f8f9fa; padding: 15px; border-left: 4px solid #0077b6; border-radius: 4px; overflow-x: auto; }
+    section { margin-bottom: 50px; }
+    .cybersec { background-color: #e0f7fa; padding: 15px; border-left: 5px solid #0288d1; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <h1>Automatización de Tareas con <code>os</code> y <code>sys</code> en Operaciones de Ciberseguridad</h1>
+
+  <section>
+    <h2>1. Introducción</h2>
+    <p>En operaciones de ciberseguridad, la automatización permite ejecutar tareas repetitivas, prevenir errores humanos, y aumentar la eficiencia en operaciones tanto ofensivas como defensivas. Los módulos <code>os</code> y <code>sys</code> son pilares para interactuar con el entorno.</p>
+  </section>
+
+  <section>
+    <h2>2. Lanzar escaneos personalizados con Nmap</h2>
+    <pre><code>import os
+import sys
+
+def escanear_red(ip):
+    comando = f"nmap -sS -p 1-1000 {ip} -oN escaneo_{ip}.txt"
+    os.system(comando)
+
+if len(sys.argv) > 1:
+    escanear_red(sys.argv[1])
+else:
+    print("Uso: python escaneo.py 192.168.1.1")</code></pre>
+    <div class="cybersec">
+      Automatiza escaneos básicos e identifica puertos abiertos. Se puede integrar con ciclos o leer desde archivos.
+    </div>
+  </section>
+
+  <section>
+    <h2>3. Limpieza automatizada de logs en Blue Team</h2>
+    <pre><code>import os
+
+def limpiar_logs():
+    logs = ["/var/log/auth.log", "/var/log/syslog"]
+    for log in logs:
+        if os.path.exists(log):
+            os.system(f"> {log}")
+            print(f"{log} limpiado")</code></pre>
+    <div class="cybersec">
+      Evita acumulación de archivos de log tras ciertas tareas, o para proteger privacidad después de auditorías.
+    </div>
+  </section>
+
+  <section>
+    <h2>4. Automatizar ejecución de payloads según sistema</h2>
+    <pre><code>import sys
+import os
+
+def ejecutar_payload():
+    if sys.platform == "linux":
+        os.system("./payload_linux")
+    elif sys.platform == "win32":
+        os.system("payload.exe")</code></pre>
+    <div class="cybersec">
+      Ejecuta el binario adecuado según el sistema objetivo. Ideal para scripting Red Team en entornos mixtos.
+    </div>
+  </section>
+
+  <section>
+    <h2>5. Recopilar y guardar variables sensibles</h2>
+    <pre><code>import os
+
+info = {
+    "usuario": os.getenv("USER"),
+    "home": os.getenv("HOME"),
+    "path": os.getenv("PATH")
+}
+
+with open("info_sistema.txt", "w") as f:
+    for k, v in info.items():
+        f.write(f"{k}: {v}\n")</code></pre>
+    <div class="cybersec">
+      Ideal para reconocimiento previo o inventariado automatizado en fases de preparación.
+    </div>
+  </section>
+
+  <section>
+    <h2>6. Automatizar evasión y limpieza de huellas</h2>
+    <pre><code>os.system("history -c")
+os.remove("script.py")</code></pre>
+    <p>Ejecuta tareas de borrado y eliminación del propio script tras finalizar una acción crítica.</p>
+  </section>
+
+  <section>
+    <h2>7. Controlar múltiples ejecuciones con argumentos</h2>
+    <pre><code>import sys
+
+def comando_a():
+    print("Ejecutando escaneo...")
+
+def comando_b():
+    print("Realizando análisis de logs...")
+
+if len(sys.argv) > 1:
+    if sys.argv[1] == "scan":
+        comando_a()
+    elif sys.argv[1] == "logs":
+        comando_b()</code></pre>
+    <div class="cybersec">
+      Permite crear interfaces por consola para herramientas ofensivas o defensivas con varias funciones.
+    </div>
+  </section>
+
+  <section>
+    <h2>8. Conclusión</h2>
+    <p>Automatizar tareas con <code>os</code> y <code>sys</code> es clave en ciberseguridad moderna. Ya sea para despliegues masivos, escaneos coordinados o tareas defensivas, dominar estas herramientas potencia la capacidad operativa del analista o pentester.</p>
+  </section>
+ <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+</body>
+</html>

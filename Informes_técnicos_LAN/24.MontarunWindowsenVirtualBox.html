@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>1.13 Montar un Windows en VirtualBox para practicar (lab)</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#0f1a2d;
+      --text:#e8eefc;
+      --muted:#a9b7d6;
+      --accent:#7dd3fc;
+      --accent2:#a78bfa;
+      --border:rgba(255,255,255,.10);
+      --codebg:#081024;
+      --ok:#34d399;
+      --warn:#fbbf24;
+      --bad:#fb7185;
+      --soft:#0c1730;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
+      background: radial-gradient(1200px 800px at 20% 0%, rgba(125,211,252,.12), transparent 60%),
+                  radial-gradient(900px 600px at 90% 20%, rgba(167,139,250,.10), transparent 60%),
+                  var(--bg);
+      color:var(--text);
+      line-height:1.7;
+    }
+    .container{max-width:1140px; margin:0 auto; padding:28px 18px 110px;}
+    header{
+      padding:22px 18px;
+      background: linear-gradient(135deg, rgba(125,211,252,.12), rgba(167,139,250,.10));
+      border:1px solid var(--border);
+      border-radius:18px;
+      box-shadow: 0 12px 26px rgba(0,0,0,.25);
+    }
+    h1{margin:0 0 6px; font-size:1.95rem; letter-spacing:.2px;}
+    .subtitle{margin:0; color:var(--muted); font-size:1rem;}
+    .tagrow{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;}
+    .tag{
+      border:1px solid var(--border);
+      background: rgba(15,26,45,.55);
+      padding:6px 10px;
+      border-radius:999px;
+      color:var(--muted);
+      font-size:.85rem;
+    }
+
+    section{
+      margin-top:18px;
+      padding:18px;
+      background: rgba(15,26,45,.65);
+      border:1px solid var(--border);
+      border-radius:16px;
+    }
+    h2{margin:0 0 10px; font-size:1.32rem;}
+    h3{margin:16px 0 8px; font-size:1.12rem;}
+    h4{margin:14px 0 6px; font-size:1.02rem; color:#dfe8ff;}
+    p{margin:10px 0; color:var(--text);}
+    ul,ol{margin:10px 0 10px 20px; color:var(--text);}
+    li{margin:6px 0;}
+    .muted{color:var(--muted)}
+
+    .callout{
+      border-left:4px solid var(--accent);
+      background: rgba(8,16,36,.65);
+      padding:12px 12px 12px 14px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      margin:12px 0;
+    }
+    .callout.warn{border-left-color: var(--warn);}
+    .callout.ok{border-left-color: var(--ok);}
+    .callout.bad{border-left-color: var(--bad);}
+
+    pre{
+      margin:12px 0;
+      background: var(--codebg);
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:12px 14px;
+      overflow:auto;
+    }
+    code{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;}
+
+    .grid{display:grid; gap:12px;}
+    @media(min-width:980px){ .grid.two{grid-template-columns: 1fr 1fr;} }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      margin-top:10px;
+      overflow:hidden;
+      border-radius:14px;
+      border:1px solid var(--border);
+    }
+    th, td{
+      padding:10px 12px;
+      border-bottom:1px solid var(--border);
+      vertical-align:top;
+    }
+    th{
+      text-align:left;
+      background: rgba(8,16,36,.75);
+      color: var(--muted);
+      font-weight:800;
+    }
+    tr:last-child td{border-bottom:none;}
+
+    .pill{
+      display:inline-block;
+      padding:3px 8px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background: rgba(8,16,36,.65);
+      color:var(--muted);
+      font-size:.85rem;
+      margin-right:6px;
+      margin-top:6px;
+      white-space:nowrap;
+    }
+    .hr{height:1px; background: var(--border); margin:16px 0;}
+    .box{
+      background: rgba(12,23,48,.65);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin: 12px 0;
+    }
+    .mini{font-size:.95rem; color:var(--muted);}
+    .check{
+      list-style:none;
+      padding-left:0;
+      margin-left:0;
+    }
+    .check li{
+      margin:8px 0;
+      padding-left:28px;
+      position:relative;
+    }
+    .check li:before{
+      content:"✓";
+      position:absolute;
+      left:0;
+      top:0;
+      color: var(--ok);
+      font-weight:900;
+    }
+    .kbd{
+      display:inline-block;
+      padding:2px 7px;
+      border-radius:8px;
+      border:1px solid var(--border);
+      background: rgba(8,16,36,.8);
+      color: var(--text);
+      font-size:.9em;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <h1>1.13 Montar un Windows en VirtualBox para practicar (Lab)</h1>
+      <p class="subtitle">
+        Creación de VM, recursos recomendados, red (NAT vs Host-only), instalación + Guest Additions + snapshots,
+        creación de 4 usuarios locales (GUI y PowerShell), y un plan de prácticas “Blue Team / Sysadmin Security”.
+      </p>
+      <div class="tagrow">
+        <span class="tag">VirtualBox</span>
+        <span class="tag">Windows VM</span>
+        <span class="tag">NAT / Host-only</span>
+        <span class="tag">Guest Additions</span>
+        <span class="tag">Snapshots</span>
+        <span class="tag">Usuarios locales</span>
+      </div>
+    </header>
+
+    <section id="objetivo">
+      <h2>Objetivo del tema</h2>
+      <p>
+        Montar un <strong>Windows aislado en VirtualBox</strong> para practicar de forma segura:
+        gestión de usuarios, permisos NTFS, auditoría local y análisis de eventos.
+      </p>
+
+      <div class="callout ok">
+        <strong>Enfoque:</strong> todo es “solo VirtualBox”, controlado y reproducible.
+        Lo importante es aprender a montar un lab con hitos (snapshots) y prácticas medibles.
+      </div>
+    </section>
+
+    <section id="crear-vm">
+      <h2>1) Crear VM Windows en VirtualBox (recursos: RAM/CPU/disco)</h2>
+
+      <h3>1.1 Requisitos previos</h3>
+      <ul>
+        <li>VirtualBox instalado (y Extension Pack si quieres USB 2/3, etc.).</li>
+        <li>ISO de Windows (Windows 10/11 o Windows Server si quieres prácticas más “enterprise”).</li>
+        <li>Espacio libre en disco suficiente.</li>
+      </ul>
+
+      <h3>1.2 Recomendación de recursos (orientativo, no “una regla”)</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Componente</th>
+            <th>Recomendación mínima</th>
+            <th>Recomendación cómoda</th>
+            <th>Notas</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>RAM</strong></td>
+            <td>4 GB</td>
+            <td>8 GB</td>
+            <td>Windows 11 suele ir mejor con 8 GB si tu host lo permite.</td>
+          </tr>
+          <tr>
+            <td><strong>CPU</strong></td>
+            <td>2 vCPU</td>
+            <td>2–4 vCPU</td>
+            <td>No “mates” el host: deja recursos para tu máquina principal.</td>
+          </tr>
+          <tr>
+            <td><strong>Disco</strong></td>
+            <td>50–60 GB</td>
+            <td>80–120 GB</td>
+            <td>Si vas a hacer snapshots y pruebas, el disco crece. Mejor holgura.</td>
+          </tr>
+          <tr>
+            <td><strong>Vídeo</strong></td>
+            <td>64–128 MB</td>
+            <td>128 MB</td>
+            <td>Activa aceleración 3D si tu equipo lo soporta.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>1.3 Creación paso a paso (con criterio)</h3>
+      <ol>
+        <li><strong>New</strong> → nombre: <code>WinLab-01</code> (o similar).</li>
+        <li>Tipo: <code>Microsoft Windows</code> / Versión: <code>Windows 10/11 (64-bit)</code>.</li>
+        <li>RAM (por ejemplo 6–8 GB si puedes) + CPU (2).</li>
+        <li>Disco: VDI, dinámico (crece según uso), tamaño 80 GB (recomendado).</li>
+        <li>Settings:
+          <ul>
+            <li><strong>System</strong> → activar EFI si requiere (Windows 11 suele requerirlo).</li>
+            <li><strong>Storage</strong> → montar la ISO en el lector óptico.</li>
+            <li><strong>Display</strong> → Video Memory 128 MB + 3D Acceleration (opcional).</li>
+          </ul>
+        </li>
+      </ol>
+
+      <div class="callout warn">
+        <strong>Tip de estabilidad:</strong> si notas lentitud, reduce efectos visuales de Windows y revisa que no estés
+        asignando demasiada RAM/CPU a la VM (el host debe respirar).
+      </div>
+    </section>
+
+    <section id="red">
+      <h2>2) Red en VirtualBox: NAT vs Host-only (y tu decisión de “solo VirtualBox”)</h2>
+      <p>
+        La red define si tu Windows VM “sale” a Internet, si solo habla con tu host, o si está en una red aislada.
+        En un lab de seguridad, esto es crítico.
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Modo</th>
+            <th>Qué permite</th>
+            <th>Ventajas</th>
+            <th>Riesgos / inconvenientes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>NAT</strong></td>
+            <td>La VM tiene Internet “a través” del host.</td>
+            <td>Actualizaciones, instalar herramientas, facilidad.</td>
+            <td>Menos aislamiento; cuidado con prácticas de red.</td>
+          </tr>
+          <tr>
+            <td><strong>Host-only</strong></td>
+            <td>VM solo se comunica con tu host (y otras VMs en host-only).</td>
+            <td>Muy buen aislamiento; ideal para labs controlados.</td>
+            <td>No hay Internet (salvo configuraciones extra).</td>
+          </tr>
+          <tr>
+            <td><strong>Internal Network</strong></td>
+            <td>VMs entre sí, pero ni host ni Internet.</td>
+            <td>Aislamiento máximo para escenarios multi-VM.</td>
+            <td>Necesitas más VMs para que tenga sentido.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout ok">
+        <strong>Tu enfoque (“solo VirtualBox”) normalmente encaja con:</strong>
+        <span class="pill">Host-only</span> para practicar de forma aislada.
+        Si necesitas instalar cosas o actualizar, puedes usar <span class="pill">NAT</span> temporalmente y volver a Host-only.
+      </div>
+
+      <h3>Configuración recomendada “lab seguro”</h3>
+      <ul class="check">
+        <li>Adaptador 1: <strong>Host-only</strong> (para comunicación con tu host y herramientas).</li>
+        <li>(Opcional) Adaptador 2: <strong>NAT</strong> solo cuando necesites actualizaciones/instalación.</li>
+        <li>Desactivar “Bridged” si no lo necesitas (lo saca a tu red real).</li>
+      </ul>
+    </section>
+
+    <section id="instalacion">
+      <h2>3) Instalación de Windows + Guest Additions + snapshots</h2>
+
+      <h3>3.1 Instalar Windows (resumen)</h3>
+      <ol>
+        <li>Arrancar VM con ISO montada.</li>
+        <li>Instalar Windows (idioma, teclado, edición).</li>
+        <li>Crear cuenta inicial (ideal: una cuenta admin local para gestión del lab).</li>
+        <li>Finalizar instalación, actualizar si procede (según modo de red).</li>
+      </ol>
+
+      <h3>3.2 Guest Additions (imprescindible para una VM cómoda)</h3>
+      <p>
+        <strong>Guest Additions</strong> es un paquete que mejora la integración host↔guest:
+        mejor vídeo, ratón, portapapeles, carpetas compartidas, etc.
+      </p>
+      <ol>
+        <li>Con la VM arrancada: menú VirtualBox → <strong>Devices</strong> → <strong>Insert Guest Additions CD Image…</strong></li>
+        <li>En Windows: abrir el CD virtual y ejecutar el instalador.</li>
+        <li>Reiniciar la VM.</li>
+      </ol>
+
+      <div class="callout warn">
+        <strong>Consejo:</strong> para un lab de ciberseguridad, decide conscientemente si quieres habilitar:
+        portapapeles bidireccional y carpetas compartidas (son comodidades pero también “canales”).
+      </div>
+
+      <h3>3.3 Snapshots (esto te salva la vida)</h3>
+      <p>
+        Un <strong>snapshot</strong> es una “foto” del estado de la VM. Te permite volver atrás tras una práctica.
+      </p>
+
+      <div class="box">
+        <h4>Snapshots recomendados por hitos</h4>
+        <ul class="check">
+          <li><strong>S0</strong> — “Windows recién instalado”</li>
+          <li><strong>S1</strong> — “Guest Additions + actualizaciones base”</li>
+          <li><strong>S2</strong> — “Usuarios creados + estructura de carpetas lab”</li>
+          <li><strong>S3</strong> — “Políticas de auditoría activadas”</li>
+          <li><strong>S4</strong> — “Práctica 1 completada (permisos NTFS)”</li>
+        </ul>
+        <p class="mini">
+          Consejo: nombra snapshots con fecha y objetivo (<code>2026-01-30_S2_UsersCreated</code>).
+        </p>
+      </div>
+
+      <div class="callout ok">
+        <strong>Regla de oro:</strong> snapshot antes de una práctica “arriesgada” y otro al terminar si quieres conservar el estado.
+      </div>
+    </section>
+
+    <section id="usuarios">
+      <h2>4) Creación de 4 usuarios locales</h2>
+      <p>
+        Objetivo: simular un entorno real con diferentes perfiles y permisos para practicar:
+        grupos, ACLs, auditoría y eventos.
+      </p>
+
+      <h3>4.1 Vía GUI (Windows 10/11)</h3>
+      <div class="box">
+        <p><strong>Ruta típica:</strong> <span class="pill">Configuración</span> → <span class="pill">Cuentas</span> → <span class="pill">Familia y otros usuarios</span> (o <span class="pill">Otros usuarios</span>)</p>
+        <ol>
+          <li>“Agregar otra persona a este equipo”</li>
+          <li>Elegir “No tengo la información de inicio de sesión…”</li>
+          <li>“Agregar un usuario sin cuenta Microsoft”</li>
+          <li>Crear usuario y contraseña</li>
+          <li>(Opcional) cambiar tipo de cuenta: Estándar/Administrador</li>
+        </ol>
+      </div>
+
+      <h3>4.2 Vía PowerShell / net user (alternativa rápida)</h3>
+      <p class="muted">Esto es administración del sistema (legítima) para crear cuentas locales en tu lab.</p>
+      <pre><code>:: Ejecutar en CMD/PowerShell como Administrador
+
+net user alumno1 "Passw0rd!Lab" /add
+net user alumno2 "Passw0rd!Lab" /add
+net user auditor  "Passw0rd!Lab" /add
+net user adminlab "Passw0rd!Lab" /add
+
+:: Convertir a admin (si lo deseas)
+net localgroup administrators adminlab /add</code></pre>
+
+      <div class="callout warn">
+        <strong>Buenas prácticas:</strong> en un entorno real no usarías una contraseña repetida.
+        En un lab didáctico puedes simplificar, pero deja constancia en el dossier de que es “solo laboratorio”.
+      </div>
+
+      <h3>4.3 Diseño recomendado de usuarios (para prácticas con sentido)</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Usuario</th>
+            <th>Rol</th>
+            <th>Tipo de cuenta</th>
+            <th>Uso en prácticas</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>adminlab</code></td>
+            <td>Administrador del lab</td>
+            <td>Administrador</td>
+            <td>Configurar políticas, auditoría, grupos, snapshots</td>
+          </tr>
+          <tr>
+            <td><code>alumno1</code></td>
+            <td>Usuario estándar</td>
+            <td>Estándar</td>
+            <td>Probar permisos NTFS y acceso a recursos</td>
+          </tr>
+          <tr>
+            <td><code>alumno2</code></td>
+            <td>Usuario estándar</td>
+            <td>Estándar</td>
+            <td>Probar acceso distinto, herencias, comparativas</td>
+          </tr>
+          <tr>
+            <td><code>auditor</code></td>
+            <td>Auditor/lectura</td>
+            <td>Estándar (o grupo especial)</td>
+            <td>Revisión de logs, auditoría, verificación de eventos</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="practicas">
+      <h2>5) Ideas de prácticas (plan de laboratorio progresivo)</h2>
+
+      <h3>5.1 Permisos NTFS y grupos locales</h3>
+      <p>
+        Objetivo: entender cómo funcionan las ACLs (Access Control Lists), herencia y permisos efectivos.
+      </p>
+      <div class="box">
+        <h4>Práctica A — Carpeta compartida interna por permisos</h4>
+        <ol>
+          <li>Crear estructura: <code>C:\Lab\Public</code>, <code>C:\Lab\Finance</code>, <code>C:\Lab\IT</code>.</li>
+          <li>Asignar permisos distintos a <code>alumno1</code>, <code>alumno2</code>, <code>auditor</code>.</li>
+          <li>Probar acceso iniciando sesión con cada usuario.</li>
+          <li>Documentar “qué puede leer/escribir” cada uno.</li>
+        </ol>
+        <p class="mini">
+          Puntos a documentar: herencia, permisos explícitos vs heredados, “Effective Access” (acceso efectivo).
+        </p>
+      </div>
+
+      <div class="box">
+        <h4>Práctica B — Grupos locales para simplificar permisos</h4>
+        <ul>
+          <li>Crear grupos locales: <code>Lab-Finance</code>, <code>Lab-IT</code>, <code>Lab-ReadOnly</code>.</li>
+          <li>Asignar permisos por grupo (mejor práctica) y meter usuarios en grupos.</li>
+          <li>Comparar: permisos por usuario vs por grupo.</li>
+        </ul>
+      </div>
+
+      <h3>5.2 Auditoría local (secpol.msc) y Event Viewer</h3>
+      <p>
+        Objetivo: activar auditoría para ver eventos cuando se accede a archivos o se fallan accesos.
+      </p>
+
+      <div class="grid two">
+        <div class="box">
+          <h4>secpol.msc (Política de seguridad local)</h4>
+          <ul>
+            <li>Abrir <code>secpol.msc</code> (Buscar → ejecutar).</li>
+            <li>Ir a <strong>Políticas locales</strong> → <strong>Directiva de auditoría</strong> (según versión).</li>
+            <li>Habilitar auditoría de accesos (éxito/fracaso) para escenarios del lab.</li>
+          </ul>
+          <p class="mini">
+            Nota: en Windows moderno también existe “Advanced Audit Policy” (más granular).
+          </p>
+        </div>
+
+        <div class="box">
+          <h4>Event Viewer (Visor de eventos)</h4>
+          <ul>
+            <li>Abrir <code>eventvwr.msc</code>.</li>
+            <li>Revisar: <strong>Windows Logs → Security</strong>.</li>
+            <li>Filtrar por eventos relevantes (logon/logoff, acceso denegado, cambios de política).</li>
+          </ul>
+          <p class="mini">
+            Consejo: anota timestamp, usuario, equipo, resultado. Eso es “forense básico”.
+          </p>
+        </div>
+      </div>
+
+      <div class="callout ok">
+        <strong>Valor máster:</strong> no solo “activar auditoría”, sino demostrar con evidencia:
+        “cuando alumno1 intenta abrir Finance → queda evento en Security log”.
+      </div>
+
+      <h3>5.3 Snapshots por hitos del lab (gestión seria del entorno)</h3>
+      <p>
+        La parte más profesional del lab es que sea <strong>reproducible</strong>:
+        si algo sale mal, vuelves atrás. Si quieres enseñar un estado, cargas snapshot.
+      </p>
+      <div class="box">
+        <h4>Hitos sugeridos (snapshots)</h4>
+        <ul class="check">
+          <li><strong>S0</strong> Windows limpio</li>
+          <li><strong>S1</strong> Guest Additions + ajustes</li>
+          <li><strong>S2</strong> Usuarios y grupos creados</li>
+          <li><strong>S3</strong> Permisos NTFS aplicados</li>
+          <li><strong>S4</strong> Auditoría activada + baseline de eventos</li>
+          <li><strong>S5</strong> Prácticas completadas + informe parcial</li>
+        </ul>
+      </div>
+
+      <div class="callout warn">
+        <strong>Tip:</strong> no acumules 30 snapshots sin orden. Usa pocos, bien nombrados, y elimina los obsoletos.
+      </div>
+    </section>
+
+    <section id="checklist-final">
+      <h2>Checklist final (para que no se te escape nada)</h2>
+      <ul class="check">
+        <li>VM creada con RAM/CPU/disco razonables</li>
+        <li>ISO montada e instalación completada</li>
+        <li>Guest Additions instaladas + reinicio</li>
+        <li>Red configurada (Host-only recomendado; NAT solo si lo necesitas)</li>
+        <li>Snapshot S0/S1 guardados</li>
+        <li>4 usuarios creados (GUI o net user) + roles definidos</li>
+        <li>Estructura de carpetas Lab creada</li>
+        <li>Permisos NTFS probados por usuario</li>
+        <li>Auditoría activada y eventos verificados en Event Viewer</li>
+        <li>Snapshots por hitos del lab</li>
+      </ul>
+
+      <div class="callout ok">
+        <strong>Frase final para el dossier:</strong>
+        “Se implementó un laboratorio Windows en VirtualBox con control de hitos mediante snapshots, usuarios locales y políticas de auditoría,
+        permitiendo practicar de forma reproducible permisos NTFS, gestión de cuentas y análisis de eventos de seguridad.”
+      </div>
+                 <p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+
+    </section>
+
+  </div>
+</body>
+</html>

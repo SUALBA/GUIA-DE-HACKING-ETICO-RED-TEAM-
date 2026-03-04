@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía Profesional de Análisis de Puertos - Cheat Sheet Ciberseguridad</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #fdfdfd;
+            color: #1b1b1b;
+            padding: 20px;
+            max-width: 1200px;
+            margin: auto;
+        }
+        h1, h2, h3 {
+            color: #003366;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background-color: #003366;
+            color: white;
+        }
+        pre, code {
+            background-color: #f0f0f0;
+            padding: 8px;
+            border-radius: 5px;
+            display: block;
+            margin-bottom: 20px;
+        }
+        ul {
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+<h1>🔐 Guía Profesional de Análisis de Puertos</h1>
+
+<!-- Contenido previo omitido para brevedad -->
+
+<h2>💥 Vulnerabilidades Típicas por Puerto - Cheat Sheet</h2>
+<p>Esta tabla recopila vulnerabilidades conocidas, asociadas a puertos y servicios específicos, con su descripción y ejemplo (incluyendo identificadores CVE cuando sea posible).</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Puerto</th>
+      <th>Servicio</th>
+      <th>Vulnerabilidad</th>
+      <th>Descripción / Riesgo</th>
+      <th>Ejemplo / CVE</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>21</td><td>FTP</td><td>Anonymous Login</td><td>Permite acceso sin credenciales</td><td>ftp://IP - login: anonymous</td></tr>
+    <tr><td>21</td><td>FTP</td><td>Buffer Overflow</td><td>Exploit remoto sobre vsFTPd, etc.</td><td>CVE-2001-0550</td></tr>
+    <tr><td>22</td><td>SSH</td><td>Weak Auth</td><td>Contraseñas por fuerza bruta</td><td>hydra -l root -P pass.txt ssh://IP</td></tr>
+    <tr><td>23</td><td>Telnet</td><td>Plaintext Credentials</td><td>Transmisión no cifrada</td><td>Sniffing con Wireshark</td></tr>
+    <tr><td>25</td><td>SMTP</td><td>Open Relay</td><td>Permite enviar correos no autorizados</td><td>smtp-user-enum</td></tr>
+    <tr><td>53</td><td>DNS</td><td>DNS Cache Poisoning</td><td>Manipulación de respuestas DNS</td><td>CVE-2008-1447</td></tr>
+    <tr><td>80</td><td>HTTP</td><td>XSS, SQLi, Directory Traversal</td><td>Fallo en la validación de entrada</td><td>CVE-2020-3452 (Cisco)</td></tr>
+    <tr><td>80</td><td>HTTP</td><td>Path Disclosure</td><td>Errores muestran rutas internas</td><td>http://IP/?id='</td></tr>
+    <tr><td>110</td><td>POP3</td><td>Weak Auth</td><td>Credenciales vulnerables</td><td>CVE-1999-0526</td></tr>
+    <tr><td>111</td><td>RPCbind</td><td>Information Disclosure</td><td>Enumera servicios NFS, etc.</td><td>rpcinfo -p</td></tr>
+    <tr><td>135</td><td>RPC/DCOM</td><td>Remote Code Execution</td><td>Control remoto en Windows</td><td>CVE-2021-26414</td></tr>
+    <tr><td>139 / 445</td><td>SMB</td><td>EternalBlue</td><td>RCE con acceso completo</td><td>CVE-2017-0144</td></tr>
+    <tr><td>143</td><td>IMAP</td><td>Buffer Overflow</td><td>Desbordamientos por comandos IMAP</td><td>CVE-2000-0284</td></tr>
+    <tr><td>3306</td><td>MySQL</td><td>Remote Auth Bypass</td><td>Acceso remoto sin credenciales</td><td>CVE-2012-2122</td></tr>
+    <tr><td>3389</td><td>RDP</td><td>BlueKeep</td><td>RCE crítico en RDP</td><td>CVE-2019-0708</td></tr>
+    <tr><td>5000</td><td>Web App</td><td>Exposed Debug Console</td><td>Flask en modo debug permite RCE</td><td>Werkzeug debugger</td></tr>
+    <tr><td>5432</td><td>PostgreSQL</td><td>Weak Auth / RCE</td><td>Usuarios por defecto, acceso a DB</td><td>psql -U postgres -h IP</td></tr>
+    <tr><td>8080</td><td>HTTP Proxy / Web</td><td>Tomcat Manager Access</td><td>Credenciales por defecto</td><td>CVE-2009-3548</td></tr>
+    <tr><td>8443</td><td>HTTPS Alt</td><td>SSL/TLS misconfig</td><td>Cifrado débil, Heartbleed</td><td>CVE-2014-0160</td></tr>
+    <tr><td>9200</td><td>Elasticsearch</td><td>Unauth Access</td><td>Consulta y modificación de datos</td><td>CVE-2015-1427</td></tr>
+    <tr><td>27017</td><td>MongoDB</td><td>No Auth</td><td>Instancias públicas sin contraseña</td><td>mongo IP:27017</td></tr>
+    <tr><td>50070</td><td>Hadoop</td><td>WebUI exposed</td><td>Acceso a HDFS sin auth</td><td>curl http://IP:50070</td></tr>
+  </tbody>
+</table>
+
+
+<p>Esta tabla sirve como referencia rápida durante auditorías y ejercicios de red teaming. La enumeración con Nmap, junto a scripts NSE, puede detectar automáticamente muchas de estas configuraciones.</p>
+
+    <p> <strong>© 2025 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. </strong>
+
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Auditoría Defensiva con Airgeddon en Kali Linux (VirtualBox)</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: #eee;
+      padding: 20px;
+      line-height: 1.6;
+    }
+    h1, h2, h3 {
+      color: #67c2f4;
+    }
+    code {
+      background: #222;
+      padding: 2px 4px;
+      color: #80ff80;
+    }
+    .alerta {
+      color: #ff8080;
+      font-weight: bold;
+    }
+    ul {
+      margin-left: 1.5em;
+    }
+  </style>
+</head>
+<body>
+  <h1>Auditoría Defensiva de Red Wi-Fi con Airgeddon</h1>
+  <p><strong>Entorno:</strong> Kali Linux en VirtualBox, usando adaptador USB Wi-Fi en modo passthrough.<br>
+  <strong>Herramienta:</strong> Airgeddon (script Bash con menús)<br>
+  <strong>Objetivo:</strong> Evaluar y reforzar la seguridad de nuestra propia red Wi-Fi usando técnicas pasivas y legales.</p>
+
+  <h2>1. Preparación del entorno</h2>
+  <ul>
+    <li>Conectar adaptador USB Wi-Fi compatible con modo monitor.</li>
+    <li>En VirtualBox, habilitar USB passthrough desde configuración de la VM.</li>
+    <li>Verificar en Kali:
+      <code>ip link</code> o <code>iw dev</code> (debe aparecer wlan0)</li>
+  </ul>
+
+  <h2>2. Lanzamiento de Airgeddon</h2>
+  <pre><code>sudo airgeddon</code></pre>
+  <p>Seleccionamos la interfaz Wi-Fi (por ejemplo, <code>wlan0</code> con RTL8812AU) cuando nos lo indique el menú.</p>
+
+  <h2>3. Auditoría defensiva: qué evaluar</h2>
+  <p>Accedemos al panel de nuestro router (DD-WRT en este caso):</p>
+  <ul>
+    <li><strong>SSID:</strong> visible</li>
+    <li><strong>Canal:</strong> 6</li>
+    <li><strong>Modo:</strong> Mixto</li>
+    <li><strong>Encriptación:</strong> WPA-PSK</li>
+    <li><strong>MAC Wi-Fi (BSSID):</strong> 00:14:BF:E2:B4:6C</li>
+  </ul>
+
+  <h3>Aspectos a comprobar</h3>
+  <ul>
+    <li>Desactivar WPS (si está disponible)</li>
+    <li>Revisar si el cifrado es WPA2 o WPA3, y evitar mezclas</li>
+    <li>Configurar clave robusta (larga, sin palabras de diccionario)</li>
+    <li>Activar PMF (802.11w) si está disponible</li>
+    <li>Cambiar SSID por uno menos llamativo</li>
+  </ul>
+
+  <h2>4. Uso de Airgeddon para observación pasiva</h2>
+  <p>Desde Airgeddon:</p>
+  <ul>
+    <li>Seleccionamos modo monitor para la interfaz</li>
+    <li>Escaneamos tráfico (solo observación, sin interferir)</li>
+    <li>Filtramos por canal 6 y BSSID del router</li>
+  </ul>
+  <p>Con esto podemos analizar paquetes beacon, tipo de cifrado, clientes conectados, intensidad de señal, etc.</p>
+
+  <h2>5. Conclusiones para el dossier</h2>
+  <ul>
+    <li>Airgeddon permite una auditoría guiada paso a paso.</li>
+    <li>El uso legal y ético se centra en tu propia red.</li>
+    <li>La combinación de Airgeddon + DD-WRT permite aprendizaje práctico real.</li>
+  </ul>
+
+  <h3 class="alerta">⚠ Importante</h3>
+  <p>El uso de Airgeddon en redes ajenas sin permiso es ilegal. Este documento está orientado al aprendizaje, únicamente con fines educativos y defensivos.</p>
+
+  <h2>6. Ampliación</h2>
+  <p>Puedes integrar otras herramientas como:</p>
+  <ul>
+    <li><code>kismet</code> (observación avanzada y logging)</li>
+    <li><code>airodump-ng</code> (captura de paquetes)</li>
+    <li><code>wireshark</code> (análisis profundo)</li>
+  </ul>
+           <p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+
+</body>
+</html>

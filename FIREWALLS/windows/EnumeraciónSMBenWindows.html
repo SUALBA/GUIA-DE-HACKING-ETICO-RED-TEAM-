@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Enumeración SMB en Windows con PowerShell</title>
+<style>
+body {
+    font-family: Consolas, monospace;
+    background-color: #0f172a;
+    color: #e2e8f0;
+    margin: 40px;
+    line-height: 1.6;
+}
+h1, h2, h3 {
+    color: #38bdf8;
+}
+code {
+    background-color: #1e293b;
+    padding: 4px 6px;
+    border-radius: 5px;
+    color: #facc15;
+}
+pre {
+    background-color: #1e293b;
+    padding: 15px;
+    border-radius: 8px;
+    overflow-x: auto;
+    border-left: 4px solid #38bdf8;
+}
+.section {
+    margin-bottom: 50px;
+}
+.highlight {
+    color: #f87171;
+    font-weight: bold;
+}
+.footer {
+    margin-top: 80px;
+    font-size: 14px;
+    color: #94a3b8;
+}
+</style>
+</head>
+<body>
+
+<h1>Enumeración SMB en Windows mediante PowerShell</h1>
+<p><strong>Entorno:</strong> Laboratorio controlado autorizado<br>
+<strong>Objetivo:</strong> Enumeración exhaustiva de servicios SMB, usuarios, sesiones y recursos compartidos desde entorno Windows.</p>
+
+<div class="section">
+<h2>1. Verificación de conectividad SMB (Puerto 445)</h2>
+
+<p>Antes de enumerar, debemos comprobar si el servicio SMB está activo en el host objetivo.</p>
+
+<pre><code>Test-NetConnection 192.168.122.X -Port 445</code></pre>
+
+<p><strong>Explicación:</strong><br>
+Verifica conectividad TCP hacia el puerto 445. Si <code>TcpTestSucceeded : True</code>, el servicio está accesible.</p>
+
+<p><strong>Importancia profesional:</strong> Paso previo obligatorio antes de cualquier enumeración.</p>
+</div>
+
+<div class="section">
+<h2>2. Descubrimiento de recursos compartidos (Shares)</h2>
+
+<h3>2.1 Método clásico</h3>
+
+<pre><code>net view \\192.168.122.X</code></pre>
+
+<p>Lista recursos compartidos accesibles sin autenticación adicional.</p>
+
+<h3>2.2 Con credenciales</h3>
+
+<pre><code>net use \\192.168.122.X /user:usuario contraseña
+net view \\192.168.122.X</code></pre>
+
+<p>Permite autenticarse previamente para ampliar visibilidad.</p>
+
+<p class="highlight">Relevancia en auditorías: detección de shares mal configurados.</p>
+</div>
+
+<div class="section">
+<h2>3. Enumeración de usuarios locales</h2>
+
+<h3>3.1 En máquina local</h3>
+
+<pre><code>Get-LocalUser</code></pre>
+
+<h3>3.2 Método clásico</h3>
+
+<pre><code>net user</code></pre>
+
+<p>Muestra cuentas locales, estado, si están habilitadas o deshabilitadas.</p>
+</div>
+
+<div class="section">
+<h2>4. Enumeración remota de usuarios (requiere credenciales)</h2>
+
+<h3>4.1 Con CIM</h3>
+
+<pre><code>$cred = Get-Credential
+Get-CimInstance Win32_UserAccount -ComputerName 192.168.122.X -Credential $cred</code></pre>
+
+<p><strong>Explicación:</strong><br>
+Consulta vía WMI/CIM las cuentas del sistema remoto.</p>
+
+<h3>4.2 Alternativa WMI clásica</h3>
+
+<pre><code>Get-WmiObject Win32_UserAccount -ComputerName 192.168.122.X -Credential $cred</code></pre>
+
+<p>Permite enumerar usuarios si la configuración remota lo permite.</p>
+</div>
+
+<div class="section">
+<h2>5. Enumeración de sesiones SMB activas</h2>
+
+<h3>5.1 En servidor local</h3>
+
+<pre><code>Get-SmbSession</code></pre>
+
+<p>Muestra qué usuarios están conectados actualmente al servidor SMB.</p>
+
+<h3>5.2 Ver archivos abiertos</h3>
+
+<pre><code>Get-SmbOpenFile</code></pre>
+
+<p>Permite detectar accesos activos a recursos compartidos.</p>
+</div>
+
+<div class="section">
+<h2>6. Información del sistema remoto</h2>
+
+<pre><code>Get-CimInstance Win32_OperatingSystem -ComputerName 192.168.122.X -Credential $cred</code></pre>
+
+<p>Obtiene versión del sistema operativo remoto, útil para identificar superficie de ataque.</p>
+</div>
+
+<div class="section">
+<h2>7. Comprobación de RDP (Escritorio Remoto)</h2>
+
+<pre><code>Test-NetConnection 192.168.122.X -Port 3389</code></pre>
+
+<p>Determina si el servicio RDP está activo. No permite enumeración de usuarios sin autenticación.</p>
+</div>
+
+<div class="section">
+<h2>8. Enumeración avanzada con RPC</h2>
+
+<pre><code>rpcping -s 192.168.122.X</code></pre>
+
+<p>Permite comprobar disponibilidad del servicio RPC, base del funcionamiento interno de SMB.</p>
+</div>
+
+<div class="section">
+<h2>9. Identificación de sesiones activas locales</h2>
+
+<pre><code>query user
+qwinsta</code></pre>
+
+<p>Lista sesiones activas, útil para detectar usuarios conectados vía RDP.</p>
+</div>
+
+<div class="section">
+<h2>10. Análisis de configuraciones SMB locales</h2>
+
+<pre><code>Get-SmbServerConfiguration
+Get-SmbClientConfiguration</code></pre>
+
+<p>Permite verificar:</p>
+<ul>
+<li>Si SMBv1 está habilitado</li>
+<li>Firma obligatoria</li>
+<li>Configuraciones de seguridad</li>
+</ul>
+
+<p class="highlight">Clave en auditorías de cumplimiento.</p>
+</div>
+
+<div class="section">
+<h2>11. Flujo profesional recomendado en laboratorio</h2>
+
+<ol>
+<li>Verificar conectividad 445</li>
+<li>Enumerar shares anónimos</li>
+<li>Autenticarse si procede</li>
+<li>Enumerar usuarios remotos</li>
+<li>Revisar sesiones activas</li>
+<li>Verificar configuración SMB</li>
+<li>Documentar hallazgos</li>
+</ol>
+</div>
+
+<div class="section">
+<h2>12. Consideraciones de Seguridad</h2>
+
+<ul>
+<li>SMBv1 debe estar deshabilitado.</li>
+<li>La enumeración anónima debe estar bloqueada.</li>
+<li>Debe requerirse firma SMB en entornos corporativos.</li>
+<li>Auditar accesos y sesiones activas regularmente.</li>
+</ul>
+</div>
+
+<div class="section">
+<h2>Conclusión Profesional</h2>
+
+<p>La enumeración SMB desde Windows mediante PowerShell es una práctica fundamental en auditorías internas, análisis de exposición de red y ejercicios de laboratorio autorizados.</p>
+
+<p>Dominar estos comandos permite comprender:</p>
+<ul>
+<li>Superficie de exposición interna</li>
+<li>Configuraciones inseguras</li>
+<li>Posibles vectores de movimiento lateral</li>
+</ul>
+
+<p>Este conocimiento es esencial tanto para perfiles Blue Team como Red Team en entornos corporativos.</p>
+</div>
+
+<div class="footer">
+Documento técnico elaborado para dossier de ciberseguridad.<br>
+Entorno controlado autorizado – Uso exclusivamente académico.
+<p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+</div>
+
+</body>
+</html>

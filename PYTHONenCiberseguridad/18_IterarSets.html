@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Tema 5: Iterar sobre Sets</title>
+  <style>
+    body { font-family: Arial, sans-serif; line-height: 1.6; padding: 20px; max-width: 900px; margin: auto; }
+    h1, h2, h3 { color: #0277bd; }
+    code { background: #e1f5fe; padding: 2px 6px; border-radius: 4px; font-family: monospace; }
+    pre { background: #e1f5fe; padding: 10px; border-left: 5px solid #0277bd; overflow-x: auto; }
+    .ejemplo { background-color: #e0f7fa; padding: 10px; border-left: 4px solid #4dd0e1; margin-bottom: 20px; }
+  </style>
+</head>
+<body>
+  <h1>Tema 5: Iterar sobre Sets</h1>
+
+  <p>Al ser colecciones de datos, los sets se pueden recorrer usando bucles <code>for</code>. Sin embargo, como no están ordenados, el orden de iteración no está garantizado.</p>
+
+  <h2>1. Iteración simple</h2>
+  <div class="ejemplo">
+    <pre><code>puertos_abiertos = {22, 80, 443, 8080}
+
+for puerto in puertos_abiertos:
+    print(f"Detectado puerto abierto: {puerto}")</code></pre>
+  </div>
+
+  <h2>2. Iterar con condiciones</h2>
+  <p>Puedes aplicar condiciones dentro del bucle para filtrar durante la iteración.</p>
+  <div class="ejemplo">
+    <pre><code>for puerto in puertos_abiertos:
+    if puerto == 22:
+        print("⚡ Acceso remoto SSH activo")</code></pre>
+  </div>
+
+  <h2>3. Convertir set a lista para ordenarlo</h2>
+  <p>Si necesitas un orden específico, convierte el set a lista y usa <code>sorted()</code>:</p>
+  <div class="ejemplo">
+    <pre><code>for puerto in sorted(puertos_abiertos):
+    print(f"Puerto ordenado: {puerto}")</code></pre>
+  </div>
+
+  <h2>4. Ejemplo en Ciberseguridad: Escaneo y registro</h2>
+  <p>Supongamos que recoges puertos abiertos desde varias herramientas y deseas analizar solo los críticos:</p>
+  <div class="ejemplo">
+    <pre><code>detectados = {21, 22, 23, 80, 443, 3306, 8080}
+puertos_criticos = {22, 23, 3306}
+
+for puerto in detectados:
+    if puerto in puertos_criticos:
+        print(f"⚠ Puerto crítico detectado: {puerto}")</code></pre>
+  </div>
+
+  <h2>5. Iterar y eliminar elementos (con copia)</h2>
+  <p>No es recomendable modificar el set mientras se recorre. Usa una copia:</p>
+  <div class="ejemplo">
+    <pre><code>peligrosos = {23, 2323, 31337}
+
+for puerto in peligrosos.copy():
+    peligrosos.remove(puerto)
+    print(f"Eliminado {puerto} del listado")</code></pre>
+  </div>
+
+  <p>Esto es útil para sanitizar listas de puertos tras una acción correctiva.</p>
+   <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+</body>
+</html>

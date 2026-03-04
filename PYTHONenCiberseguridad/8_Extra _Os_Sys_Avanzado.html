@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Documento Extra: Uso Avanzado de os y sys en Ciberseguridad</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; margin: 40px; background-color: #ffffff; color: #1c1c1c; line-height: 1.8; }
+    h1, h2, h3 { color: #003153; }
+    code { background: #f4f4f4; padding: 2px 5px; border-radius: 4px; font-family: monospace; }
+    pre { background: #f8f9fa; padding: 15px; border-left: 4px solid #0077b6; border-radius: 4px; overflow-x: auto; }
+    section { margin-bottom: 50px; }
+    .cybersec { background-color: #e0f7fa; padding: 15px; border-left: 5px solid #0288d1; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <h1>Documento Extra: Uso Avanzado de <code>os</code> y <code>sys</code> en Ciberseguridad</h1>
+
+  <section>
+    <h2>1. Enumeración de archivos en estructuras complejas</h2>
+    <pre><code>import os
+
+for dirpath, dirnames, filenames in os.walk("/var/log"):
+    for file in filenames:
+        if file.endswith(".log"):
+            print(os.path.join(dirpath, file))</code></pre>
+    <div class="cybersec">
+      <strong>Uso:</strong> Recorrer jerarquías de directorios buscando archivos de log críticos para análisis forense o pruebas de intrusión.
+    </div>
+  </section>
+
+  <section>
+    <h2>2. Ejecución condicional de comandos según sistema operativo</h2>
+    <pre><code>import sys
+import os
+
+if sys.platform == "linux":
+    os.system("ifconfig")
+elif sys.platform == "win32":
+    os.system("ipconfig")</code></pre>
+    <div class="cybersec">
+      <strong>Uso:</strong> Scripts portables para reconocimiento de red en múltiples sistemas sin fallos.
+    </div>
+  </section>
+
+  <section>
+    <h2>3. Automatización de borrado seguro de archivos</h2>
+    <pre><code>import os
+import random
+
+def borrar_seguro(ruta):
+    with open(ruta, "ba+") as f:
+        longitud = os.path.getsize(ruta)
+        for _ in range(3):
+            f.seek(0)
+            f.write(os.urandom(longitud))
+    os.remove(ruta)</code></pre>
+    <div class="cybersec">
+      <strong>Uso:</strong> Eliminar evidencias de herramientas ofensivas o limpiar logs comprometidos.
+    </div>
+  </section>
+
+  <section>
+    <h2>4. Interpretar argumentos de línea de comandos</h2>
+    <pre><code>import sys
+
+if len(sys.argv) != 2:
+    print("Uso: script.py archivo.txt")
+    sys.exit(1)
+
+nombre_archivo = sys.argv[1]
+print(f"Procesando archivo: {nombre_archivo}")</code></pre>
+    <div class="cybersec">
+      <strong>Uso:</strong> Pasar parámetros dinámicos a herramientas defensivas o exploits automatizados.
+    </div>
+  </section>
+
+  <section>
+    <h2>5. Redireccionamiento y control del flujo con sys</h2>
+    <pre><code>import sys
+
+sys.stdout.write("Salida directa sin salto de línea")
+sys.stderr.write("Advertencia crítica en stderr\n")</code></pre>
+    <div class="cybersec">
+      <strong>Uso:</strong> Control de salida para integrar con otras herramientas o redirigir resultados a logs específicos.
+    </div>
+  </section>
+
+  <section>
+    <h2>6. Detectar entorno virtual o contenedor</h2>
+    <pre><code>import os
+
+if os.path.exists("/.dockerenv"):
+    print("Estamos dentro de un contenedor Docker")
+if os.getenv("VIRTUAL_ENV"):
+    print("Ejecutando en un entorno virtual Python")</code></pre>
+    <div class="cybersec">
+      <strong>Uso:</strong> Adaptar payloads o defensas según el entorno de ejecución.</div>
+  </section>
+
+  <section>
+    <h2>7. Listar variables de entorno</h2>
+    <pre><code>import os
+
+for clave, valor in os.environ.items():
+    print(f"{clave}: {valor}")</code></pre>
+    <div class="cybersec">
+      <strong>Uso:</strong> Inspección de tokens, claves API, rutas sensibles o configuración del sistema.
+    </div>
+  </section>
+
+  <section>
+    <h2>8. Conclusión</h2>
+    <p>Dominar los módulos <code>os</code> y <code>sys</code> permite desarrollar herramientas sofisticadas, adaptables y potentes en cualquier contexto de ciberseguridad, desde análisis forense hasta automatización ofensiva.</p>
+  </section>
+ <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+</body>
+</html>

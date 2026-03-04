@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Guía de laboratorio (airgeddon): menús y práctica segura</title>
+  <style>
+    :root{
+      --bg:#0b0f16; --panel:#101827; --panel2:#0f172a;
+      --text:#e5e7eb; --muted:#9ca3af; --accent:#60a5fa; --ok:#34d399; --warn:#fbbf24; --bad:#fb7185;
+      --border:rgba(255,255,255,.08); --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:var(--sans);
+      background: radial-gradient(1200px 600px at 10% 10%, rgba(96,165,250,.10), transparent 60%),
+                  radial-gradient(1000px 500px at 90% 10%, rgba(52,211,153,.08), transparent 60%),
+                  var(--bg);
+      color:var(--text);
+      line-height:1.55;
+    }
+    a{color:var(--accent); text-decoration:none}
+    a:hover{text-decoration:underline}
+    header{
+      padding:40px 18px 24px;
+      max-width:1100px; margin:0 auto;
+    }
+    .badge{
+      display:inline-flex; align-items:center; gap:.5rem;
+      font-family:var(--mono); font-size:.85rem;
+      padding:6px 10px; border:1px solid var(--border);
+      border-radius:999px; background:rgba(255,255,255,.03);
+    }
+    h1{margin:14px 0 10px; font-size:2rem; letter-spacing:-.02em}
+    .sub{color:var(--muted); max-width:78ch}
+    main{max-width:1100px; margin:0 auto; padding:0 18px 48px}
+    .grid{
+      display:grid; gap:14px;
+      grid-template-columns: repeat(12, 1fr);
+      margin-top:18px;
+    }
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015));
+      border:1px solid var(--border);
+      border-radius:18px;
+      box-shadow:var(--shadow);
+      padding:16px;
+    }
+    .span-12{grid-column:span 12}
+    .span-8{grid-column:span 8}
+    .span-6{grid-column:span 6}
+    .span-4{grid-column:span 4}
+    .span-3{grid-column:span 3}
+    @media (max-width: 900px){
+      .span-8,.span-6,.span-4,.span-3{grid-column:span 12}
+      header{padding-top:28px}
+    }
+    h2{margin:0 0 10px; font-size:1.25rem}
+    h3{margin:14px 0 8px; font-size:1.05rem}
+    ul{margin:8px 0 0 20px}
+    li{margin:6px 0}
+    .muted{color:var(--muted)}
+    .kpi{
+      display:flex; flex-wrap:wrap; gap:10px; margin-top:10px
+    }
+    .pill{
+      padding:8px 10px; border-radius:999px;
+      border:1px solid var(--border); background:rgba(255,255,255,.02);
+      font-family:var(--mono); font-size:.85rem;
+    }
+    .pill.ok{border-color:rgba(52,211,153,.25)}
+    .pill.warn{border-color:rgba(251,191,36,.25)}
+    .pill.bad{border-color:rgba(251,113,133,.25)}
+    code, pre{
+      font-family:var(--mono);
+      background:rgba(255,255,255,.03);
+      border:1px solid var(--border);
+      border-radius:12px;
+    }
+    code{padding:2px 6px}
+    pre{padding:12px; overflow:auto; margin:10px 0 0}
+    .toc a{display:block; padding:6px 8px; border-radius:10px}
+    .toc a:hover{background:rgba(255,255,255,.04)}
+    .tag{
+      font-family:var(--mono); font-size:.8rem;
+      padding:2px 8px; border-radius:999px;
+      border:1px solid var(--border); color:var(--muted);
+      display:inline-block; margin-left:8px;
+    }
+    .footer{
+      max-width:1100px; margin:0 auto; padding:0 18px 30px; color:var(--muted);
+      font-size:.95rem;
+    }
+    .note{
+      border-left:3px solid rgba(96,165,250,.5);
+      padding:10px 12px; background:rgba(96,165,250,.06);
+      border-radius:12px; margin-top:10px;
+    }
+    .warnbox{
+      border-left:3px solid rgba(251,191,36,.55);
+      padding:10px 12px; background:rgba(251,191,36,.07);
+      border-radius:12px; margin-top:10px;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="badge">LAB · Wi-Fi · airgeddon (visión conceptual)</div>
+    <h1>Menús de airgeddon: qué son y cómo practicar en laboratorio de forma segura</h1>
+    <p class="sub">
+      Este documento explica <strong>en qué consisten</strong> los menús más comunes de airgeddon
+      y propone una forma <strong>ética, legal y controlada</strong> de aprender en laboratorio.
+      Está orientado a <em>comprender conceptos</em>, evidencias y riesgos, sin instrucciones operativas
+      para atacar redes reales.
+    </p>
+    <div class="kpi">
+      <span class="pill ok">Objetivo: aprendizaje</span>
+      <span class="pill warn">Entorno: aislado y autorizado</span>
+      <span class="pill bad">Nunca: redes ajenas / producción</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="grid">
+      <article class="card span-4 toc">
+        <h2>Índice</h2>
+        <a href="#principios">1) Principios del laboratorio</a>
+        <a href="#menus">2) Menús: qué significan</a>
+        <a href="#evidencias">3) Evidencias: qué “sale” de cada prueba</a>
+        <a href="#arquitectura">4) Arquitectura recomendada del lab</a>
+        <a href="#metodologia">5) Metodología de aprendizaje</a>
+        <a href="#hardening">6) Checklist defensivo (lo que se aprende)</a>
+      </article>
+
+      <article class="card span-8" id="principios">
+        <h2>1) Principios del laboratorio (imprescindible)</h2>
+        <p class="muted">
+          Practicar seguridad Wi-Fi implica técnicas que, fuera de un entorno controlado, pueden
+          causar cortes de servicio, capturar credenciales o simular redes falsas. Por eso el lab
+          debe ser <strong>propio</strong>, <strong>aislado</strong> y con <strong>permiso explícito</strong>.
+        </p>
+
+        <div class="warnbox">
+          <strong>Regla de oro:</strong> todo lo que hagas debe ejecutarse <em>solo</em> contra tu AP de laboratorio
+          o un entorno diseñado para ello (router viejo / AP de pruebas), sin afectar a terceros.
+        </div>
+
+        <h3>Qué SÍ es un laboratorio correcto</h3>
+        <ul>
+          <li>Un punto de acceso (AP) controlado por ti (router viejo, AP dedicado o emulador).</li>
+          <li>Clientes de prueba (móvil viejo, otra VM, un portátil secundario) conectados solo al AP del lab.</li>
+          <li>Aislamiento: sin puentes a redes reales, sin tráfico “de vecinos”.</li>
+          <li>Registro de cambios (qué config tocaste) y resultados (qué observaste y por qué).</li>
+        </ul>
+
+        <h3>Qué NO es un laboratorio</h3>
+        <ul>
+          <li>Probar “a ver qué pasa” con redes cercanas, públicas o de trabajo.</li>
+          <li>Hacer pruebas DoS o suplantación (Evil Twin) fuera del entorno de práctica.</li>
+          <li>Capturar autenticaciones o credenciales donde no tengas permiso explícito.</li>
+        </ul>
+
+        <div class="note">
+          <strong>Enfoque recomendado:</strong> piensa como auditor defensivo:
+          “¿Qué riesgo estoy demostrando? ¿Qué evidencia lo prueba? ¿Cómo lo mitigaría?”
+        </div>
+      </article>
+    </section>
+
+    <section class="grid" id="menus">
+      <article class="card span-12">
+        <h2>2) Menús de airgeddon: en qué consisten</h2>
+        <p class="muted">
+          airgeddon agrupa técnicas por “familias” de pruebas. A continuación tienes una explicación
+          conceptual (qué persigue cada menú, qué riesgos evalúa y en qué escenarios aparece).
+        </p>
+      </article>
+
+      <article class="card span-6">
+        <h3>Menú de ataques DoS <span class="tag">Disponibilidad</span></h3>
+        <p>
+          DoS (Denial of Service) en Wi-Fi engloba técnicas cuyo efecto final es
+          <strong>interrumpir o degradar el servicio</strong> (desconexiones, saturación, inestabilidad).
+        </p>
+        <ul>
+          <li><strong>Qué evalúa:</strong> resiliencia ante interferencias y abuso de disponibilidad.</li>
+          <li><strong>Riesgo:</strong> impacto directo en usuarios (cortes).</li>
+          <li><strong>Aprendizaje defensivo:</strong> por qué la disponibilidad es parte de la seguridad.</li>
+        </ul>
+      </article>
+
+      <article class="card span-6">
+        <h3>Handshake/PMKID/Deauth/Decloaking <span class="tag">Autenticación</span></h3>
+        <p>
+          Conjunto de herramientas orientadas a <strong>observar o provocar eventos</strong> del proceso
+          de conexión Wi-Fi para obtener <em>evidencias</em> de autenticación o de configuración.
+        </p>
+        <ul>
+          <li><strong>Handshake (WPA/WPA2):</strong> intercambio cuando un cliente se autentica.</li>
+          <li><strong>PMKID:</strong> material que algunos AP pueden exponer en ciertos escenarios.</li>
+          <li><strong>Deauth:</strong> desconexión forzada (intrusiva) para provocar reconexión en lab.</li>
+          <li><strong>Decloaking:</strong> “destapar” SSIDs ocultos (muestra límites de “SSID hidden”).</li>
+        </ul>
+      </article>
+
+      <article class="card span-6">
+        <h3>Descifrado WPA/WPA2 offline <span class="tag">Fuerza de contraseña</span></h3>
+        <p>
+          Analiza <strong>fuera de línea</strong> la fortaleza de una contraseña usando una evidencia previa
+          (por ejemplo, un handshake/PMKID capturado en laboratorio autorizado).
+        </p>
+        <ul>
+          <li><strong>No es magia:</strong> depende de que la contraseña sea débil o predecible.</li>
+          <li><strong>Qué evalúa:</strong> políticas de password, longitud, aleatoriedad, reutilización.</li>
+          <li><strong>Aprendizaje defensivo:</strong> por qué una frase larga aleatoria es clave.</li>
+        </ul>
+      </article>
+
+      <article class="card span-6">
+        <h3>Ataques Evil Twin <span class="tag">Suplantación</span></h3>
+        <p>
+          “Evil Twin” = un punto de acceso <strong>falso</strong> que imita a uno legítimo para evaluar
+          si los clientes se conectan a redes no confiables (vector típico de phishing).
+        </p>
+        <ul>
+          <li><strong>Qué evalúa:</strong> higiene del usuario y del cliente (auto-conexión, avisos, validación).</li>
+          <li><strong>Riesgo:</strong> captura de credenciales / redirecciones si se usa mal.</li>
+          <li><strong>Aprendizaje defensivo:</strong> detección de “rogue AP” y controles en endpoints.</li>
+        </ul>
+      </article>
+
+      <article class="card span-6">
+        <h3>Ataques WPS <span class="tag">Configuración insegura</span></h3>
+        <p>
+          WPS (Wi-Fi Protected Setup) facilita el emparejamiento (PIN/botón) pero históricamente
+          ha sido un punto débil. En auditoría se revisa si está <strong>activo</strong> y si expone riesgo.
+        </p>
+        <ul>
+          <li><strong>Qué evalúa:</strong> superficie de ataque por “comodidad” del usuario.</li>
+          <li><strong>Mitigación típica:</strong> desactivar WPS o limitarlo estrictamente.</li>
+        </ul>
+      </article>
+
+      <article class="card span-6">
+        <h3>Ataques WEP <span class="tag">Obsoleto</span></h3>
+        <p>
+          WEP es un protocolo antiguo con fallos de diseño. Hoy se considera
+          <strong>inseguro por definición</strong>.
+        </p>
+        <ul>
+          <li><strong>Qué evalúa:</strong> presencia de legado peligroso en redes.</li>
+          <li><strong>Conclusión típica:</strong> migrar a WPA2-AES o WPA3.</li>
+        </ul>
+      </article>
+
+      <article class="card span-6">
+        <h3>Ataques Enterprise <span class="tag">802.1X / RADIUS</span></h3>
+        <p>
+          “Enterprise” se refiere a WPA-Enterprise (802.1X): autenticación por usuario,
+          certificados, RADIUS y métodos EAP. El problema frecuente es la
+          <strong>mala validación de certificados</strong> en clientes.
+        </p>
+        <ul>
+          <li><strong>Qué evalúa:</strong> configuración de EAP, certificados, políticas y endpoint posture.</li>
+          <li><strong>Aprendizaje defensivo:</strong> por qué el certificado del servidor importa tanto.</li>
+        </ul>
+      </article>
+
+      <article class="card span-6">
+        <h3>Ataques WPA3 <span class="tag">SAE / transición</span></h3>
+        <p>
+          WPA3 mejora WPA2 (p.ej. SAE), pero la seguridad real depende de
+          <strong>configuración</strong>, compatibilidad y firmware.
+        </p>
+        <ul>
+          <li><strong>Qué evalúa:</strong> uso de modo transición (WPA2/WPA3), compatibilidad, hardening.</li>
+          <li><strong>Aprendizaje defensivo:</strong> cómo un “modo mixto” puede reintroducir riesgos.</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="grid" id="evidencias">
+      <article class="card span-12">
+        <h2>3) Evidencias: qué “sale” de cada tipo de prueba</h2>
+        <p class="muted">
+          En un laboratorio bien planteado, lo importante no es “hacer algo”, sino obtener
+          <strong>evidencia verificable</strong> y relacionarla con una <strong>recomendación</strong>.
+        </p>
+      </article>
+
+      <article class="card span-4">
+        <h3>DoS (Disponibilidad)</h3>
+        <ul>
+          <li>Indicadores: desconexiones, pérdida de conectividad, latencia alta, jitter.</li>
+          <li>Evidencia útil: cronología del evento + impacto + configuración del AP.</li>
+          <li>Lección: controles de canal, potencia, monitoreo, alertas, segmentación.</li>
+        </ul>
+      </article>
+
+      <article class="card span-4">
+        <h3>Handshake/PMKID (Autenticación)</h3>
+        <ul>
+          <li>Indicadores: “evento de autenticación” observado en el proceso de conexión.</li>
+          <li>Evidencia útil: captura de tráfico del lab + versión de seguridad configurada.</li>
+          <li>Lección: contraseña fuerte + WPA3 cuando sea posible + evitar configuraciones débiles.</li>
+        </ul>
+      </article>
+
+      <article class="card span-4">
+        <h3>Evil Twin / Rogue AP</h3>
+        <ul>
+          <li>Indicadores: clientes que se conectan “sin darse cuenta” a redes falsas.</li>
+          <li>Evidencia útil: comportamiento del cliente (auto-connect) + configuración Enterprise.</li>
+          <li>Lección: validación de certificados, desactivar auto-connect, detección de APs falsos.</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="grid" id="arquitectura">
+      <article class="card span-12">
+        <h2>4) Arquitectura recomendada del laboratorio (segura y reproducible)</h2>
+        <p class="muted">
+          Este esquema evita “contaminar” redes reales y te permite repetir ejercicios sin sorpresas.
+          Puedes adaptarlo a VirtualBox/VMware o hardware real.
+        </p>
+
+        <h3>Componentes (idea general)</h3>
+        <ul>
+          <li><strong>Máquina principal</strong> (host) para documentación y control del entorno.</li>
+          <li><strong>VM de práctica</strong> (p.ej. Linux/Kali) con snapshots.</li>
+          <li><strong>Adaptador Wi-Fi USB</strong> dedicado para la VM (separado del Wi-Fi del host).</li>
+          <li><strong>AP de laboratorio</strong> (router viejo o AP dedicado) con SSID específico “LAB”.</li>
+          <li><strong>Clientes de prueba</strong> (móvil viejo/portátil) conectados solo al AP “LAB”.</li>
+        </ul>
+
+        <h3>Aislamiento recomendado</h3>
+        <ul>
+          <li>Evita puentes directos entre la VM y tu red doméstica.</li>
+          <li>Ubica el AP “LAB” en un canal fijo, con potencia moderada, lejos de vecinos si es posible.</li>
+          <li>Etiqueta físicamente el router/AP de laboratorio (para no confundirlo con el real).</li>
+        </ul>
+
+        <div class="note">
+          <strong>Tip de calidad:</strong> documenta cada “escenario” del AP como si fuese una
+          práctica (WPA2 fuerte, WPA2 débil, WPS on/off, modo transición WPA3, etc.).
+          Así cada experimento tiene una hipótesis clara.
+        </div>
+      </article>
+    </section>
+
+    <section class="grid" id="metodologia">
+      <article class="card span-12">
+        <h2>5) Metodología de aprendizaje (sin “clics a ciegas”)</h2>
+        <p class="muted">
+          Esta forma de trabajar te sirve para un dossier de máster: convierte cada práctica en un mini-informe.
+        </p>
+
+        <h3>Plantilla de práctica (recomendación)</h3>
+        <pre>
+1) Escenario (qué config tiene el AP y los clientes)
+2) Objetivo (qué riesgo quieres evaluar)
+3) Evidencia esperada (qué observarás si el riesgo existe)
+4) Resultado observado (qué pasó realmente)
+5) Análisis (por qué ocurrió)
+6) Mitigación (cómo se reduce el riesgo)
+7) Validación (cómo comprobar que la mitigación funciona)
+        </pre>
+
+        <h3>Ejercicios “seguros” que aportan mucho</h3>
+        <ul>
+          <li><strong>Comparar configuraciones:</strong> WPS activado vs desactivado (y qué cambia en superficie).</li>
+          <li><strong>Política de contraseñas:</strong> frase larga aleatoria vs contraseña corta (impacto teórico y defensivo).</li>
+          <li><strong>SSID oculto:</strong> discutir por qué no añade seguridad real y qué controles sí ayudan.</li>
+          <li><strong>Modo transición WPA3:</strong> analizar pros/cons y cuándo evitarlo.</li>
+          <li><strong>Enterprise (teórico):</strong> por qué la validación de certificado en cliente es crítica.</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="grid" id="hardening">
+      <article class="card span-12">
+        <h2>6) Checklist defensivo (lo que deberías “sacar” del laboratorio)</h2>
+        <p class="muted">
+          Un buen lab no termina en la técnica: termina en recomendaciones claras y justificadas.
+        </p>
+
+        <div class="grid" style="margin-top:0">
+          <div class="card span-6">
+            <h3>Hardening básico de Wi-Fi</h3>
+            <ul>
+              <li>Desactivar <strong>WPS</strong>.</li>
+              <li>Usar <strong>WPA3</strong> si es viable; si no, <strong>WPA2-AES</strong> (evitar TKIP).</li>
+              <li>Contraseña <strong>larga</strong> (16+), aleatoria, no reutilizada.</li>
+              <li>Firmware del AP actualizado.</li>
+              <li>Red de invitados separada para IoT/visitas.</li>
+            </ul>
+          </div>
+
+          <div class="card span-6">
+            <h3>Controles contra Evil Twin / Rogue AP</h3>
+            <ul>
+              <li>Desactivar “auto-connect” a redes abiertas o no confiables.</li>
+              <li>En Enterprise: exigir <strong>validación de certificado</strong> (no aceptar cualquiera).</li>
+              <li>Monitorización: alertas de SSID duplicados/BSSID anómalos (según entorno).</li>
+              <li>Concienciación: enseñar señales de redes falsas.</li>
+            </ul>
+          </div>
+
+          <div class="card span-12">
+            <h3>Resultado final esperado</h3>
+            <p>
+              Tras practicar, deberías poder responder con claridad:
+              <strong>qué riesgo existe</strong>, <strong>cómo lo detectas</strong>,
+              <strong>qué evidencia lo prueba</strong> y <strong>cómo lo mitigas</strong>.
+              Eso es exactamente lo que se valora en un dossier profesional.
+            </p>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <div class="footer">
+    <p>
+      Documento para uso educativo en laboratorio autorizado. 
+    </p>
+    <p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+  </div>
+</body>
+</html>

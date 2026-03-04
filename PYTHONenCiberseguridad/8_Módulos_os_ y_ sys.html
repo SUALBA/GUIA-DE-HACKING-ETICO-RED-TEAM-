@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Tema 8: Módulos os y sys en Python</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; margin: 40px; background-color: #ffffff; color: #1c1c1c; line-height: 1.8; }
+    h1, h2, h3 { color: #003153; }
+    code { background: #f4f4f4; padding: 2px 5px; border-radius: 4px; font-family: monospace; }
+    pre { background: #f8f9fa; padding: 15px; border-left: 4px solid #0077b6; border-radius: 4px; overflow-x: auto; }
+    section { margin-bottom: 50px; }
+    .cybersec { background-color: #e0f7fa; padding: 15px; border-left: 5px solid #0288d1; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <h1>Tema 8: Módulos <code>os</code> y <code>sys</code> en Python</h1>
+
+  <section>
+    <h2>1. Introducción</h2>
+    <p>Los módulos <code>os</code> y <code>sys</code> permiten interactuar con el sistema operativo y con el intérprete de Python, respectivamente. Son herramientas esenciales en scripting para ciberseguridad.</p>
+  </section>
+
+  <section>
+    <h2>2. Módulo os</h2>
+    <p>Permite realizar operaciones del sistema como acceder al entorno, ejecutar comandos, manipular rutas, etc.</p>
+    <pre><code>import os
+
+# Listar archivos
+print(os.listdir("."))
+
+# Obtener ruta actual
+print(os.getcwd())
+
+# Crear carpeta
+os.mkdir("nuevo_directorio")</code></pre>
+    <div class="cybersec">
+      <strong>Aplicación:</strong> Automatización de creación de entornos, limpieza de evidencias, interacción con archivos de configuración.
+    </div>
+  </section>
+
+  <section>
+    <h2>3. Comandos del sistema con os.system</h2>
+    <pre><code>os.system("ping -c 1 8.8.8.8")</code></pre>
+    <p>Permite ejecutar comandos del sistema desde Python. Ideal para scripting ofensivo y defensivo.</p>
+    <div class="cybersec">
+      <strong>Ejemplo:</strong> Llamar a herramientas como Nmap, Netcat o scripts bash desde un script Python.</div>
+  </section>
+
+  <section>
+    <h2>4. Módulo sys</h2>
+    <p>Accede a argumentos del sistema, rutas, versión de Python, etc.</p>
+    <pre><code>import sys
+
+print(sys.argv)           # Argumentos de línea de comandos
+print(sys.version)        # Versión de Python
+print(sys.platform)       # Sistema operativo</code></pre>
+    <div class="cybersec">
+      <strong>Aplicación:</strong> Detectar entorno, validar compatibilidad, recibir parámetros para ejecutar scripts personalizados.
+    </div>
+  </section>
+
+  <section>
+    <h2>5. Salir del programa</h2>
+    <pre><code>sys.exit("Finalizando script")</code></pre>
+    <p>Permite finalizar la ejecución controladamente.</p>
+  </section>
+
+  <section>
+    <h2>6. Aplicación práctica en Ciberseguridad</h2>
+    <ul>
+      <li>🔍 Automatizar escaneos en múltiples carpetas con <code>os.listdir()</code></li>
+      <li>💣 Eliminar trazas con <code>os.remove()</code> y <code>os.rmdir()</code></li>
+      <li>🧪 Detectar sistema y adaptar payloads con <code>sys.platform</code></li>
+      <li>🎯 Ejecutar ataques condicionales o scripts defensivos con argumentos <code>sys.argv</code></li>
+    </ul>
+  </section>
+ <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+</body>
+</html>

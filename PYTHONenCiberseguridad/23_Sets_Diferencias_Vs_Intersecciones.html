@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Tema 10: Comparación de Sets: Diferencias e Intersecciones</title>
+  <style>
+    body { font-family: Arial, sans-serif; line-height: 1.6; padding: 20px; max-width: 900px; margin: auto; }
+    h1, h2, h3 { color: #3e2723; }
+    code { background: #efebe9; padding: 2px 6px; border-radius: 4px; font-family: monospace; }
+    pre { background: #efebe9; padding: 10px; border-left: 5px solid #3e2723; overflow-x: auto; }
+    .ejemplo { background-color: #d7ccc8; padding: 10px; border-left: 4px solid #6d4c41; margin-bottom: 20px; }
+  </style>
+</head>
+<body>
+  <h1>Tema 10: Comparación de Sets: Diferencias e Intersecciones</h1>
+
+  <p>Los <strong>sets</strong> permiten comparar colecciones de datos de manera eficiente. Las diferencias e intersecciones entre conjuntos permiten detectar qué elementos coinciden, cuáles son únicos y realizar análisis precisos entre fuentes de datos.</p>
+
+  <h2>1. Intersección: <code>&</code> o <code>intersection()</code></h2>
+  <p>Devuelve los elementos que existen en ambos sets.</p>
+  <div class="ejemplo">
+    <pre><code>nmap = {22, 80, 443, 8080}
+masscan = {22, 8080, 3306}
+
+comunes = nmap & masscan
+print(comunes)  # {22, 8080}</code></pre>
+  </div>
+
+  <h2>2. Diferencia: <code>-</code> o <code>difference()</code></h2>
+  <p>Devuelve elementos que están en el primer set y no en el segundo.</p>
+  <div class="ejemplo">
+    <pre><code>solo_nmap = nmap - masscan
+print(solo_nmap)  # {80, 443}</code></pre>
+  </div>
+
+  <h2>3. Diferencia simétrica: <code>^</code> o <code>symmetric_difference()</code></h2>
+  <p>Devuelve los elementos que están en uno solo de los sets, pero no en ambos.</p>
+  <div class="ejemplo">
+    <pre><code>exclusivos = nmap ^ masscan
+print(exclusivos)  # {80, 443, 3306}</code></pre>
+  </div>
+
+  <h2>4. Aplicación directa en Ciberseguridad</h2>
+  <ul>
+    <li><strong>Intersección</strong>: puertos detectados por ambas herramientas → aumenta la certeza.</li>
+    <li><strong>Diferencia</strong>: puertos que sólo ve una herramienta → investigar posibles falsos positivos o configuraciones distintas.</li>
+    <li><strong>Diferencia simétrica</strong>: detectar inconsistencias generales entre dos fuentes de datos.</li>
+  </ul>
+
+  <h3>Ejemplo combinado:</h3>
+  <pre><code>esperados = {22, 80, 443}
+detectados = {22, 23, 443, 8080}
+
+no_autorizados = detectados - esperados
+faltantes = esperados - detectados
+comunes = detectados & esperados
+print("❌ No autorizados:", no_autorizados)
+print("⚠️ Faltantes:", faltantes)
+print("✅ Coinciden:", comunes)</code></pre>
+
+  <h2>5. Ventajas de comparar sets</h2>
+  <ul>
+    <li>Operaciones instantáneas incluso con grandes volúmenes</li>
+    <li>Sintaxis simple y muy clara</li>
+    <li>Ideales para análisis de logs, reglas, accesos, resultados de escaneo</li>
+  </ul>
+   <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+
+</body>
+</html>

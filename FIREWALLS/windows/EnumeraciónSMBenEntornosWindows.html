@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Enumeración SMB en Entornos Windows - Laboratorio Autorizado</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background-color: #0f172a;
+    color: #e2e8f0;
+    margin: 0;
+    padding: 0;
+    line-height: 1.6;
+}
+header {
+    background-color: #1e293b;
+    padding: 20px;
+    text-align: center;
+}
+h1, h2, h3 {
+    color: #38bdf8;
+}
+section {
+    padding: 25px;
+    border-bottom: 1px solid #334155;
+}
+code {
+    background-color: #1e293b;
+    padding: 5px 8px;
+    display: block;
+    margin: 10px 0;
+    color: #22d3ee;
+}
+.highlight {
+    color: #facc15;
+}
+.note {
+    background-color: #1e293b;
+    padding: 10px;
+    border-left: 4px solid #38bdf8;
+    margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Enumeración SMB en Entornos Windows</h1>
+<p>Metodología profesional aplicada en laboratorio autorizado</p>
+</header>
+
+<section>
+<h2>1️⃣ Introducción</h2>
+<p>
+En un entorno de laboratorio autorizado, la enumeración SMB constituye una fase crítica del reconocimiento
+en auditorías de seguridad. Permite identificar:
+</p>
+<ul>
+<li>Usuarios del sistema</li>
+<li>Recursos compartidos</li>
+<li>Configuraciones débiles</li>
+<li>Versiones de SMB</li>
+<li>Estado de SMB Signing</li>
+</ul>
+
+<div class="note">
+Este contenido está orientado exclusivamente a entornos controlados y autorizados.
+</div>
+</section>
+
+<section>
+<h2>2️⃣ Fingerprinting del Servicio SMB</h2>
+
+<h3>CrackMapExec</h3>
+
+<p>Permite identificar versión del sistema operativo y configuración SMB:</p>
+
+<code>
+crackmapexec smb 192.168.122.214
+</code>
+
+<p>Resultado típico:</p>
+
+<ul>
+<li>Windows 7 Professional SP1</li>
+<li>SMBv1: True</li>
+<li>Signing: False</li>
+</ul>
+
+<h3>Interpretación Profesional</h3>
+
+<ul>
+<li><span class="highlight">SMBv1 activo:</span> Protocolo obsoleto, posible superficie de ataque.</li>
+<li><span class="highlight">Signing desactivado:</span> Potencial riesgo de SMB Relay.</li>
+</ul>
+
+</section>
+
+<section>
+<h2>3️⃣ Enumeración con enum4linux</h2>
+
+<h3>Enumeración básica</h3>
+
+<code>
+enum4linux-ng 192.168.122.214
+</code>
+
+<h3>Enumeración autenticada con usuario guest</h3>
+
+<code>
+enum4linux-ng -u guest -p '' 192.168.122.214
+</code>
+
+<h3>Información obtenida</h3>
+
+<ul>
+<li>Usuarios locales</li>
+<li>Shares</li>
+<li>Workgroup</li>
+<li>Información del sistema</li>
+</ul>
+
+<h3>Ejemplo real de usuarios encontrados:</h3>
+
+<ul>
+<li>Administrador</li>
+<li>Invitado</li>
+<li>test</li>
+<li>usuario</li>
+<li>HomeGroupUser$</li>
+</ul>
+
+</section>
+
+<section>
+<h2>4️⃣ Enumeración con CrackMapExec</h2>
+
+<h3>Sintaxis correcta</h3>
+
+<code>
+crackmapexec smb 192.168.122.214 -u guest -p '' --users --shares
+</code>
+
+<h3>Qué hace cada parámetro</h3>
+
+<ul>
+<li><b>-u</b> → Usuario</li>
+<li><b>-p</b> → Contraseña</li>
+<li><b>--users</b> → Enumera usuarios</li>
+<li><b>--shares</b> → Enumera recursos compartidos</li>
+</ul>
+
+<h3>Diferencia con enum4linux</h3>
+
+<p>
+CrackMapExec es más moderno y eficiente, usado ampliamente en auditorías reales.
+</p>
+
+</section>
+
+<section>
+<h2>5️⃣ Acceso manual con smbclient</h2>
+
+<h3>Listar recursos compartidos</h3>
+
+<code>
+smbclient -L //192.168.122.214 -U guest%
+</code>
+
+<h3>Acceder a un recurso compartido</h3>
+
+<code>
+smbclient //192.168.122.214/Public -U guest%
+</code>
+
+<h3>Comandos dentro del recurso</h3>
+
+<code>
+ls
+cd carpeta
+get archivo.txt
+put archivo.txt
+</code>
+
+<h3>Interpretación técnica</h3>
+
+<ul>
+<li><b>Mapping OK</b> → Se puede acceder al recurso</li>
+<li><b>Listing OK</b> → Se pueden listar archivos</li>
+<li><b>Mapping DENIED</b> → Requiere privilegios elevados</li>
+</ul>
+
+</section>
+
+<section>
+<h2>6️⃣ Metodología Profesional en Laboratorio</h2>
+
+<h3>Fase 1: Reconocimiento</h3>
+<ul>
+<li>Identificar sistema operativo</li>
+<li>Verificar versiones SMB</li>
+<li>Comprobar signing</li>
+</ul>
+
+<h3>Fase 2: Enumeración</h3>
+<ul>
+<li>Usuarios</li>
+<li>Grupos</li>
+<li>Shares</li>
+</ul>
+
+<h3>Fase 3: Acceso Controlado</h3>
+<ul>
+<li>Acceso a shares accesibles</li>
+<li>Análisis de permisos</li>
+</ul>
+
+</section>
+
+<section>
+<h2>7️⃣ Aplicación en Trabajo de Fin de Máster</h2>
+
+<p>Este tipo de análisis permite documentar:</p>
+
+<ul>
+<li>Configuraciones inseguras</li>
+<li>Protocolos obsoletos</li>
+<li>Falta de segmentación</li>
+<li>Permisos excesivos</li>
+</ul>
+
+<h3>Ejemplo de conclusión académica</h3>
+
+<p>
+El sistema auditado presenta configuraciones potencialmente inseguras como la habilitación de SMBv1
+y la desactivación de SMB Signing, lo que incrementa la superficie de ataque en entornos corporativos.
+</p>
+
+</section>
+
+<section>
+<h2>8️⃣ Conclusión Técnica</h2>
+
+<p>
+La combinación de herramientas como enum4linux, CrackMapExec y smbclient permite realizar
+una enumeración estructurada y profesional en entornos Windows.
+</p>
+
+<p>
+Este proceso representa una fase esencial previa a cualquier análisis de explotación,
+y constituye una competencia clave en auditorías de seguridad ofensiva.
+</p>
+
+
+</section>
+<p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+
+</body>
+</html>

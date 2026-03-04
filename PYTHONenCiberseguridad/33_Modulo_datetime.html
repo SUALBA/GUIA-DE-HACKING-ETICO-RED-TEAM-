@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Tema 9 - Módulo datetime en Python</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 40px;
+      background-color: #ffffff;
+      color: #222;
+      line-height: 1.6;
+    }
+    h1, h2, h3 {
+      color: #003366;
+    }
+    pre {
+      background-color: #f0f0f0;
+      padding: 10px;
+      border-left: 4px solid #007acc;
+      overflow-x: auto;
+    }
+    code {
+      background-color: #e1e1e1;
+      padding: 2px 4px;
+    }
+    .tabla {
+      border-collapse: collapse;
+      margin: 20px 0;
+      width: 100%;
+    }
+    .tabla th, .tabla td {
+      border: 1px solid #ccc;
+      padding: 8px 12px;
+      text-align: left;
+    }
+    .tabla th {
+      background-color: #e6f2ff;
+    }
+  </style>
+</head>
+<body>
+  <h1>Tema 9: Módulo <code>datetime</code> en Python</h1>
+
+  <p>El módulo <code>datetime</code> proporciona clases para manipular fechas y horas de forma más flexible que el módulo <code>time</code>.</p>
+
+  <h2>Clases principales</h2>
+  <ul>
+    <li><code>datetime.date</code>: representa una fecha (año, mes, día).</li>
+    <li><code>datetime.time</code>: representa una hora del día.</li>
+    <li><code>datetime.datetime</code>: combina fecha y hora.</li>
+  </ul>
+
+  <h2>Importación recomendada</h2>
+  <pre><code>from datetime import date, time, datetime</code></pre>
+
+  <h2>1. <code>date</code>: solo fecha</h2>
+  <pre><code>from datetime import date
+
+hoy = date.today()
+print("Fecha de hoy:", hoy)
+print("Año:", hoy.year, "Mes:", hoy.month, "Día:", hoy.day)</code></pre>
+
+  <h2>2. <code>time</code>: solo hora</h2>
+  <pre><code>from datetime import time
+
+hora = time(14, 30, 45)
+print("Hora definida:", hora)
+print("Hora:", hora.hour, "Minuto:", hora.minute)</code></pre>
+
+  <h2>3. <code>datetime</code>: fecha + hora</h2>
+  <pre><code>from datetime import datetime
+
+ahora = datetime.now()
+print("Fecha y hora actual:", ahora)
+print("Solo fecha:", ahora.date())
+print("Solo hora:", ahora.time())</code></pre>
+
+  <h2>Errores comunes</h2>
+  <pre><code>from datetime import datetime
+
+# Error común: olvidar los paréntesis en now
+# print(datetime.now) ← esto devuelve la función, no la ejecuta
+print(datetime.now())  # ← correcto</code></pre>
+
+  <h2>Aplicaciones en Ciberseguridad</h2>
+  <ul>
+    <li>Registrar fecha y hora exactas en informes o incidentes.</li>
+    <li>Comparar fechas de acceso o modificación de archivos.</li>
+    <li>Auditorías: comprobar si eventos ocurrieron dentro de un rango.</li>
+    <li>Filtrar logs por día o por franja horaria.</li>
+  </ul>
+
+  <h2>Comparación con <code>time</code></h2>
+  <ul>
+    <li><code>time</code> es más bajo nivel (técnico, basado en timestamps).</li>
+    <li><code>datetime</code> es más legible, ideal para informes.</li>
+    <li>Ambos pueden usarse juntos para análisis forense.</li>
+  </ul>
+
+  <h2>Resumen</h2>
+  <ul>
+    <li>Utiliza <code>datetime</code> cuando necesites manipular fechas y horas legibles.</li>
+    <li>Muy útil para informes, auditorías, filtros de logs y análisis temporal.</li>
+    <li>Combina con <code>time</code> para soluciones completas.</li>
+  </ul>
+   <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Correlación Avanzada de Eventos e Integración con SIEM usando Python</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; margin: 40px; background-color: #fdfdfd; color: #1b1b1b; line-height: 1.7; }
+    h1, h2, h3 { color: #003153; }
+    code { background: #f4f4f4; padding: 2px 6px; border-radius: 4px; font-family: monospace; }
+    pre { background: #f4f4f4; padding: 10px; border-left: 4px solid #673ab7; overflow-x: auto; border-radius: 5px; }
+    .cybersec { background-color: #ede7f6; padding: 15px; border-left: 5px solid #512da8; margin-top: 20px; border-radius: 4px; }
+    section { margin-bottom: 50px; }
+  </style>
+</head>
+<body>
+  <h1>Correlación Avanzada de Eventos e Integración con SIEM usando Python</h1>
+  <p>La correlación de eventos es clave para detectar amenazas que por separado pasarían desapercibidas. Python puede usarse para construir reglas personalizadas o enriquecer los datos que enviamos a una plataforma SIEM como Splunk, ELK, Wazuh o QRadar.</p>
+
+  <section>
+    <h2>1. ¿Qué es la correlación de eventos?</h2>
+    <p>Es la técnica de identificar relaciones entre distintos eventos de seguridad aparentemente independientes. Permite detectar patrones de ataque complejos.</p>
+    <div class="cybersec">
+      🔍 Ejemplo: múltiples intentos de login + escaneo de puertos + subida de archivos = posible intrusión.
+    </div>
+  </section>
+
+  <section>
+    <h2>2. Reglas de correlación en Python</h2>
+    <p>Detectar usuarios con más de 5 intentos fallidos seguidos y luego un acceso exitoso.</p>
+    <pre><code>intentos = [
+  ("juan", "FAIL"),
+  ("juan", "FAIL"),
+  ("juan", "FAIL"),
+  ("juan", "FAIL"),
+  ("juan", "FAIL"),
+  ("juan", "SUCCESS")
+]
+
+contador = {}
+for user, estado in intentos:
+    if estado == "FAIL":
+        contador[user] = contador.get(user, 0) + 1
+    elif estado == "SUCCESS" and contador.get(user, 0) >= 5:
+        print(f"⚠️ Correlación: {user} accedió tras múltiples fallos")</code></pre>
+    <div class="cybersec">🚨 Detecta patrones de brute force exitosos.</div>
+  </section>
+
+  <section>
+    <h2>3. Agregación temporal de eventos</h2>
+    <p>Analizar si varios eventos ocurren en una misma franja (ej. 1 minuto):</p>
+    <pre><code>from datetime import datetime
+
+eventos = [
+  ("10.0.0.1", "PORT_SCAN", "2024-05-12 10:15:21"),
+  ("10.0.0.1", "FAILED_LOGIN", "2024-05-12 10:15:47"),
+  ("10.0.0.1", "UPLOAD", "2024-05-12 10:16:02")
+]
+
+ip_historial = {}
+
+for ip, tipo, tiempo in eventos:
+    t = datetime.strptime(tiempo, "%Y-%m-%d %H:%M:%S")
+    if ip not in ip_historial:
+        ip_historial[ip] = []
+    ip_historial[ip].append((tipo, t))
+
+# Evaluar si hay 3 eventos en menos de 60 segundos
+from datetime import timedelta
+for ip, lista in ip_historial.items():
+    for i in range(len(lista)-2):
+        t1, t2, t3 = lista[i][1], lista[i+1][1], lista[i+2][1]
+        if t3 - t1 <= timedelta(seconds=60):
+            print(f"💥 Ataque correlado desde {ip} entre {t1} y {t3}")</code></pre>
+  </section>
+
+  <section>
+    <h2>4. Envío a un SIEM vía Syslog</h2>
+    <p>Podemos enviar eventos personalizados a un SIEM desde Python usando sockets:</p>
+    <pre><code>import socket
+syslog_servidor = ("192.168.1.100", 514)
+s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+mensaje = "ALERTA: Acceso no autorizado detectado desde 10.0.0.4"
+s.sendto(mensaje.encode(), syslog_servidor)</code></pre>
+    <div class="cybersec">📡 Integración en tiempo real con Graylog, ELK, Splunk o Wazuh.</div>
+  </section>
+
+  <section>
+    <h2>5. Compatibilidad con herramientas de Threat Hunting</h2>
+    <p>Los scripts de correlación también pueden generar indicadores (IoCs) para alimentar procesos de caza de amenazas:</p>
+    <pre><code>iocs = []
+if "PORT_SCAN" in [e[1] for e in eventos]:
+    iocs.append("posible escaneo de red")
+if any("UPLOAD" in e for e in [e[1] for e in eventos]):
+    iocs.append("transferencia sospechosa de archivos")
+
+print("Indicadores de compromiso:", iocs)</code></pre>
+  </section>
+
+  <section>
+    <h2>6. Conclusión</h2>
+    <p>La correlación de eventos mediante Python es una práctica avanzada que potencia cualquier estrategia de detección de amenazas. Usado junto con SIEM, permite una vigilancia proactiva y contextualizada de cualquier infraestructura.</p>
+  </section>
+   <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+</body>
+</html>

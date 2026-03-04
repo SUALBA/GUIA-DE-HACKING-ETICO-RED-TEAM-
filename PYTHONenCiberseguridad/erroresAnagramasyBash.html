@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manejo de Errores, Anagramas y Bash para Ciberseguridad</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #0f1117;
+      color: #e4e4e4;
+      line-height: 1.7;
+      margin: 0;
+      padding: 2rem;
+    }
+    h1, h2, h3 {
+      color: #00f7ff;
+    }
+    pre {
+      background-color: #1e1e2e;
+      padding: 1rem;
+      border-radius: 5px;
+      overflow-x: auto;
+    }
+    code {
+      color: #d4d4d4;
+    }
+    .tip {
+      background-color: #222f3e;
+      border-left: 5px solid #00f7ff;
+      padding: 1rem;
+      margin: 1rem 0;
+      border-radius: 4px;
+    }
+    a {
+      color: #00f7ff;
+      text-decoration: none;
+    }
+    footer {
+      margin-top: 4rem;
+      text-align: center;
+      font-size: 0.9rem;
+      opacity: 0.6;
+    }
+  </style>
+</head>
+<body>
+  <h1>Python, Anagramas y Bash para Ciberseguridad</h1>
+
+  <p>En esta clase intensiva exploramos cómo aplicar conceptos clave de programación a situaciones reales dentro del mundo de la ciberseguridad. A continuación, tienes un resumen profesional con ejemplos prácticos.</p>
+
+  <h2>Manejo de Errores y Validación de Entradas</h2>
+  <p>Controlar errores y validar entradas es esencial para evitar fallos o vulnerabilidades.</p>
+
+  <div class="tip">
+    ✅ Usa <code>try-except</code> para capturar errores como datos inválidos o divisiones por cero.
+  </div>
+
+  <pre><code>try:
+    numero = float(input("Introduce un número: "))
+except ValueError:
+    print("❌ Eso no es un número válido")</code></pre>
+
+  <h3>Validación segura con bucles:</h3>
+  <pre><code>def pedir_numero(msg):
+    while True:
+        try:
+            return float(input(msg))
+        except ValueError:
+            print("❌ Entrada inválida")</code></pre>
+
+  <h2>Reutilización vs Recursividad</h2>
+  <h3>Reutilización:</h3>
+  <p>Crear funciones como <code>pedir_numero()</code> permite no repetir código innecesario.</p>
+
+  <h3>Recursividad:</h3>
+  <p>Una función que se llama a sí misma, como esta:</p>
+
+  <pre><code>def cuenta_regresiva(n):
+    if n == 0:
+        print("Despegue!")
+    else:
+        print(n)
+        cuenta_regresiva(n - 1)</code></pre>
+
+  <div class="tip">
+    ⚠️ Cuidado con recursividad infinita: puede romper el programa si no se controla la salida.
+  </div>
+
+  <h2>Anagramas en Python</h2>
+  <p>Verifica si dos palabras son anagramas con este sencillo código:</p>
+
+  <pre><code>def son_anagramas(p1, p2):
+    return sorted(p1.lower()) == sorted(p2.lower())</code></pre>
+
+  <h2>Bash Scripting para Ciberseguridad</h2>
+  <p>Bash permite automatizar tareas en terminales Linux. Por ejemplo, escanear hosts con ping:</p>
+
+  <pre><code>#!/bin/bash
+for ip in 192.168.1.{1..10}
+do
+    ping -c 1 $ip &> /dev/null
+    if [ $? -eq 0 ]; then
+        echo "$ip está activa"
+    fi
+done</code></pre>
+
+  <h3>Script básico de validación de entrada en Bash:</h3>
+  <pre><code>#!/bin/bash
+read -p "Introduce un número: " valor
+if [[ $valor =~ ^[0-9]+$ ]]; then
+    echo "Es un número válido"
+else
+    echo "Entrada no válida"
+fi</code></pre>
+
+  <h2>Aplicaciones en Ciberseguridad</h2>
+  <ul>
+    <li>✔️ Validación de inputs evita scripts rotos o vulnerables</li>
+    <li>✔️ Recursividad útil para escaneo de estructuras</li>
+    <li>✔️ Anagramas pueden aparecer en retos o cifrados</li>
+    <li>✔️ Bash scripting automatiza tareas y análisis en sistemas</li>
+  </ul>
+
+  <footer>
+    Artículo elaborado para la formación profesional y la ciberseguridad 🛡️<br>
+    <em>@2026 sualba.dev</em>
+     <p><strong>
+ Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+  </footer>
+</body>
+</html>

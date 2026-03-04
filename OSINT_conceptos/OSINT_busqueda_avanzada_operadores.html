@@ -1,0 +1,781 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OSINT — Búsqueda avanzada en Internet (Operadores y filtros inteligentes)</title>
+  <meta name="description" content="Guía profesional de OSINT para búsqueda avanzada con operadores, filtros y buenas prácticas éticas." />
+  <style>
+    :root{
+      --bg: #0b1020;
+      --panel: rgba(255,255,255,.06);
+      --panel2: rgba(255,255,255,.09);
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.70);
+      --muted2: rgba(255,255,255,.58);
+      --accent: #35d0ff;
+      --accent2: #9bffdf;
+      --warn: #ffcc66;
+      --good: #7CFF7A;
+      --bad: #ff6b6b;
+      --border: rgba(255,255,255,.12);
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0; font-family:var(--sans);
+      background: radial-gradient(1200px 800px at 20% 10%, rgba(53,208,255,.18), transparent 60%),
+                  radial-gradient(900px 700px at 85% 15%, rgba(155,255,223,.12), transparent 55%),
+                  linear-gradient(180deg, #070a14, var(--bg));
+      color:var(--text);
+      line-height:1.55;
+    }
+    a{ color:var(--accent); text-decoration:none; }
+    a:hover{ text-decoration:underline; }
+    .wrap{ max-width: 1080px; margin: 0 auto; padding: 28px 18px 70px; }
+    header.hero{
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
+      border-radius: 22px;
+      padding: 28px 22px;
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      position:relative;
+    }
+    .hero-grid{
+      display:grid; grid-template-columns: 1.1fr .9fr; gap:18px;
+      align-items:center;
+    }
+    @media (max-width: 900px){
+      .hero-grid{ grid-template-columns: 1fr; }
+    }
+    .badge{
+      display:inline-flex; align-items:center; gap:10px;
+      padding: 7px 12px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.06);
+      border-radius: 999px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    h1{ margin: 12px 0 10px; font-size: 34px; letter-spacing: -0.4px; }
+    .sub{ color: var(--muted); margin: 0 0 14px; max-width: 80ch; }
+    .pillrow{ display:flex; flex-wrap:wrap; gap:10px; margin-top: 10px; }
+    .pill{
+      font-size: 13px; color: var(--muted);
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(0,0,0,.12);
+    }
+    .logo{
+      border: 1px solid var(--border);
+      background: rgba(0,0,0,.18);
+      border-radius: 18px;
+      padding: 18px;
+    }
+    .logo svg{ width: 100%; height: auto; display:block; }
+    .toc{
+      margin-top: 18px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.05);
+      border-radius: 18px;
+      padding: 16px 18px;
+    }
+    .toc h2{ margin: 0 0 10px; font-size: 16px; color: var(--muted); }
+    .toc ul{ margin:0; padding-left: 18px; }
+    .toc li{ margin: 6px 0; }
+    section{
+      margin-top: 22px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.04);
+      border-radius: 20px;
+      padding: 20px 18px;
+      box-shadow: 0 10px 25px rgba(0,0,0,.24);
+    }
+    section h2{ margin: 0 0 12px; font-size: 22px; letter-spacing: -0.2px;}
+    section h3{ margin: 18px 0 8px; font-size: 18px; color: rgba(255,255,255,.9);}
+    p{ margin: 10px 0; color: rgba(255,255,255,.86); }
+    .note, .warn, .goodbox{
+      margin: 12px 0;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(0,0,0,.18);
+    }
+    .warn{ border-color: rgba(255,204,102,.45); }
+    .warn strong{ color: var(--warn); }
+    .goodbox{ border-color: rgba(124,255,122,.35); }
+    .goodbox strong{ color: var(--good); }
+    code, pre{ font-family: var(--mono); }
+    .kbd{
+      font-family: var(--mono);
+      padding: 2px 7px;
+      border-radius: 9px;
+      border: 1px solid rgba(255,255,255,.18);
+      background: rgba(255,255,255,.06);
+      color: rgba(255,255,255,.9);
+      font-size: 0.95em;
+      white-space: nowrap;
+    }
+    pre{
+      margin: 12px 0;
+      padding: 14px 14px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: rgba(0,0,0,.26);
+      overflow:auto;
+      color: rgba(255,255,255,.92);
+    }
+    .grid2{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:14px;
+    }
+    @media (max-width: 900px){
+      .grid2{ grid-template-columns: 1fr; }
+    }
+    table{
+      width:100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      overflow:hidden;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: rgba(0,0,0,.20);
+      margin: 12px 0;
+    }
+    th, td{
+      text-align:left;
+      padding: 12px 12px;
+      border-bottom: 1px solid rgba(255,255,255,.10);
+      vertical-align: top;
+    }
+    th{
+      background: rgba(255,255,255,.06);
+      color: rgba(255,255,255,.88);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+    tr:last-child td{ border-bottom: none; }
+    .tag{
+      display:inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.06);
+      font-size: 12px;
+      color: var(--muted);
+      margin-right: 6px;
+      white-space:nowrap;
+    }
+    .tag.ok{ border-color: rgba(124,255,122,.35); color: rgba(210,255,210,.95); }
+    .tag.warn{ border-color: rgba(255,204,102,.45); color: rgba(255,235,200,.95); }
+    .tag.bad{ border-color: rgba(255,107,107,.45); color: rgba(255,210,210,.95); }
+    .footnotes{
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .footnotes ol{ margin: 10px 0 0; padding-left: 18px; }
+    .footer{
+      margin-top: 22px;
+      color: var(--muted2);
+      font-size: 13px;
+      text-align:center;
+    }
+    @media print{
+      body{ background: #fff; color:#111; }
+      a{ color:#0a58ca; }
+      header.hero, section, table, pre{ box-shadow:none; background:#fff; border:1px solid #ddd; }
+      .badge, .pill, .tag{ border:1px solid #ddd; background:#f6f6f6; color:#222; }
+      .sub, p, .footnotes{ color:#222; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header class="hero" id="top">
+      <div class="hero-grid">
+        <div>
+          <div class="badge" aria-label="Etiqueta">
+            <span style="width:10px;height:10px;border-radius:50%;background:var(--accent);display:inline-block"></span>
+            OSINT • Búsqueda avanzada • Operadores y filtros inteligentes
+          </div>
+
+          <h1>OSINT: Búsqueda avanzada en Internet</h1>
+          <p class="sub">
+            Documento práctico (nivel profesional) para aprender a construir consultas eficientes en motores de búsqueda
+            usando <strong>operadores</strong>, <strong>filtros</strong> y <strong>patrones</strong>.
+            Enfocado a <em>reconocimiento pasivo</em> y análisis responsable.
+          </p>
+
+          <div class="pillrow" aria-label="Temas">
+            <span class="pill">Consultas con precisión</span>
+            <span class="pill">Operadores (Google / Bing / DuckDuckGo)</span>
+            <span class="pill">Filtros por fecha, idioma, región</span>
+            <span class="pill">Higiene de resultados (bloqueo, Safe Search)</span>
+            <span class="pill">Estado de operadores obsoletos</span>
+          </div>
+        </div>
+
+        <div class="logo" aria-label="Icono de búsqueda (no oficial)">
+          <!-- Icono propio (evita usar "logos" de terceros para 'Google dorks', que no es marca oficial) -->
+          <svg viewBox="0 0 900 520" role="img" aria-label="Icono OSINT">
+            <defs>
+              <linearGradient id="g1" x1="0" x2="1">
+                <stop offset="0" stop-color="#35d0ff" stop-opacity=".95"/>
+                <stop offset="1" stop-color="#9bffdf" stop-opacity=".85"/>
+              </linearGradient>
+              <linearGradient id="g2" x1="0" x2="1">
+                <stop offset="0" stop-color="#ffffff" stop-opacity=".16"/>
+                <stop offset="1" stop-color="#ffffff" stop-opacity=".04"/>
+              </linearGradient>
+            </defs>
+            <rect x="28" y="22" width="844" height="476" rx="26" fill="url(#g2)" stroke="rgba(255,255,255,.18)" stroke-width="2"/>
+            <g transform="translate(80,85)">
+              <circle cx="190" cy="170" r="120" fill="none" stroke="url(#g1)" stroke-width="18"/>
+              <line x1="275" y1="260" x2="380" y2="365" stroke="url(#g1)" stroke-width="18" stroke-linecap="round"/>
+              <rect x="430" y="80" width="330" height="46" rx="14" fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.15)"/>
+              <rect x="430" y="150" width="280" height="46" rx="14" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.14)"/>
+              <rect x="430" y="220" width="320" height="46" rx="14" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.12)"/>
+              <text x="450" y="110" font-family="ui-monospace, Menlo, Consolas" font-size="20" fill="rgba(255,255,255,.78)">site:example.com</text>
+              <text x="450" y="180" font-family="ui-monospace, Menlo, Consolas" font-size="20" fill="rgba(255,255,255,.70)">filetype:pdf</text>
+              <text x="450" y="250" font-family="ui-monospace, Menlo, Consolas" font-size="20" fill="rgba(255,255,255,.62)">"frase exacta"</text>
+              <text x="80" y="425" font-family="ui-sans-serif, system-ui" font-size="16" fill="rgba(255,255,255,.60)">
+                
+              </text>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="toc" role="navigation" aria-label="Índice">
+        <h2>Índice</h2>
+        <ul>
+          <li><a href="#osint">1. OSINT y búsqueda avanzada (qué es y para qué sirve)</a></li>
+          <li><a href="#etica">2. Ética, legalidad y límites en formación</a></li>
+          <li><a href="#gramatica">3. Gramática de consulta (combinadores y precisión)</a></li>
+          <li><a href="#operadores-google">4. Operadores principales (Google)</a></li>
+          <li><a href="#operadores-bing">5. Operadores y lógica (Bing)</a></li>
+          <li><a href="#operadores-ddg">6. Operadores y atajos (DuckDuckGo)</a></li>
+          <li><a href="#filtros">7. Filtros inteligentes en la interfaz</a></li>
+          <li><a href="#plantillas">8. Plantillas de consultas OSINT (éticas)</a></li>
+          <li><a href="#estado">9. Operadores obsoletos y fiabilidad</a></li>
+          <li><a href="#referencias">10. Referencias y lecturas recomendadas</a></li>
+        </ul>
+      </div>
+    </header>
+
+    <section id="osint">
+      <h2>1) OSINT y búsqueda avanzada</h2>
+      <p>
+        <strong>OSINT (Open Source Intelligence)</strong> es la disciplina de recopilar y analizar información
+        procedente de fuentes abiertas (web pública, documentos, redes sociales, prensa, repositorios, etc.).
+        Dentro de OSINT, la <strong>búsqueda avanzada</strong> con motores como Google, Bing o DuckDuckGo
+        permite localizar información publicada e indexada por terceros sin interactuar directamente con sistemas del objetivo
+        (es decir, <em>reconocimiento pasivo</em>).
+      </p>
+
+      <div class="goodbox">
+        <strong>Uso legítimo (formación / auditoría autorizada):</strong>
+        inventariar contenidos públicos de una organización, localizar documentos de prensa, normativas, PDFs,
+        materiales formativos, publicaciones técnicas, páginas de soporte y referencias públicas.
+      </div>
+
+      <p>
+        En seguridad web, esta práctica aparece en guías de pruebas como OWASP WSTG al tratar el
+        <em>Search Engine Discovery Reconnaissance</em> para detectar posibles exposiciones de información indexada.
+      </p>
+    </section>
+
+    <section id="etica">
+      <h2>2) Ética, legalidad y límites (modo educación)</h2>
+
+      <div class="warn">
+        <strong>Regla de oro:</strong> usa estas técnicas <strong>solo</strong> sobre activos propios o con autorización explícita
+        (pentest, auditoría, investigación académica con permisos, etc.). El hecho de que algo esté indexado no implica permiso
+        para explotarlo ni para difundirlo.
+      </div>
+
+      <p>
+        En formación, lo más profesional es trabajar con:
+      </p>
+      <ul>
+        <li><strong>Tu propio dominio</strong> (p. ej. <span class="kbd">site:tu-dominio.com</span>).</li>
+        <li>Organizaciones que te hayan dado permiso.</li>
+        <li>Fuentes públicas cuyo uso sea claramente legítimo (p. ej. webs de documentación, instituciones, bibliotecas).</li>
+      </ul>
+
+      <p class="note">
+        Además, recuerda que “pasivo” no significa “anónimo”: tu búsqueda se hace contra el buscador, que puede registrar consultas
+        según la configuración de privacidad y la cuenta que uses.
+      </p>
+    </section>
+
+    <section id="gramatica">
+      <h2>3) Gramática de consulta: combinadores y precisión</h2>
+      <p>
+        Antes de memorizar operadores, domina la <strong>gramática</strong>: cómo combinar términos, excluir ruido y exigir coincidencias.
+        En Google, por ejemplo, se recomienda no poner espacios entre operador y término (p. ej., <span class="kbd">site:ejemplo.com</span>).
+      </p>
+
+      <div class="grid2">
+        <div>
+          <h3>3.1 Combinadores básicos (válidos en casi todos)</h3>
+          <table aria-label="Combinadores">
+            <thead>
+              <tr>
+                <th>Símbolo</th>
+                <th>Qué hace</th>
+                <th>Ejemplo seguro</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>"frase exacta"</code></td>
+                <td>Busca la secuencia exacta de palabras.</td>
+                <td><code>"política de privacidad" site:tu-dominio.com</code></td>
+              </tr>
+              <tr>
+                <td><code>-término</code></td>
+                <td>Excluye una palabra (o con comillas, excluye una frase).</td>
+                <td><code>tutorial python -"python 2"</code></td>
+              </tr>
+              <tr>
+                <td><code>OR</code></td>
+                <td>Resultados que contengan uno u otro término (útil para sinónimos).</td>
+                <td><code>(manual OR guía) site:tu-dominio.com</code></td>
+              </tr>
+              <tr>
+                <td><code>( ... )</code></td>
+                <td>Agrupa términos para controlar la lógica.</td>
+                <td><code>(pdf OR docx) "memoria anual" site:tu-dominio.com</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div>
+          <h3>3.2 Refinado “inteligente” (práctico en OSINT)</h3>
+          <table aria-label="Refinados">
+            <thead>
+              <tr>
+                <th>Técnica</th>
+                <th>Para qué sirve</th>
+                <th>Ejemplo seguro</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>filetype:</code></td>
+                <td>Limita a un tipo de documento (PDF, DOCX, etc.).</td>
+                <td><code>filetype:pdf "informe" site:tu-dominio.com</code></td>
+              </tr>
+              <tr>
+                <td><code>intitle:</code></td>
+                <td>Exige una palabra en el título (reduce ruido).</td>
+                <td><code>intitle:"memoria" site:tu-dominio.com</code></td>
+              </tr>
+              <tr>
+                <td><code>inurl:</code></td>
+                <td>Exige una palabra en la URL (útil para secciones).</td>
+                <td><code>inurl:blog site:tu-dominio.com</code></td>
+              </tr>
+              <tr>
+                <td><code>*</code></td>
+                <td>Comodín (a veces ayuda en frases).</td>
+                <td><code>"reglamento * datos" site:tu-dominio.com</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <p class="note">
+        Consejo OSINT: si una consulta devuelve demasiado, no añadas más “palabras al azar”. Añade
+        <strong>restricciones estructurales</strong> (dominio, tipo de archivo, título/URL, fecha, idioma).
+      </p>
+    </section>
+
+    <section id="operadores-google">
+      <h2>4) Operadores principales en Google (enfoque OSINT)</h2>
+
+      <p>
+        Google soporta una serie de operadores y, además, ofrece filtros desde “Búsqueda avanzada”.
+        Hay operadores oficialmente documentados por Google Search Central para depuración (p. ej. <code>site:</code>, <code>filetype:</code>),
+        y otros de uso común que pueden variar con el tiempo.
+      </p>
+
+      <table aria-label="Operadores Google">
+        <thead>
+          <tr>
+            <th>Operador</th>
+            <th>Qué hace</th>
+            <th>Ejemplo (ético / seguro)</th>
+            <th>Notas OSINT</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>site:</code></td>
+            <td>Restringe resultados a un dominio, URL o prefijo.</td>
+            <td><code>site:tu-dominio.com "nota de prensa"</code></td>
+            <td><span class="tag ok">fiable</span> Base para cualquier investigación acotada.</td>
+          </tr>
+          <tr>
+            <td><code>filetype:</code></td>
+            <td>Restringe a un tipo de archivo (según extensión o content-type).</td>
+            <td><code>site:tu-dominio.com filetype:pdf "memoria"</code></td>
+            <td><span class="tag ok">fiable</span> Ideal para inventario documental público.</td>
+          </tr>
+          <tr>
+            <td><code>intitle:</code> / <code>allintitle:</code></td>
+            <td>Exige términos en el título (uno / todos).</td>
+            <td><code>intitle:"transparencia" site:tu-dominio.com</code></td>
+            <td><span class="tag warn">común</span> Reduce ruido cuando el sitio es grande.</td>
+          </tr>
+          <tr>
+            <td><code>inurl:</code> / <code>allinurl:</code></td>
+            <td>Exige términos en la URL (uno / todos).</td>
+            <td><code>inurl:docs site:tu-dominio.com</code></td>
+            <td><span class="tag warn">común</span> Útil para encontrar secciones concretas.</td>
+          </tr>
+          <tr>
+            <td><code>intext:</code> / <code>allintext:</code></td>
+            <td>Fuerza términos en el contenido de la página.</td>
+            <td><code>intext:"aviso legal" site:tu-dominio.com</code></td>
+            <td><span class="tag warn">variable</span> Mejor combinar con <code>site:</code>.</td>
+          </tr>
+          <tr>
+            <td><code>AROUND(n)</code></td>
+            <td>Proximidad: términos a N palabras de distancia (no siempre estable).</td>
+            <td><code>"inteligencia" AROUND(3) "artificial"</code></td>
+            <td><span class="tag warn">variable</span> Útil en prensa/técnica para frases cercanas.</td>
+          </tr>
+          <tr>
+            <td><code>before:</code> / <code>after:</code></td>
+            <td>Filtra resultados por fecha (formato recomendado: YYYY-MM-DD).</td>
+            <td><code>site:tu-dominio.com after:2025-01-01 "comunicado"</code></td>
+            <td><span class="tag warn">útil</span> Alternativa a “Tools → Any time”.</td>
+          </tr>
+          <tr>
+            <td><code>imagesize:</code> (Imágenes)</td>
+            <td>Busca imágenes por dimensión (solo Google Images).</td>
+            <td><code>imagesize:1200x800 site:tu-dominio.com</code></td>
+            <td><span class="tag ok">fiable</span> Ideal para localizar assets grandes.</td>
+          </tr>
+          <tr>
+            <td><code>src:</code> (Imágenes)</td>
+            <td>Busca páginas que referencien una imagen por URL en <code>src</code> (solo Google Images).</td>
+            <td><code>src:https://tu-dominio.com/img/logo.png</code></td>
+            <td><span class="tag ok">fiable</span> Rastrear reutilización de imágenes en tu sitio.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="warn">
+        <strong>Nota sobre “Index of”:</strong> no es un operador; es un <em>patrón de texto</em> que puede aparecer en listados de directorio
+        (autoindex). En formación, si se menciona, el enfoque correcto es entender el riesgo y comprobarlo solo con permiso.
+      </div>
+
+      <p class="note">
+        También existe la página de <strong>Búsqueda avanzada</strong> de Google, que permite filtrar por idioma, región y fecha
+        sin necesidad de memorizar sintaxis.
+      </p>
+    </section>
+
+    <section id="operadores-bing">
+      <h2>5) Bing: operadores y lógica útil en investigaciones</h2>
+      <p>
+        En Bing, la forma más universal de “buscar como analista” es dominar la lógica:
+        comillas, agrupación y exclusión. Microsoft documenta símbolos para refinar búsquedas, como comillas,
+        paréntesis, AND/NOT y el signo menos.
+      </p>
+
+      <table aria-label="Operadores Bing">
+        <thead>
+          <tr>
+            <th>Elemento</th>
+            <th>Qué hace</th>
+            <th>Ejemplo seguro</th>
+            <th>Comentario</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>"..."</code></td>
+            <td>Frase exacta.</td>
+            <td><code>"responsabilidad social" site:tu-dominio.com</code></td>
+            <td>Clave para nombres, títulos, citas y términos oficiales.</td>
+          </tr>
+          <tr>
+            <td><code>( ... )</code></td>
+            <td>Agrupa términos para controlar la lógica.</td>
+            <td><code>(manual OR guía) "API"</code></td>
+            <td>Evita ambigüedades y aumenta relevancia.</td>
+          </tr>
+          <tr>
+            <td><code>AND</code> / <code>OR</code></td>
+            <td>Intersección / alternativa.</td>
+            <td><code>("memoria" OR "informe") AND "2025"</code></td>
+            <td>Útil en investigación documental.</td>
+          </tr>
+          <tr>
+            <td><code>NOT</code> / <code>-</code></td>
+            <td>Excluye términos.</td>
+            <td><code>tutorial "kali linux" -"metasploit"</code></td>
+            <td>Reduce ruido; prueba varias exclusiones.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p class="note">
+        Operadores como <code>site:</code> o <code>filetype:</code> suelen funcionar también, pero su soporte puede variar según contexto
+        y producto (web, APIs, etc.). Prioriza siempre las técnicas documentadas y la validación manual de resultados.
+      </p>
+    </section>
+
+    <section id="operadores-ddg">
+      <h2>6) DuckDuckGo: sintaxis avanzada y atajos</h2>
+      <p>
+        DuckDuckGo documenta explícitamente varios operadores y añade características muy útiles para OSINT,
+        como <strong>!bang</strong> (redirigir la búsqueda a otro sitio) y el control por consulta de Safe Search.
+        También advierte que parte de la sintaxis avanzada puede no funcionar igual en todas las consultas
+        debido a que agregan resultados de varias fuentes.
+      </p>
+
+      <table aria-label="Operadores DuckDuckGo">
+        <thead>
+          <tr>
+            <th>Operador</th>
+            <th>Qué hace</th>
+            <th>Ejemplo</th>
+            <th>Notas</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>site:</code> / <code>-site:</code></td>
+            <td>Incluye o excluye dominios.</td>
+            <td><code>site:example.com "report"</code></td>
+            <td><span class="tag ok">documentado</span> Muy útil para “limpiar” resultados.</td>
+          </tr>
+          <tr>
+            <td><code>filetype:</code></td>
+            <td>Filtra por tipo de archivo (pdf, doc(x), xls(x), ppt(x), html).</td>
+            <td><code>filetype:pdf "annual report"</code></td>
+            <td><span class="tag ok">documentado</span> Ideal para documentación.</td>
+          </tr>
+          <tr>
+            <td><code>intitle:</code> / <code>inurl:</code></td>
+            <td>Filtra por título o URL.</td>
+            <td><code>intitle:guide site:example.com</code></td>
+            <td><span class="tag ok">documentado</span> Reduce mucho el “ruido”.</td>
+          </tr>
+          <tr>
+            <td><code>cats -dogs</code> / <code>cats +dogs</code></td>
+            <td>Da menos peso / más peso a un término (según DDG).</td>
+            <td><code>osint +tutorial</code></td>
+            <td><span class="tag ok">documentado</span> Ajusta relevancia, no siempre excluye al 100%.</td>
+          </tr>
+          <tr>
+            <td><code>!bang</code></td>
+            <td>Busca directamente en otros motores/sitios (p. ej. Wikipedia, GitHub, etc.).</td>
+            <td><code>!w osint</code></td>
+            <td><span class="tag ok">muy útil</span> Acelera investigación y verificación cruzada.</td>
+          </tr>
+          <tr>
+            <td><code>!safeon</code> / <code>!safeoff</code></td>
+            <td>Activa o desactiva Safe Search para esa consulta.</td>
+            <td><code>osint !safeon</code></td>
+            <td><span class="tag ok">documentado</span> Control granular por búsqueda.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p class="note">
+        DuckDuckGo también ofrece opciones de <strong>ordenar por fecha</strong> y de <strong>bloquear sitios</strong> desde la interfaz,
+        sin necesidad de operadores.
+      </p>
+    </section>
+
+    <section id="filtros">
+      <h2>7) Filtros inteligentes en la interfaz (no solo sintaxis)</h2>
+      <p>
+        Un analista OSINT no depende únicamente de operadores: combina <strong>operadores</strong> + <strong>filtros del buscador</strong>
+        + <strong>verificación cruzada</strong>.
+      </p>
+
+      <h3>7.1 Google: Búsqueda avanzada y filtros por fecha</h3>
+      <ul>
+        <li>Google permite usar <strong>Búsqueda avanzada</strong> con filtros de idioma, región y actualización (por ejemplo, “últimas 24h”).</li>
+        <li>También es habitual usar el menú <span class="kbd">Tools</span> → <span class="kbd">Any time</span> → <span class="kbd">Custom range</span> para acotar fechas.</li>
+      </ul>
+
+      <h3>7.2 DuckDuckGo: fecha, bloqueo de sitios y filtro de imágenes IA</h3>
+      <ul>
+        <li><strong>Ordenar por fecha</strong> (cuando esté disponible) para priorizar recencia.</li>
+        <li><strong>Bloquear dominios</strong> directamente desde resultados (“Block this site…”).</li>
+        <li><strong>Filtrar imágenes generadas por IA</strong> en búsqueda de imágenes (opcional).</li>
+      </ul>
+
+      <h3>7.3 Higiene de resultados (práctica profesional)</h3>
+      <ul>
+        <li>Cuando una consulta “se contamina” (mucho SEO, agregadores, spam), aplica <code>-site:</code> (exclusión) o bloquea dominios repetitivos.</li>
+        <li>Usa más de un buscador (Google + Bing + DuckDuckGo) para minimizar sesgos de indexación.</li>
+        <li>Prioriza fuentes primarias: documentos oficiales, PDFs de instituciones, repositorios y comunicados originales.</li>
+      </ul>
+    </section>
+
+    <section id="plantillas">
+      <h2>8) Plantillas OSINT de consulta (éticas y profesionales)</h2>
+      <p>
+        Estas plantillas están pensadas para <strong>auditoría de contenido público</strong> y <strong>research</strong> legítimo.
+        Sustituye <code>tu-dominio.com</code> por tu dominio o por un dominio con permiso.
+      </p>
+
+      <pre><code># 1) Inventario de documentos (públicos) por tipo
+site:tu-dominio.com (filetype:pdf OR filetype:docx OR filetype:pptx) (manual OR guía OR informe)
+
+# 2) Localizar políticas y páginas “institucionales”
+site:tu-dominio.com ("política de privacidad" OR "aviso legal" OR "cookies" OR "transparencia")
+
+# 3) Buscar publicaciones por sección (blog / noticias / prensa)
+site:tu-dominio.com (inurl:blog OR inurl:noticias OR inurl:prensa) ("2025" OR "2026")
+
+# 4) Reducir ruido excluyendo dominios no deseados (DDG o Google)
+("tu marca" OR "tu organización") -site:facebook.com -site:pinterest.com -site:medium.com
+
+# 5) Investigación temática con proximidad (cuando funcione)
+"ciberseguridad" AROUND(4) "formación" site:tu-dominio.com
+
+# 6) Priorizar recencia con filtro por fecha (cuando aplique)
+site:tu-dominio.com after:2025-01-01 "comunicado"</code></pre>
+
+      <div class="note">
+        Recomendación: guarda tus mejores consultas como “recetas” y documenta <em>qué objetivo tenían</em>, <em>qué filtros aplicaste</em>
+        y <em>qué limitaciones encontraste</em> (repetibilidad = profesionalidad).
+      </div>
+    </section>
+
+    <section id="estado">
+      <h2>9) Estado de operadores (obsoletos y fiabilidad)</h2>
+      <p>
+        En OSINT es crucial conocer qué operadores ya no funcionan o son inconsistentes.
+        Varios han sido retirados o degradados.
+      </p>
+
+      <table aria-label="Estado de operadores">
+        <thead>
+          <tr>
+            <th>Operador</th>
+            <th>Estado</th>
+            <th>Qué implica</th>
+            <th>Alternativa recomendada</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>cache:</code></td>
+            <td><span class="tag bad">retirado</span></td>
+            <td>Google retiró el acceso y la documentación; hoy no es fiable.</td>
+            <td>Internet Archive / Wayback Machine (u otros archivadores web).</td>
+          </tr>
+          <tr>
+            <td><code>link:</code></td>
+            <td><span class="tag bad">deprecado</span></td>
+            <td>Google confirmó que dejó de funcionar correctamente.</td>
+            <td>Herramientas SEO o análisis de backlinks (según permisos y objetivo).</td>
+          </tr>
+          <tr>
+            <td><code>related:</code></td>
+            <td><span class="tag warn">en retirada</span></td>
+            <td>Google confirmó que iba a retirarlo por baja fiabilidad.</td>
+            <td>Búsquedas temáticas con <code>site:</code> + keywords, o motores alternativos.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p class="note">
+        Buen hábito: si un operador “mágico” aparece en una chuleta antigua, verifica su vigencia antes de usarlo en un informe.
+      </p>
+    </section>
+
+    <section id="referencias">
+      <h2>10) Referencias (citas externas)</h2>
+      <p class="footnotes">
+        Fuentes primarias y lecturas recomendadas para respaldar lo descrito:
+      </p>
+
+      <div class="footnotes">
+        <ol>
+          <li>
+            OWASP WSTG — <em>Conduct Search Engine Discovery Reconnaissance for Information Leakage</em>:
+            <a href="https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/01-Information_Gathering/01-Conduct_Search_Engine_Discovery_Reconnaissance_for_Information_Leakage" target="_blank" rel="noopener">OWASP WSTG-INFO-01</a>
+          </li>
+          <li>
+            Google Search Help — <em>Refine Google searches</em> (comillas, exclusión, site:, etc.):
+            <a href="https://support.google.com/websearch/answer/2466433?hl=en" target="_blank" rel="noopener">Google Search Help</a>
+          </li>
+          <li>
+            Google Search Central (Developers) — <em>Overview of Google search operators</em> (site:, filetype:, operadores de imágenes):
+            <a href="https://developers.google.com/search/docs/monitor-debug/search-operators" target="_blank" rel="noopener">Google for Developers</a>
+          </li>
+          <li>
+            DuckDuckGo Help — <em>Advanced Search Syntax</em> (site:, -site:, filetype:, intitle:, inurl:, !bang, !safeon/off; nota de fiabilidad):
+            <a href="https://duckduckgo.com/duckduckgo-help-pages/results/syntax/" target="_blank" rel="noopener">DuckDuckGo Syntax</a>
+          </li>
+          <li>
+            DuckDuckGo Help — <em>How To Sort DuckDuckGo Search Results by Date</em>:
+            <a href="https://duckduckgo.com/duckduckgo-help-pages/features/dates" target="_blank" rel="noopener">DDG Date Sorting</a>
+          </li>
+          <li>
+            DuckDuckGo Help — <em>How To Block Sites From Appearing in Search Results</em>:
+            <a href="https://duckduckgo.com/duckduckgo-help-pages/results/how-to-block-sites-from-appearing-in-search-results" target="_blank" rel="noopener">DDG Block Sites</a>
+          </li>
+          <li>
+            DuckDuckGo Help — <em>How To Filter Out AI Images</em>:
+            <a href="https://duckduckgo.com/duckduckgo-help-pages/results/how-to-filter-out-ai-images-in-duckduckgo-search-results" target="_blank" rel="noopener">DDG AI Image Filter</a>
+          </li>
+          <li>
+            Microsoft Support — <em>Advanced search options</em> (comillas, paréntesis, AND/NOT, etc.):
+            <a href="https://support.microsoft.com/en-gb/topic/advanced-search-options-b92e25f1-0085-4271-bdf9-14aaea720930" target="_blank" rel="noopener">Microsoft Support</a>
+          </li>
+          <li>
+            Estado de operadores — Google retiró <code>cache:</code> (documentación y funcionamiento):
+            <a href="https://developers.google.com/search/updates" target="_blank" rel="noopener">Google Search documentation updates</a>,
+            y cobertura:
+            <a href="https://searchengineland.com/google-search-completely-kills-the-cache-feature-446904" target="_blank" rel="noopener">Search Engine Land</a>.
+          </li>
+          <li>
+            Operador <code>link:</code> — Google confirmó su retirada:
+            <a href="https://searchengineland.com/google-officially-killed-off-link-command-267454" target="_blank" rel="noopener">Search Engine Land</a>.
+          </li>
+          <li>
+            Operador <code>related:</code> — confirmación de retirada:
+            <a href="https://searchengineland.com/google-confirms-related-search-operator-is-going-away-429575" target="_blank" rel="noopener">Search Engine Land</a>.
+          </li>
+          <li>
+            Búsqueda avanzada de Google (filtros como idioma, región, recencia):
+            <a href="https://support.google.com/websearch/answer/35890?co=GENIE.Platform%3DDesktop&hl=en" target="_blank" rel="noopener">Do an Advanced Search on Google</a>.
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <div class="footer">
+      Hecho para aprendizaje OSINT (modo educación). Puedes imprimir este HTML o exportarlo a PDF desde tu navegador.
+      · <a href="#top">Volver arriba</a>
+      <p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+    </div>
+  </div>
+</body>
+</html>

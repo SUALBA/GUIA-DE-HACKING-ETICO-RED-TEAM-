@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GPU y Recuperación de Contraseñas (Auditoría Ética) — Guía Senior Red Team</title>
+  <style>
+    :root{
+      --bg0:#060913;
+      --bg1:#0b1224;
+      --card:#0f1a33cc;
+      --card2:#0f1a33;
+      --text:#e7eefc;
+      --muted:#a9b7da;
+      --accent:#5eead4;
+      --accent2:#60a5fa;
+      --warn:#fbbf24;
+      --danger:#fb7185;
+      --ok:#34d399;
+      --border:#1f2b52;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 18px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family: var(--sans);
+      color: var(--text);
+      background:
+        radial-gradient(1200px 600px at 15% -10%, rgba(96,165,250,.25), transparent 60%),
+        radial-gradient(900px 500px at 90% 10%, rgba(94,234,212,.18), transparent 55%),
+        radial-gradient(900px 700px at 50% 120%, rgba(251,113,133,.10), transparent 60%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      line-height: 1.6;
+    }
+
+    a{color:var(--accent); text-decoration:none}
+    a:hover{text-decoration:underline}
+
+    .wrap{max-width:1100px; margin:0 auto; padding:28px 18px 70px}
+    .topbar{
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(10px);
+      background: linear-gradient(180deg, rgba(6,9,19,.9), rgba(6,9,19,.55));
+      border-bottom: 1px solid rgba(31,43,82,.6);
+    }
+    .topbar .wrap{padding:14px 18px}
+    .nav{
+      display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between;
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px;
+      font-weight: 800;
+      letter-spacing:.2px;
+    }
+    .brand-badge{
+      width:36px; height:36px;
+      border-radius:12px;
+      background: linear-gradient(135deg, rgba(94,234,212,.18), rgba(96,165,250,.18));
+      border:1px solid rgba(31,43,82,.9);
+      box-shadow: var(--shadow);
+      display:grid; place-items:center;
+    }
+    .brand svg{opacity:.95}
+    .links{display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end}
+    .pill{
+      padding:8px 10px;
+      border-radius:999px;
+      background: rgba(15,26,51,.45);
+      border: 1px solid rgba(31,43,82,.7);
+      color: var(--muted);
+      font-size: 13px;
+      transition: transform .12s ease, background .12s ease;
+    }
+    .pill:hover{transform: translateY(-1px); background: rgba(15,26,51,.7); text-decoration:none}
+
+    header.hero{
+      padding: 30px 0 10px;
+    }
+    .hero-grid{
+      display:grid;
+      grid-template-columns: 1.25fr .75fr;
+      gap:18px;
+      align-items:stretch;
+    }
+    @media (max-width: 900px){
+      .hero-grid{grid-template-columns:1fr}
+    }
+    .hero-card{
+      background: linear-gradient(180deg, rgba(15,26,51,.62), rgba(15,26,51,.38));
+      border:1px solid rgba(31,43,82,.8);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding:22px 20px;
+      position:relative;
+      overflow:hidden;
+    }
+    .hero-card::before{
+      content:"";
+      position:absolute;
+      inset:-2px;
+      background: radial-gradient(550px 200px at 10% 0%, rgba(94,234,212,.10), transparent 55%),
+                  radial-gradient(500px 220px at 100% 10%, rgba(96,165,250,.10), transparent 55%);
+      pointer-events:none;
+    }
+    .hero-title{
+      position:relative;
+      margin:0 0 8px;
+      font-size: clamp(28px, 3.6vw, 44px);
+      line-height: 1.15;
+      letter-spacing:.2px;
+    }
+    .hero-sub{
+      position:relative;
+      margin: 0;
+      color: var(--muted);
+      font-size: 15.5px;
+      max-width: 70ch;
+    }
+    .hero-tags{
+      position:relative;
+      display:flex; gap:10px; flex-wrap:wrap;
+      margin-top: 16px;
+    }
+    .tag{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:8px 10px;
+      border-radius: 999px;
+      background: rgba(15,26,51,.55);
+      border: 1px solid rgba(31,43,82,.8);
+      color: var(--text);
+      font-size: 13px;
+    }
+    .tag b{color: var(--accent)}
+    .side{
+      display:grid; gap:14px;
+    }
+
+    .notice{
+      background: rgba(251,191,36,.08);
+      border: 1px solid rgba(251,191,36,.35);
+      color: #ffe8b0;
+      border-radius: var(--radius);
+      padding: 14px 14px;
+      box-shadow: var(--shadow);
+    }
+    .notice strong{color: var(--warn)}
+    .notice small{display:block; color: rgba(255,232,176,.85); margin-top:6px}
+
+    .card{
+      background: rgba(15,26,51,.45);
+      border: 1px solid rgba(31,43,82,.8);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding:18px 18px;
+    }
+    .card h3{margin:0 0 8px; font-size:16px}
+    .card p{margin:0; color:var(--muted); font-size:14px}
+
+    main{margin-top: 18px}
+    section{
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(31,43,82,.7);
+      background: rgba(15,26,51,.32);
+      box-shadow: var(--shadow);
+    }
+    section h2{
+      margin: 0 0 10px;
+      font-size: 20px;
+      letter-spacing:.2px;
+    }
+    .kicker{
+      display:flex; gap:10px; align-items:center; flex-wrap:wrap;
+      margin-bottom: 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .kicker .dot{
+      width:10px; height:10px; border-radius:50%;
+      background: radial-gradient(circle at 30% 30%, var(--accent), rgba(94,234,212,.15));
+      box-shadow: 0 0 0 4px rgba(94,234,212,.08);
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 14px;
+    }
+    .col-7{grid-column: span 7;}
+    .col-5{grid-column: span 5;}
+    .col-6{grid-column: span 6;}
+    .col-12{grid-column: span 12;}
+    @media (max-width: 900px){
+      .col-7,.col-5,.col-6,.col-12{grid-column: span 12;}
+    }
+
+    .callout{
+      padding:14px 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(31,43,82,.75);
+      background: linear-gradient(180deg, rgba(15,26,51,.55), rgba(15,26,51,.35));
+    }
+    .callout .title{
+      display:flex; gap:10px; align-items:center;
+      margin-bottom: 6px;
+      font-weight: 700;
+      letter-spacing:.2px;
+    }
+    .icon{
+      width:22px; height:22px; border-radius: 10px;
+      display:grid; place-items:center;
+      border:1px solid rgba(31,43,82,.9);
+      background: rgba(6,9,19,.35);
+    }
+    .muted{color: var(--muted)}
+
+    ul{margin:10px 0 0 18px}
+    li{margin:6px 0; color: var(--muted)}
+    li strong{color: var(--text)}
+
+    .formula{
+      font-family: var(--mono);
+      font-size: 13px;
+      padding: 12px 12px;
+      border-radius: 14px;
+      border: 1px dashed rgba(96,165,250,.45);
+      background: rgba(96,165,250,.08);
+      color: #d7e7ff;
+      overflow:auto;
+      white-space: pre-wrap;
+    }
+
+    .panel{
+      border-radius: 16px;
+      border: 1px solid rgba(31,43,82,.75);
+      background: rgba(6,9,19,.28);
+      overflow:hidden;
+    }
+    .panel .hd{
+      display:flex; align-items:center; justify-content:space-between;
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(31,43,82,.6);
+      background: rgba(15,26,51,.42);
+    }
+    .panel .hd b{font-size:13px}
+    .panel .hd span{font-family: var(--mono); color: var(--muted); font-size: 12px}
+    .panel pre{
+      margin:0;
+      padding: 12px 12px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: #dbe7ff;
+      overflow:auto;
+      line-height: 1.5;
+    }
+
+    table{
+      width:100%;
+      border-collapse: collapse;
+      overflow:hidden;
+      border-radius: 16px;
+      border: 1px solid rgba(31,43,82,.75);
+      background: rgba(6,9,19,.25);
+    }
+    th, td{
+      padding: 10px 10px;
+      border-bottom: 1px solid rgba(31,43,82,.55);
+      vertical-align: top;
+      font-size: 13px;
+    }
+    th{
+      text-align:left;
+      color: var(--text);
+      background: rgba(15,26,51,.45);
+      font-weight: 700;
+    }
+    td{color: var(--muted)}
+    tr:last-child td{border-bottom:none}
+
+    .badge{
+      display:inline-flex; gap:8px; align-items:center;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border:1px solid rgba(31,43,82,.7);
+      background: rgba(15,26,51,.45);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .badge.ok{border-color: rgba(52,211,153,.4); background: rgba(52,211,153,.08); color:#c8ffe8}
+    .badge.warn{border-color: rgba(251,191,36,.4); background: rgba(251,191,36,.08); color:#ffe8b0}
+    .badge.danger{border-color: rgba(251,113,133,.4); background: rgba(251,113,133,.08); color:#ffd0d8}
+
+    .two-col{
+      columns: 2;
+      column-gap: 18px;
+    }
+    @media (max-width: 900px){ .two-col{columns:1;} }
+
+    footer{
+      margin-top: 22px;
+      color: var(--muted);
+      font-size: 12.5px;
+      text-align: center;
+    }
+
+    /* Print-friendly */
+    @media print{
+      body{background:#fff; color:#111}
+      .topbar{display:none}
+      section, .hero-card, .card, .notice, .panel, table{
+        box-shadow:none!important;
+        background:#fff!important;
+        border-color:#ddd!important;
+      }
+      a{color:#0b6}
+      .muted, td, li, .hero-sub{color:#333!important}
+      .tag, .pill, .badge{border-color:#ddd!important; background:#f7f7f7!important; color:#111!important}
+      .formula{background:#f4f7ff!important; border-color:#bbb!important; color:#111!important}
+      .panel pre{color:#111!important}
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Sticky top navigation -->
+  <div class="topbar">
+    <div class="wrap">
+      <div class="nav">
+        <div class="brand">
+          <div class="brand-badge" aria-hidden="true">
+            <!-- Simple shield icon -->
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2l8 4v7c0 5-3.4 9.4-8 10-4.6-.6-8-5-8-10V6l8-4z" stroke="rgba(94,234,212,.95)" stroke-width="1.6"/>
+              <path d="M9.6 12.2l1.7 1.9 3.4-4.2" stroke="rgba(96,165,250,.95)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <span>GPU & Contraseñas — Auditoría Ética</span>
+        </div>
+
+        <div class="links">
+          <a class="pill" href="#modelo">Modelo mental</a>
+          <a class="pill" href="#cpu-vs-gpu">CPU vs GPU</a>
+          <a class="pill" href="#lectura-salida">Leer la salida</a>
+          <a class="pill" href="#conclusiones">Conclusiones senior</a>
+          <a class="pill" href="#defensa">Defensa</a>
+          <a class="pill" href="#lab">Aprendizaje en laboratorio</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <!-- HERO -->
+    <header class="hero">
+      <div class="hero-grid">
+        <div class="hero-card">
+          <h1 class="hero-title">Cómo se usa una GPU para “recuperar” contraseñas <span style="color:var(--accent)">(en auditoría ética)</span></h1>
+          <p class="hero-sub">
+            Documento explicativo con enfoque de <b>senior red team</b>: qué significa realmente “encontrar” una contraseña,
+            por qué una GPU acelera ataques <b>offline</b>, cómo leer una salida tipo Hashcat y qué conclusiones profesionales
+            se reflejan en un dossier de ciberseguridad.
+          </p>
+          <div class="hero-tags">
+            <span class="tag"><b>Enfoque</b> Offline vs Online</span>
+            <span class="tag"><b>Clave</b> Espacio de búsqueda</span>
+            <span class="tag"><b>GPU</b> Throughput masivo</span>
+            <span class="tag"><b>Objetivo</b> Riesgo & mitigación</span>
+          </div>
+        </div>
+
+        <div class="side">
+          <div class="notice">
+            <strong>Nota ética imprescindible</strong>
+            <small>
+              Este contenido está orientado a <b>seguridad defensiva y auditorías autorizadas</b>.
+              No incluye comandos ni pasos aplicables a objetivos reales sin permiso.
+              En un dossier, esto refuerza tu rigor: <i>comprensión, modelado de riesgo y mitigaciones</i>.
+            </small>
+          </div>
+
+          <div class="card">
+            <h3>Qué aporta este HTML a tu dossier</h3>
+            <p>
+              Lenguaje profesional, lógica de amenaza, interpretación de métricas y recomendaciones defensivas.
+              Ideal para justificar conclusiones sin convertirlo en una “guía de ataque”.
+            </p>
+          </div>
+
+          <div class="card">
+            <h3>Idea central (en una línea)</h3>
+            <p><b>La GPU no “adivina”</b>: solo permite probar candidatos a gran velocidad, y el resultado depende del <b>algoritmo</b> y del <b>espacio de búsqueda</b>.</p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- SECTION: MODELO MENTAL -->
+      <section id="modelo">
+        <div class="kicker"><span class="dot"></span>Marco conceptual</div>
+        <h2>1) Qué significa “usar una GPU para encontrar una contraseña”</h2>
+
+        <div class="grid">
+          <div class="col-7">
+            <div class="callout">
+              <div class="title">
+                <span class="icon" aria-hidden="true">🧠</span>
+                Modelo mental senior
+              </div>
+              <p class="muted" style="margin:0">
+                En auditoría, “encontrar” una contraseña casi nunca significa “romper el sistema” directamente. Normalmente significa:
+                tienes un <b>verificador</b> (un hash o derivado criptográfico) y buscas un <b>candidato</b> que produzca el mismo resultado.
+              </p>
+              <ul>
+                <li><strong>No existe “deshashear”</strong> como operación inversa general. Un hash/KDF está diseñado para no revertirse.</li>
+                <li>Se trata de un <strong>problema de búsqueda</strong>: encontrar un input que produzca una salida específica.</li>
+                <li>La GPU acelera el <strong>volumen de pruebas</strong>, no “extrae información” adicional sobre la contraseña.</li>
+              </ul>
+            </div>
+
+            <div style="height:12px"></div>
+
+            <div class="callout">
+              <div class="title">
+                <span class="icon" aria-hidden="true">🔎</span>
+                Online vs Offline (diferencia crítica)
+              </div>
+              <ul>
+                <li>
+                  <strong>Ataque online</strong> (contra un login real): te limitan los intentos por segundo, rate-limits,
+                  bloqueos, MFA, alertas… Aquí la GPU suele importar poco porque el cuello está en el sistema.
+                </li>
+                <li>
+                  <strong>Ataque offline</strong> (tienes un hash/artefacto verificable): puedes probar candidatos sin tocar el servicio,
+                  por lo que el rendimiento de cómputo (GPU/CPU) se vuelve decisivo.
+                </li>
+              </ul>
+              <p class="muted" style="margin:10px 0 0">
+                Un red team serio usa esto para <strong>validar robustez</strong>: “si un atacante obtiene X artefacto, ¿cuál es el riesgo práctico?”
+              </p>
+            </div>
+          </div>
+
+          <div class="col-5">
+            <div class="callout">
+              <div class="title">
+                <span class="icon" aria-hidden="true">⏱️</span>
+                Ecuación práctica del tiempo
+              </div>
+              <p class="muted" style="margin:0 0 10px">
+                La conclusión “se puede / no se puede” casi siempre nace de esta relación:
+              </p>
+              <div class="formula">Tiempo estimado ≈ (tamaño del espacio de búsqueda) / (intentos por segundo)</div>
+              <p class="muted" style="margin:10px 0 0">
+                Un salto pequeño en longitud o aleatoriedad puede multiplicar el tiempo de forma brutal.
+              </p>
+            </div>
+
+            <div style="height:12px"></div>
+
+            <div class="callout">
+              <div class="title">
+                <span class="icon" aria-hidden="true">🧭</span>
+                Regla de oro (senior)
+              </div>
+              <p class="muted" style="margin:0">
+                No preguntes primero “¿cuántas GPUs tengo?”. Pregunta:
+              </p>
+              <ul>
+                <li><strong>¿Qué algoritmo/KDF</strong> estoy enfrentando?</li>
+                <li><strong>¿Cuánto cuesta</strong> cada intento (CPU/GPU/memoria)?</li>
+                <li><strong>¿Cuál es el espacio de búsqueda</strong> realista (patrones humanos, frases, longitud)?</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION: CPU vs GPU -->
+      <section id="cpu-vs-gpu">
+        <div class="kicker"><span class="dot"></span>Arquitectura y rendimiento</div>
+        <h2>2) Por qué la GPU acelera (CPU vs GPU) y por qué a veces no</h2>
+
+        <div class="grid">
+          <div class="col-6">
+            <div class="callout">
+              <div class="title">
+                <span class="icon" aria-hidden="true">🧩</span>
+                CPU: pocos núcleos “muy inteligentes”
+              </div>
+              <ul>
+                <li>Excelente en tareas generales y complejas (muchas ramas, lógica variada).</li>
+                <li>Buena para coordinar procesos, I/O, lógica del programa completo.</li>
+                <li>En cracking offline, suele quedarse corta en throughput por intento.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="col-6">
+            <div class="callout">
+              <div class="title">
+                <span class="icon" aria-hidden="true">⚡</span>
+                GPU: miles de núcleos “simples” (paralelismo masivo)
+              </div>
+              <ul>
+                <li>Ideal para repetir el mismo cálculo millones de veces (candidatos → derivación/hash → comparación).</li>
+                <li>Diseñada para throughput: muchas operaciones en paralelo.</li>
+                <li>Perfecta cuando la carga es homogénea y paralelizable.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="col-12">
+            <div class="callout">
+              <div class="title">
+                <span class="icon" aria-hidden="true">🧪</span>
+                El factor determinante: tipo de algoritmo / KDF
+              </div>
+              <p class="muted" style="margin:0 0 10px">
+                No todos los verificadores tienen el mismo “coste por intento”. Ejemplos conceptuales:
+              </p>
+
+              <div class="grid">
+                <div class="col-4">
+                  <div class="badge ok">✔ Rápidos (GPU puede volar)</div>
+                  <ul>
+                    <li>Hashes simples (p. ej. SHA-256 “a secas”).</li>
+                    <li>Coste por intento bajo → muchos intentos por segundo.</li>
+                  </ul>
+                </div>
+
+                <div class="col-4">
+                  <div class="badge warn">⚠ Lentos por diseño</div>
+                  <ul>
+                    <li>KDFs con iteraciones (p. ej. PBKDF2 con muchas rondas).</li>
+                    <li>Reducen drásticamente intentos/segundo.</li>
+                  </ul>
+                </div>
+
+                <div class="col-4">
+                  <div class="badge danger">⛔ “Memory-hard” (penaliza GPU)</div>
+                  <ul>
+                    <li>Diseñados para ser caros en memoria y acceso (p. ej. Argon2, scrypt).</li>
+                    <li>La GPU no siempre gana: la memoria y el patrón de acceso mandan.</li>
+                  </ul>
+                </div>
+              </div>
+
+              <p class="muted" style="margin:10px 0 0">
+                Lectura senior: si el verificador es “caro”, la pregunta no es “si cae”, sino “si cae dentro del <b>presupuesto de tiempo</b> realista”.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION: OpenCL/CUDA -->
+      <section>
+        <div class="kicker"><span class="dot"></span>Stack de cómputo</div>
+        <h2>3) OpenCL / CUDA y la idea de “kernels”</h2>
+
+        <div class="grid">
+          <div class="col-7">
+            <div class="callout">
+              <div class="title">
+                <span class="icon" aria-hidden="true">🧱</span>
+                Qué ejecuta la GPU realmente
+              </div>
+              <p class="muted" style="margin:0">
+                La GPU no ejecuta “todo el programa”. Ejecuta una parte especializada: un <b>kernel</b>,
+                que es un bloque de cómputo diseñado para correr miles de veces en paralelo (por ejemplo: calcular una derivación/hash para cada candidato).
+              </p>
+              <ul>
+                <li><strong>OpenCL</strong>: estándar multiplataforma para computación en GPU (NVIDIA/AMD/Intel).</li>
+                <li><strong>CUDA</strong>: plataforma de NVIDIA, típicamente muy optimizada para sus GPUs.</li>
+                <li>Cuando ves “OpenCL Platform… NVIDIA”, significa: “se está usando la GPU vía OpenCL”.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="col-5">
+            <div class="callout">
+              <div class="title">
+                <span class="icon" aria-hidden="true">🧠</span>
+                Traducción “senior”
+              </div>
+              <p class="muted" style="margin:0">
+                En auditoría, esto se explica como:
+              </p>
+              <ul>
+                <li>CPU: orquesta, carga datos, prepara lotes.</li>
+                <li>GPU: realiza el cálculo repetitivo intensivo (kernels).</li>
+                <li>El rendimiento final depende de algoritmo, memoria, temperatura y configuración.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION: WIFI offline concept -->
+      <section>
+        <div class="kicker"><span class="dot"></span>Contexto Wi-Fi (conceptual)</div>
+        <h2>4) Offline “cracking” en Wi-Fi (idea general, sin procedimiento)</h2>
+
+        <div class="callout">
+          <div class="title">
+            <span class="icon" aria-hidden="true">📡</span>
+            Qué se verifica en Wi-Fi
+          </div>
+          <p class="muted" style="margin:0 0 10px">
+            En Wi-Fi (p. ej., WPA2-Personal), el verificador no es “el hash de la contraseña” de forma directa.
+            Es un conjunto de valores criptográficos derivados del protocolo (por ejemplo, artefactos de verificación) que permiten comprobar
+            si una contraseña candidata es correcta.
+          </p>
+          <ul>
+            <li><strong>Concepto</strong>: candidato → derivación (KDF) → clave derivada → verificación.</li>
+            <li><strong>GPU</strong>: acelera la derivación por candidato, aumentando candidatos evaluados por unidad de tiempo.</li>
+            <li><strong>Implicación</strong>: con KDFs “más caros”, la velocidad cae. La defensa moderna se apoya precisamente en elevar el coste.</li>
+          </ul>
+          <p class="muted" style="margin:10px 0 0">
+            Esto en un dossier se redacta como análisis de riesgo: “si un atacante obtiene el artefacto verificable,
+            ¿la contraseña resistiría un presupuesto realista de cómputo?”
+          </p>
+        </div>
+      </section>
+
+      <!-- SECTION: Space of search -->
+      <section>
+        <div class="kicker"><span class="dot"></span>Factor humano</div>
+        <h2>5) Lo que “ayuda” de verdad: el espacio de búsqueda</h2>
+
+        <div class="grid">
+          <div class="col-7">
+            <div class="callout">
+              <div class="title">
+                <span class="icon" aria-hidden="true">🧑‍💻</span>
+                La GPU multiplica velocidad, pero no cambia la realidad del espacio
+              </div>
+              <p class="muted" style="margin:0 0 10px">
+                El éxito no depende solo del hardware. Suele depender de:
+              </p>
+              <ul>
+                <li><strong>Longitud real</strong> de la contraseña.</li>
+                <li><strong>Patrones humanos</strong> (año al final, sustituciones típicas, nombres, frases comunes).</li>
+                <li><strong>Reutilización</strong> (la misma clave en múltiples sitios).</li>
+                <li><strong>Tipo de KDF</strong> (rápido/lento/memory-hard).</li>
+                <li><strong>Controles online</strong> (rate-limit, lockout, MFA) si el escenario es online.</li>
+              </ul>
+              <p class="muted" style="margin:10px 0 0">
+                Lectura senior: “Cracked rápido” suele indicar <b>candidato bien dirigido</b> o <b>contraseña débil/predecible</b>, no “magia GPU”.
+              </p>
+            </div>
+          </div>
+
+          <div class="col-5">
+            <div class="callout">
+              <div class="title">
+                <span class="icon" aria-hidden="true">🧮</span>
+                Resumen operativo
+              </div>
+              <div class="formula">Tiempo ≈ Espacio de búsqueda / Intentos por segundo
+
+• Aumentar longitud → explota el espacio.
+• KDF robusto → baja intentos/seg.
+• Patrones humanos → reducen el espacio real.</div>
+              <p class="muted" style="margin:10px 0 0">
+                En informes, esto se traduce a: <b>riesgo práctico</b> (bajo/medio/alto) bajo supuestos realistas.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION: Reading output -->
+      <section id="lectura-salida">
+        <div class="kicker"><span class="dot"></span>Interpretación técnica</div>
+        <h2>6) Cómo leer una salida tipo Hashcat (qué significa cada parte)</h2>
+
+        <div class="grid">
+          <div class="col-6">
+            <div class="panel">
+              <div class="hd">
+                <b>Ejemplo de salida (simulada / genérica)</b>
+                <span>lectura conceptual</span>
+              </div>
+              <pre>
+hashcat (vX.Y.Z) starting...
+
+OpenCL Platform #1: NVIDIA Corporation
+* Device #1: GeForce GTX 1080, 8GB allocatable
+* Device #2: GeForce GTX 1080, 8GB allocatable
+
+Hashes: 1 digests; 1 unique digests; 1 unique salts
+
+Watchdog: Temperature abort trigger set to 90c
+
+Status...........: Cracked
+Speed.Dev.#1.....: 4xx.x kH/s
+Speed.Dev.#2.....: 4xx.x kH/s
+Recovered........: 1/1 (100.00%)
+
+HWMon.Dev.#1.....: Temp: 81c Fan: 54% Util: 98% Core: 17xxMHz Mem: 45xxMHz
+HWMon.Dev.#2.....: Temp: 80c Fan: 53% Util: 99% Core: 17xxMHz Mem: 45xxMHz
+
+Started: ...
+Stopped: ...</pre>
+            </div>
+          </div>
+
+          <div class="col-6">
+            <table>
+              <thead>
+                <tr>
+                  <th>Elemento</th>
+                  <th>Qué te está diciendo</th>
+                  <th>Por qué importa (lectura senior)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><b>OpenCL Platform / Device #</b></td>
+                  <td>Qué GPUs detecta y utiliza el motor.</td>
+                  <td>Confirma aceleración GPU real y permite estimar capacidad total.</td>
+                </tr>
+                <tr>
+                  <td><b>MB allocatable</b></td>
+                  <td>Memoria disponible para kernels.</td>
+                  <td>En algoritmos memory-hard, la memoria puede ser el cuello de botella.</td>
+                </tr>
+                <tr>
+                  <td><b>Hashes / salts</b></td>
+                  <td>Número de objetivos y presencia de sal.</td>
+                  <td>Con sal, se reduce la viabilidad de precomputación universal; cada objetivo cuesta.</td>
+                </tr>
+                <tr>
+                  <td><b>Watchdog / Temp abort</b></td>
+                  <td>Límite térmico de seguridad.</td>
+                  <td>Evita daños; el throttling reduce rendimiento y puede invalidar mediciones.</td>
+                </tr>
+                <tr>
+                  <td><b>Status: Cracked</b></td>
+                  <td>Se halló una coincidencia verificable.</td>
+                  <td>Conclusión: en ese escenario, el secreto era vulnerable a ataque offline con esos supuestos.</td>
+                </tr>
+                <tr>
+                  <td><b>Speed.Dev.#</b></td>
+                  <td>Intentos por segundo por GPU (según modo).</td>
+                  <td>No es universal: cambia radicalmente por algoritmo/KDF. Útil para estimaciones.</td>
+                </tr>
+                <tr>
+                  <td><b>HWMon (Temp/Fan/Util/Clocks)</b></td>
+                  <td>Telemetría: uso, temperatura, clocks.</td>
+                  <td>Sirve para detectar limitación por temperatura/potencia y estabilidad del entorno.</td>
+                </tr>
+                <tr>
+                  <td><b>Progress / Restore Point</b></td>
+                  <td>Cuánto se ha cubierto y dónde reanudar.</td>
+                  <td>En un dossier permite justificar “cobertura” y conclusiones basadas en presupuesto de tiempo.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div style="height:12px"></div>
+
+        <div class="callout">
+          <div class="title">
+            <span class="icon" aria-hidden="true">📌</span>
+            Interpretación directa de tu captura (lo que “se ve”)
+          </div>
+          <ul>
+            <li>Se ve el uso de <strong>GPUs NVIDIA</strong> mediante OpenCL.</li>
+            <li>Se listan los <strong>dispositivos</strong> detectados (modelos), y la memoria asignable.</li>
+            <li>Se muestran <strong>velocidades</strong> por dispositivo (intentos/segundo según modo).</li>
+            <li>Se muestra <strong>telemetría</strong> (temperatura, ventilador, utilización, clocks).</li>
+            <li>“<strong>Status: Cracked</strong>” indica que el objetivo se verificó con éxito en ese escenario (demo/lab).</li>
+          </ul>
+          <p class="muted" style="margin:10px 0 0">
+            Punto clave: la salida no contiene “un truco”; contiene <b>capacidad de cómputo</b> y <b>resultado</b> bajo condiciones concretas.
+          </p>
+        </div>
+      </section>
+
+      <!-- SECTION: Senior conclusions -->
+      <section id="conclusiones">
+        <div class="kicker"><span class="dot"></span>Lectura profesional</div>
+        <h2>7) Qué concluye un senior red team de un vistazo</h2>
+
+        <div class="grid">
+          <div class="col-7">
+            <div class="callout">
+              <div class="title">
+                <span class="icon" aria-hidden="true">🧠</span>
+                Conclusiones típicas (y por qué)
+              </div>
+              <ul>
+                <li><strong>Es un escenario offline</strong>: por el tipo de verificación y la naturaleza de la salida.</li>
+                <li><strong>Hay aceleración GPU real</strong>: se detectan varias GPUs y se muestran velocidades por dispositivo.</li>
+                <li><strong>Hay métricas operativas</strong> para justificar un informe: rendimiento, estabilidad térmica, progreso, cobertura.</li>
+                <li>
+                  Si el “cracked” ocurre rápido, suele evidenciar:
+                  <ul>
+                    <li>contraseña débil/patrón predecible, o</li>
+                    <li>set de candidatos muy dirigido (reducción del espacio real).</li>
+                  </ul>
+                </li>
+              </ul>
+              <p class="muted" style="margin:10px 0 0">
+                En un dossier, lo serio es cuantificar el riesgo bajo supuestos: “recursos” + “tiempo” + “modelo de atacante”.
+              </p>
+            </div>
+          </div>
+
+          <div class="col-5">
+            <div class="callout">
+              <div class="title">
+                <span class="icon" aria-hidden="true">📝</span>
+                Redacción estilo informe (plantilla)
+              </div>
+              <div class="formula">“La credencial/PSK presenta vulnerabilidad frente a ataques offline
+con hardware de consumo (GPU). Bajo supuestos realistas de atacante, el tiempo
+estimado de recuperación es bajo/medio/alto. Se recomienda elevar la resistencia
+mediante passphrases largas, mecanismos modernos (p. ej. WPA3 cuando aplique),
+y controles complementarios (MFA/rate limits en escenarios online).”</div>
+              <p class="muted" style="margin:10px 0 0">
+                Esta forma de escribir sube nota porque es técnica, ética y orientada a mitigación.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION: Common mistakes -->
+      <section>
+        <div class="kicker"><span class="dot"></span>Madurez técnica</div>
+        <h2>8) Errores comunes (y cómo piensa alguien con experiencia)</h2>
+
+        <div class="grid">
+          <div class="col-6">
+            <div class="callout">
+              <div class="title"><span class="icon" aria-hidden="true">❌</span>Error 1: “Tengo GPU → caerá”</div>
+              <p class="muted" style="margin:0">
+                No. Si la contraseña es larga/aleatoria o el KDF es duro, puede no caer en un tiempo razonable.
+              </p>
+            </div>
+
+            <div style="height:12px"></div>
+
+            <div class="callout">
+              <div class="title"><span class="icon" aria-hidden="true">❌</span>Error 2: confundir online con offline</div>
+              <p class="muted" style="margin:0">
+                En online te frena el sistema (MFA, rate-limit, lockout). La GPU rara vez cambia el resultado.
+              </p>
+            </div>
+          </div>
+
+          <div class="col-6">
+            <div class="callout">
+              <div class="title"><span class="icon" aria-hidden="true">❌</span>Error 3: ignorar el “coste por intento”</div>
+              <p class="muted" style="margin:0">
+                Un hash simple es barato. Un KDF moderno bien parametrizado es caro. La defensa juega aquí.
+              </p>
+            </div>
+
+            <div style="height:12px"></div>
+
+            <div class="callout">
+              <div class="title"><span class="icon" aria-hidden="true">❌</span>Error 4: creer que “ver la GPU” es “ayuda”</div>
+              <p class="muted" style="margin:0">
+                Lo útil es estimar intentos/segundo y estabilidad (temperaturas/clocks), no el “nombre” de la GPU.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION: Defense -->
+      <section id="defensa">
+        <div class="kicker"><span class="dot"></span>Mitigación y controles</div>
+        <h2>9) Recomendaciones defensivas (derivadas del modelo)</h2>
+
+        <div class="grid">
+          <div class="col-6">
+            <div class="callout">
+              <div class="title"><span class="icon" aria-hidden="true">🛡️</span>Para Wi-Fi</div>
+              <ul>
+                <li><strong>WPA3-SAE</strong> cuando sea posible (mejora resistencia en escenarios offline).</li>
+                <li><strong>Desactivar WPS</strong> si no es imprescindible.</li>
+                <li>
+                  Usar <strong>passphrase larga</strong> (frase de 4–5 palabras),
+                  evitando frases famosas, patrones repetidos o “nombre+año”.
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="col-6">
+            <div class="callout">
+              <div class="title"><span class="icon" aria-hidden="true">🔐</span>Para contraseñas en sistemas</div>
+              <ul>
+                <li>Guardar contraseñas con <strong>Argon2id</strong> (preferible) o KDF robusto equivalente.</li>
+                <li>Usar <strong>salt único</strong> por usuario/credencial.</li>
+                <li>Si procede, aplicar <strong>pepper</strong> (secreto adicional del servidor).</li>
+                <li><strong>MFA</strong> en accesos críticos (especialmente para frenar ataques online y reutilización).</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="col-12">
+            <div class="callout">
+              <div class="title"><span class="icon" aria-hidden="true">✅</span>Consejo práctico para usuarios (realista)</div>
+              <div class="two-col">
+                <ul>
+                  <li><strong>Longitud gana</strong>: 16+ caracteres o passphrases largas.</li>
+                  <li>Evitar “<strong>2025</strong> al final”, “<strong>@</strong> por a”, o patrones previsibles.</li>
+                  <li>No reutilizar contraseñas (gestor de contraseñas).</li>
+                  <li>Donde se pueda, habilitar MFA.</li>
+                </ul>
+                <ul>
+                  <li>Medir riesgo como: <strong>qué obtiene un atacante</strong> (hash/artefacto) + <strong>recursos</strong> + <strong>tiempo</strong>.</li>
+                  <li>Si el artefacto es offline, asumir el peor caso: el atacante puede intentar sin alertas.</li>
+                  <li>Un dossier excelente traduce eso a <strong>impacto y controles</strong>.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION: lab learning -->
+      <section id="lab">
+        <div class="kicker"><span class="dot"></span>Aprendizaje ético</div>
+        <h2>10) Cómo aprender “bien” en un laboratorio legítimo (sin convertirlo en guía de ataque)</h2>
+
+        <div class="callout">
+          <div class="title"><span class="icon" aria-hidden="true">🏗️</span>Enfoque recomendado para un dossier</div>
+          <p class="muted" style="margin:0 0 10px">
+            La forma correcta (y evaluable) de demostrar dominio sin cruzar límites es:
+          </p>
+          <ul>
+            <li>Trabajar con <strong>hashes de prueba</strong> o entornos diseñados para formación (CTF/labs autorizados).</li>
+            <li>Comparar <strong>cómo cambia el rendimiento</strong> según el tipo de verificador (rápido vs KDF lento vs memory-hard).</li>
+            <li>Interpretar métricas de <strong>temperatura</strong>, <strong>clocks</strong> y <strong>utilización</strong> como parte del análisis.</li>
+            <li>Redactar conclusiones basadas en <strong>presupuesto de tiempo</strong> y “modelo de atacante realista”.</li>
+          </ul>
+          <p class="muted" style="margin:10px 0 0">
+            Resultado: tu dossier se centra en <b>comprensión profunda</b>, <b>criterio profesional</b> y <b>defensa</b> — justo lo que suele subir nota.
+          </p>
+        </div>
+
+        <div style="height:12px"></div>
+
+        <div class="callout">
+          <div class="title"><span class="icon" aria-hidden="true">📌</span>Checklist final (para entregar con nota alta)</div>
+          <div class="grid">
+            <div class="col-6">
+              <ul>
+                <li><strong>Define el escenario</strong>: online vs offline.</li>
+                <li><strong>Explica el verificador</strong>: hash/KDF/artefacto (conceptualmente).</li>
+                <li><strong>Justifica la GPU</strong>: paralelismo y throughput.</li>
+                <li><strong>Incluye métricas</strong>: intentos/seg, temperatura, estabilidad.</li>
+              </ul>
+            </div>
+            <div class="col-6">
+              <ul>
+                <li><strong>Traduce a riesgo</strong>: tiempo estimado vs presupuesto realista.</li>
+                <li><strong>Mitigaciones claras</strong>: WPA3, passphrases, KDF robusto, MFA.</li>
+                <li><strong>Ética y permisos</strong>: deja constancia explícita.</li>
+                <li><strong>Conclusión ejecutiva</strong>: impacto y recomendación.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <p>
+          Documento preparado para dossier académico/profesional. Enfoque: comprensión, riesgo y mitigación.
+                     <p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+
+          <br />
+          <span class="muted">Tip: si lo deseas impreso, usa “Imprimir” del navegador; este HTML incluye estilo para impresión.</span>
+        </p>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

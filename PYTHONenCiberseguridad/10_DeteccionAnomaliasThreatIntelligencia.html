@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Detección de Comportamientos Anómalos e Inteligencia de Amenazas</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; margin: 40px; background-color: #fefefe; color: #1c1c1c; line-height: 1.75; }
+    h1, h2, h3 { color: #003153; }
+    code { background: #f4f4f4; padding: 2px 6px; border-radius: 4px; font-family: monospace; }
+    pre { background: #f4f4f4; padding: 12px; border-left: 4px solid #ef6c00; overflow-x: auto; border-radius: 5px; }
+    .highlight { background-color: #fff3e0; border-left: 5px solid #ef6c00; padding: 15px; border-radius: 5px; margin-top: 20px; }
+    section { margin-bottom: 50px; }
+  </style>
+</head>
+<body>
+  <h1>Detección de Comportamientos Anómalos e Inteligencia de Amenazas</h1>
+  <p>En ciberseguridad, detectar actividad anómala y usar fuentes de inteligencia de amenazas son estrategias clave para anticipar ataques y responder eficazmente. Python es una herramienta poderosa para automatizar y potenciar estas técnicas.</p>
+
+  <section>
+    <h2>1. ¿Qué es un comportamiento anómalo?</h2>
+    <p>Es cualquier actividad que se desvía del patrón habitual de uso: accesos inusuales, tráfico fuera de horario, cambios repentinos en privilegios, etc.</p>
+    <div class="highlight">
+      🔍 Ejemplo: Un usuario de oficina inicia sesión desde una IP extranjera a las 3 AM.
+    </div>
+  </section>
+
+  <section>
+    <h2>2. Detección básica de anomalías en accesos</h2>
+    <pre><code>usuarios = {
+  "ana": ["08:30", "09:00", "13:15"],
+  "marc": ["23:58"]
+}
+
+for usuario, horas in usuarios.items():
+    for h in horas:
+        hora = int(h.split(":")[0])
+        if hora < 6 or hora > 21:
+            print(f"⚠️ Acceso anómalo detectado: {usuario} a las {h}")</code></pre>
+    <div class="highlight">⏰ Ideal para controles de turnos, VPN o acceso remoto.</div>
+  </section>
+
+  <section>
+    <h2>3. Detección de actividad inusual en volumen</h2>
+    <p>Si un usuario ejecuta 500 comandos cuando normalmente ejecuta 20 al día:</p>
+    <pre><code>actividad = {"ana": 22, "marc": 480, "laura": 28}
+
+for user, total in actividad.items():
+    if total > 100:
+        print(f"🚨 Anomalía de volumen: {user} ejecutó {total} acciones")</code></pre>
+    <div class="highlight">📈 También útil para carga anormal en servicios o endpoints.</div>
+  </section>
+
+  <section>
+    <h2>4. Detección de anomalías con listas blancas</h2>
+    <pre><code>ips_permitidas = ["192.168.1.10", "192.168.1.11"]
+logs = ["192.168.1.10", "10.0.0.2", "192.168.1.11", "8.8.8.8"]
+
+for ip in logs:
+    if ip not in ips_permitidas:
+        print(f"🔍 IP no autorizada detectada: {ip}")</code></pre>
+  </section>
+
+  <section>
+    <h2>5. Introducción a la inteligencia de amenazas (Threat Intelligence)</h2>
+    <p>Son fuentes externas que nos informan sobre dominios, IPs, hashes o URLs maliciosas. Ejemplos: VirusTotal, AbuseIPDB, AlienVault OTX.</p>
+
+    <h3>✅ Consulta de IPs sospechosas contra una lista negra:</h3>
+    <pre><code>blacklist = ["185.122.59.3", "45.67.89.12"]
+trafico = ["192.168.0.1", "185.122.59.3", "8.8.8.8"]
+
+for ip in trafico:
+    if ip in blacklist:
+        print(f"🚫 IP maliciosa detectada: {ip}")</code></pre>
+  </section>
+
+  <section>
+    <h2>6. Integración con APIs de inteligencia</h2>
+    <pre><code>import requests
+ip = "8.8.8.8"
+url = f"https://api.abuseipdb.com/api/v2/check?ipAddress={ip}"
+headers = {
+  "Key": "TU_API_KEY",
+  "Accept": "application/json"
+}
+response = requests.get(url, headers=headers)
+data = response.json()
+if data['data']['abuseConfidenceScore'] > 70:
+    print("⚠️ IP altamente maliciosa detectada")</code></pre>
+    <div class="highlight">🌐 Automatiza respuestas ante amenazas activas.</div>
+  </section>
+
+  <section>
+    <h2>7. Conclusión</h2>
+    <p>Detectar anomalías y usar inteligencia de amenazas son pilares para una defensa proactiva. Python permite escalar estas técnicas a nivel profesional, tanto para auditorías como para respuesta a incidentes.</p>
+  </section>
+   <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+</body>
+</html>

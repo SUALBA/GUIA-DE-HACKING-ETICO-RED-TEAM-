@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>WPA2, PMKID y Handshake — Guía de auditoría (enfoque educativo)</title>
+  <style>
+    :root{
+      --bg:#0b1020; --card:#111a33; --muted:#9fb0d1; --text:#e7ecff;
+      --accent:#7aa2ff; --ok:#3ddc97; --warn:#ffcc66; --bad:#ff6b6b; --line:#223055;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono","Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:var(--sans); background:radial-gradient(1200px 700px at 10% 10%, #12214a 0%, var(--bg) 60%);
+      color:var(--text); line-height:1.55;
+    }
+    header{
+      padding:44px 18px 18px; max-width:1050px; margin:0 auto;
+    }
+    .badge{
+      display:inline-flex; gap:10px; align-items:center;
+      padding:8px 12px; border:1px solid var(--line); border-radius:999px;
+      background:rgba(17,26,51,.55); color:var(--muted); font-size:13px;
+    }
+    h1{margin:14px 0 6px; font-size:34px; letter-spacing:.2px}
+    p.lead{margin:10px 0 0; color:var(--muted); max-width:72ch}
+    main{max-width:1050px; margin:0 auto; padding:18px}
+    .grid{display:grid; gap:14px; grid-template-columns:1fr}
+    @media (min-width: 980px){ .grid{ grid-template-columns: 1.1fr .9fr; } }
+    .card{
+      background:rgba(17,26,51,.68);
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:18px;
+      box-shadow:0 12px 40px rgba(0,0,0,.25);
+    }
+    h2{margin:0 0 10px; font-size:20px}
+    h3{margin:16px 0 8px; font-size:16px; color:#d8e2ff}
+    ul{margin:8px 0 0 18px}
+    li{margin:6px 0; color:#d4ddff}
+    .callout{
+      border-left:4px solid var(--accent);
+      background:rgba(122,162,255,.10);
+      padding:12px 14px;
+      border-radius:12px;
+      color:#dfe8ff;
+    }
+    .callout strong{color:#ffffff}
+    .pill{
+      display:inline-block; padding:2px 10px; border-radius:999px;
+      border:1px solid var(--line); font-size:12px; color:var(--muted);
+      margin-right:6px; margin-top:6px;
+    }
+    .kpi{
+      display:flex; gap:10px; flex-wrap:wrap; margin-top:10px
+    }
+    code, pre{font-family:var(--mono)}
+    pre{
+      background:rgba(9,13,28,.75);
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:12px;
+      overflow:auto;
+      color:#dbe6ff;
+      margin:10px 0 0;
+      white-space:pre-wrap;
+    }
+    .hr{height:1px; background:linear-gradient(90deg, transparent, var(--line), transparent); margin:14px 0}
+    details{
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:10px 12px;
+      background:rgba(9,13,28,.30);
+      margin-top:10px;
+    }
+    summary{cursor:pointer; color:#dfe8ff; font-weight:600}
+    .tag-ok{color:var(--ok)}
+    .tag-warn{color:var(--warn)}
+    .tag-bad{color:var(--bad)}
+    footer{
+      max-width:1050px; margin:0 auto; padding:18px 18px 40px; color:var(--muted); font-size:13px;
+    }
+    a{color:var(--accent); text-decoration:none}
+    a:hover{text-decoration:underline}
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="badge">🛡️ Guía educativa · WPA2 · PMKID · Handshake · </div>
+    <h1>WPA2, PMKID y Handshake</h1>
+    <p class="lead">
+      Documento de estudio para explicar <strong>qué harías</strong> en un laboratorio autorizado (como un examen),
+      entendiendo la teoría y cómo justificar resultados. <strong>No incluye comandos</strong> ni instrucciones operativas
+      de intrusión reutilizables.
+    </p>
+  </header>
+
+  <main class="grid">
+    <!-- Columna izquierda -->
+    <section class="card">
+      <h2>1) Contexto, permiso y objetivo</h2>
+      <div class="callout">
+        <strong>Regla de oro:</strong> solo se prueba una red si existe <em>permiso explícito</em> y un alcance definido
+        (laboratorio del profesor, red propia, entorno controlado).
+      </div>
+
+      <div class="kpi">
+        <span class="pill">✅ Entorno autorizado</span>
+        <span class="pill">✅ Alcance definido</span>
+        <span class="pill">✅ Evidencias documentadas</span>
+        <span class="pill">✅ Recomendaciones defensivas</span>
+      </div>
+
+      <div class="hr"></div>
+
+      <h2>2) Conceptos rápidos (lo que te preguntarán)</h2>
+      <h3>Campos típicos al “ver” redes</h3>
+      <ul>
+        <li><strong>ESSID</strong>: nombre visible de la red (puede repetirse en varios AP).</li>
+        <li><strong>BSSID</strong>: MAC del punto de acceso (identifica el AP real).</li>
+        <li><strong>CH</strong>: canal en el que emite el AP.</li>
+        <li><strong>ENCR</strong>: cifrado (WPA, WPA2, WPA3; PSK vs Enterprise).</li>
+        <li><strong>WPS</strong>: si está habilitado (riesgo adicional; idealmente OFF).</li>
+        <li><strong>PWR</strong>: potencia/“señal” (no es una medida absoluta, pero orienta).</li>
+        <li><strong>CLIENT</strong>: estaciones asociadas (móviles/PCs conectados al AP).</li>
+      </ul>
+
+      <h3>Modelo mental correcto</h3>
+      <ul>
+        <li><strong>WPA2-PSK</strong>: la seguridad depende muchísimo de la <strong>calidad de la contraseña</strong>.</li>
+        <li>Lo habitual en auditoría es obtener “material criptográfico” (handshake o PMKID) y luego hacer una
+            <strong>verificación offline</strong> de contraseñas en entorno controlado.</li>
+        <li>No existe “magia”: si la contraseña es fuerte, el coste/tiempo crece de forma brutal.</li>
+      </ul>
+
+      <div class="hr"></div>
+
+      <h2>3) ¿Qué es el Handshake (4-way) en WPA2?</h2>
+      <p>
+        Cuando un cliente se conecta a una red WPA2, se produce un intercambio de mensajes (4-way handshake)
+        para derivar claves de sesión (p. ej. PTK) a partir de la clave maestra (PMK).
+      </p>
+      <ul>
+        <li>El handshake es una <strong>evidencia</strong> de autenticación.</li>
+        <li>Capturarlo permite <strong>comprobar contraseñas offline</strong> (no “descifra” por sí mismo).</li>
+        <li>Normalmente depende de que un cliente <strong>se conecte/reconecte</strong> al AP.</li>
+      </ul>
+
+      <h2>4) ¿Qué es PMKID?</h2>
+      <p>
+        <strong>PMKID</strong> (Pairwise Master Key Identifier) es un identificador asociado a la <strong>PMK</strong>.
+        Se usa en mecanismos como <em>PMK caching</em> (para reconexiones/roaming más rápidos).
+      </p>
+      <ul>
+        <li>En ciertos AP y configuraciones, puede obtenerse durante la asociación.</li>
+        <li>Si se captura, en algunos casos también permite <strong>verificación offline</strong> de contraseñas
+            (especialmente en <strong>WPA2-PSK</strong>).</li>
+        <li><strong>Limitación clave:</strong> PMKID <em>no es</em> la contraseña. Solo sirve como material para
+            intentar validarla offline.</li>
+      </ul>
+
+      <details>
+        <summary>¿Por qué aparece “Waiting for PMKID” en herramientas de auditoría?</summary>
+        <p style="color:var(--muted); margin:8px 0 0;">
+          Porque están intentando recibir ese identificador del AP durante el flujo de asociación. Si el AP no lo expone,
+          está parcheado, o el modo no aplica, puede no aparecer nunca. Eso también es un resultado válido para explicar.
+        </p>
+      </details>
+
+      <div class="hr"></div>
+
+      <h2>5) Ataque “offline” vs “online” (explicación segura)</h2>
+      <ul>
+        <li><strong>Offline</strong>: con handshake/PMKID, se prueban contraseñas en un entorno de análisis (sin “martillear” el AP).
+            Ventaja: menos ruido en la red; desventaja: depende de la fortaleza de la clave.</li>
+        <li><strong>Online</strong>: intenta interactuar con el AP continuamente. Suele ser más detectable y limitado.</li>
+      </ul>
+
+      <div class="callout" style="margin-top:12px;">
+        <strong>Idea clave para clase:</strong> tanto handshake como PMKID son “pruebas” para validar una contraseña
+        <em>offline</em>. Si la contraseña es fuerte, demostrarás “no vulnerable” de manera razonada.
+      </div>
+    </section>
+
+    <!-- Columna derecha -->
+    <aside class="card">
+      <h2>6) Guion de actuación en el laboratorio (sin comandos)</h2>
+      <p style="color:var(--muted); margin-top:0;">
+        Úsalo para explicar “qué haría yo” cuando te toque exponer.
+      </p>
+
+      <h3>A) Preparación (antes de tocar nada)</h3>
+      <ul>
+        <li>Confirmo <strong>permiso</strong> y <strong>alcance</strong> (qué red, qué objetivo, qué evidencias pide).</li>
+        <li>Identifico si el objetivo es <strong>WPA2-PSK</strong> o <strong>Enterprise</strong> (cambia todo).</li>
+        <li>Reviso si hay <strong>WPS</strong> habilitado (riesgo adicional a WPA2-PSK).</li>
+      </ul>
+
+      <h3>B) Observación y selección del AP correcto</h3>
+      <ul>
+        <li>Me fijo más en <strong>BSSID</strong> + canal que en el ESSID (un ESSID puede repetirse).</li>
+        <li>Valoro señal (PWR) y estabilidad para obtener evidencia limpia.</li>
+        <li>Si hay varios AP (mesh/repetidores), elijo el que tenga mejor señal y sea coherente con el laboratorio.</li>
+      </ul>
+
+      <h3>C) Hipótesis de vector (qué estoy intentando demostrar)</h3>
+      <ul>
+        <li>Si el AP permite obtener <strong>PMKID</strong>, intentaré documentar esa evidencia.</li>
+        <li>Si no aparece PMKID, mi alternativa conceptual es el <strong>handshake</strong> (depende de reconexión de clientes).</li>
+        <li>En ambos casos, el objetivo de auditoría es evaluar <strong>robustez de la passphrase</strong> (WPA2-PSK).</li>
+      </ul>
+
+      <h3>D) Interpretación de resultados (lo que dirás)</h3>
+      <ul>
+        <li class="tag-ok"><strong>Si obtengo material (handshake/PMKID):</strong> explico que permite verificación offline de contraseñas.</li>
+        <li class="tag-warn"><strong>Si NO obtengo PMKID:</strong> explico causas probables (AP no vulnerable/firmware/modo WPA3/mixed, etc.).</li>
+        <li class="tag-warn"><strong>Si NO hay handshake:</strong> explico que depende del ciclo de conexión de un cliente y del entorno.</li>
+        <li class="tag-ok"><strong>Si la contraseña es fuerte:</strong> concluyo “no vulnerable en la práctica” por coste/tiempo.</li>
+      </ul>
+
+      <div class="hr"></div>
+
+      <h2>7) Cómo desmontar “clickbait” en 20 segundos</h2>
+      <ul>
+        <li>“PMKID no es la clave; es material para verificarla offline.”</li>
+        <li>“Solo aplica en ciertos escenarios y AP.”</li>
+        <li>“Si la contraseña es robusta, no hay atajo.”</li>
+        <li>“Además, necesitas proximidad física: no es ‘hack remoto de miles de redes’.”</li>
+      </ul>
+
+      <details>
+        <summary>Plantilla rápida para tu explicación oral (lista para memorizar)</summary>
+        <pre>
+1) Alcance y permiso: laboratorio autorizado.
+2) Identifico red: BSSID, canal, cifrado, WPS, clientes.
+3) Explico WPA2-PSK: la clave manda.
+4) Explico evidencias:
+   - Handshake: requiere conexión/reconexión de cliente.
+   - PMKID: puede aparecer en asociación según AP/config.
+5) Explico que ambas habilitan verificación offline (no acceso automático).
+6) Concluyo vulnerabilidad:
+   - Si clave débil: riesgo alto.
+   - Si clave fuerte: riesgo bajo por inviabilidad práctica.
+7) Recomiendo defensas: WPA3, WPS OFF, firmware, passphrase fuerte.
+        </pre>
+      </details>
+
+      <div class="hr"></div>
+
+      <h2>8) Mini-informe </h2>
+      <pre>
+Título: Auditoría Wi-Fi (laboratorio autorizado) — WPA2, Handshake/PMKID
+
+1. Alcance y autorización
+   - Propietario del entorno, fecha, objetivo.
+
+2. Reconocimiento (sin datos personales)
+   - ESSID, BSSID, canal, cifrado, WPS (sí/no), observaciones.
+
+3. Evidencia buscada (conceptual)
+   - Handshake y/o PMKID como material para verificación offline.
+
+4. Resultado
+   - Se obtuvo / No se obtuvo (y por qué podría ocurrir).
+
+5. Evaluación del riesgo (WPA2-PSK)
+   - Dependencia de la fortaleza de la contraseña.
+
+6. Recomendaciones defensivas
+   - WPA3-SAE, WPS OFF, firmware actualizado, passphrase fuerte.
+      </pre>
+
+      <div class="callout" style="margin-top:12px;">
+        <strong>Consejo para examen:</strong> incluso si no “consigues entrar”, un razonamiento técnico sólido + informe
+        bien estructurado puede puntuar muy alto.
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    <div class="hr"></div>
+    <p>
+      Este documento está pensado para <strong>formación y defensa</strong> en un laboratorio autorizado.
+      No contiene instrucciones operativas ni comandos para intrusión.
+                 <p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+
+      
+    </p>
+  </footer>
+</body>
+</html>

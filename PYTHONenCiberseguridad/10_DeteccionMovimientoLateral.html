@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Detección de Movimiento Lateral en Ciberseguridad con Python</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; margin: 40px; background-color: #fefefe; color: #1c1c1c; line-height: 1.75; }
+    h1, h2, h3 { color: #003153; }
+    code { background: #f4f4f4; padding: 2px 6px; border-radius: 4px; font-family: monospace; }
+    pre { background: #f4f4f4; padding: 12px; border-left: 4px solid #1976d2; overflow-x: auto; border-radius: 5px; }
+    .highlight { background-color: #e3f2fd; border-left: 5px solid #1976d2; padding: 15px; border-radius: 5px; margin-top: 20px; }
+    section { margin-bottom: 50px; }
+  </style>
+</head>
+<body>
+  <h1>Detección de Movimiento Lateral en Ciberseguridad con Python</h1>
+  <p>El movimiento lateral es una técnica común utilizada por atacantes para desplazarse dentro de una red tras haber comprometido un punto inicial. Detectarlo tempranamente es clave para evitar la escalada de privilegios o la exfiltración de datos.</p>
+
+  <section>
+    <h2>1. ¿Qué es el movimiento lateral?</h2>
+    <p>Es el proceso mediante el cual un atacante se desplaza de un equipo a otro dentro de una red, normalmente mediante credenciales válidas, explotación de vulnerabilidades o acceso a recursos compartidos.</p>
+    <div class="highlight">
+      💡 Ejemplo típico: un atacante compromete un usuario de bajo nivel y usa ese acceso para conectarse a servidores más sensibles mediante RDP, SMB, WMI, etc.
+    </div>
+  </section>
+
+  <section>
+    <h2>2. Indicadores comunes de movimiento lateral</h2>
+    <ul>
+      <li>Conexiones inusuales entre endpoints internos</li>
+      <li>Accesos simultáneos desde múltiples IPs a una cuenta</li>
+      <li>Uso de herramientas como PsExec, WMI, RDP, SMB</li>
+      <li>Exploración de recursos compartidos o ejecución remota</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>3. Detección de múltiples conexiones de un mismo usuario</h2>
+    <pre><code>accesos = [
+  ("usuario1", "192.168.1.10"),
+  ("usuario1", "192.168.1.11"),
+  ("usuario1", "192.168.1.12"),
+  ("usuario2", "192.168.1.10")
+]
+
+usuarios_vistos = {}
+
+for usuario, ip in accesos:
+    if usuario not in usuarios_vistos:
+        usuarios_vistos[usuario] = set()
+    usuarios_vistos[usuario].add(ip)
+
+for usuario, ips in usuarios_vistos.items():
+    if len(ips) > 2:
+        print(f"⚠️ Movimiento lateral sospechoso por {usuario}: {ips}")</code></pre>
+  </section>
+
+  <section>
+    <h2>4. Detección de ejecución remota (eventos PsExec o WMI)</h2>
+    <pre><code>logs = [
+  "WMIExec used by user1 on 192.168.1.15",
+  "PsExec from 192.168.1.20 to 192.168.1.15",
+  "RDP session from 192.168.1.14 to 192.168.1.18"
+]
+
+for linea in logs:
+    if any(keyword in linea for keyword in ["WMI", "PsExec", "RDP"]):
+        print(f"🚨 Posible movimiento lateral detectado: {linea}")</code></pre>
+    <div class="highlight">
+      🛡️ Se puede ampliar para analizar logs reales del sistema o de un SIEM.
+    </div>
+  </section>
+
+  <section>
+    <h2>5. Monitorización de recursos compartidos</h2>
+    <p>Detectar conexiones sospechosas a carpetas compartidas:</p>
+    <pre><code>compartidos = [
+  ("192.168.1.50", "/HR_Salaries"),
+  ("192.168.1.51", "/Finanzas"),
+  ("192.168.1.20", "/Admin")
+]
+
+for ip, recurso in compartidos:
+    if recurso in ["/HR_Salaries", "/Admin"]:
+        print(f"🔍 Acceso delicado a recurso: {recurso} desde {ip}")</code></pre>
+  </section>
+
+  <section>
+    <h2>6. Integración con SIEM o alertas por Syslog</h2>
+    <p>Se pueden generar alertas y enviarlas a un SIEM, como se explicó en otros temas:</p>
+    <pre><code>import socket
+mensaje = "ALERTA: movimiento lateral con PsExec detectado en 192.168.1.15"
+s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+s.sendto(mensaje.encode(), ("192.168.1.100", 514))</code></pre>
+  </section>
+
+  <section>
+    <h2>7. Conclusión</h2>
+    <p>El movimiento lateral es una fase crítica en la cadena de ataque. Python puede usarse para automatizar la detección de patrones sospechosos y alertar de forma temprana al equipo de seguridad.</p>
+  </section>
+   <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+</body>
+</html>

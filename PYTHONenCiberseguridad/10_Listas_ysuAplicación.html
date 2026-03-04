@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Tema 10: Listas en Python y su Aplicación en Ciberseguridad</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; margin: 40px; background-color: #f9f9f9; color: #1c1c1c; line-height: 1.8; }
+    h1, h2, h3 { color: #003153; }
+    code { background: #f4f4f4; padding: 2px 5px; border-radius: 4px; font-family: monospace; }
+    pre { background: #f4f4f4; padding: 10px; border-left: 4px solid #0077b6; overflow-x: auto; border-radius: 5px; }
+    .cybersec { background-color: #e0f7fa; padding: 15px; border-left: 5px solid #0288d1; margin-top: 20px; border-radius: 4px; }
+    section { margin-bottom: 40px; }
+  </style>
+</head>
+<body>
+  <h1>Tema 10: Listas en Python y su Aplicación en Ciberseguridad</h1>
+
+  <section>
+    <h2>1. ¿Qué es una lista?</h2>
+    <p>Una lista es una estructura de datos que almacena varios elementos en una sola variable. Es ordenada, modificable y puede contener distintos tipos de datos.</p>
+    <pre><code>puertos = [22, 80, 443, 3306]</code></pre>
+  </section>
+
+  <section>
+    <h2>2. Operaciones básicas con listas</h2>
+    <ul>
+      <li>Acceso: <code>puertos[0]</code></li>
+      <li>Modificación: <code>puertos[1] = 8080</code></li>
+      <li>Agregar: <code>puertos.append(21)</code></li>
+      <li>Eliminar: <code>puertos.remove(443)</code></li>
+      <li>Longitud: <code>len(puertos)</code></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>3. Recorrer listas</h2>
+    <pre><code>for puerto in puertos:
+    print(f"Analizando puerto {puerto}")</code></pre>
+  </section>
+
+  <section>
+    <h2>4. Listas en análisis de logs y tráfico</h2>
+    <div class="cybersec">
+      <h3>🔍 Ejemplo: detección de intentos por puertos vulnerables</h3>
+      <pre><code>puertos_sospechosos = [21, 23, 25, 3389]
+tráfico = [22, 80, 21, 443, 3389]
+
+for p in tráfico:
+    if p in puertos_sospechosos:
+        print(f"⚠️ Alerta: puerto peligroso detectado: {p}")</code></pre>
+    </div>
+  </section>
+
+  <section>
+    <h2>5. Métodos útiles</h2>
+    <ul>
+      <li><code>.append(x)</code>: añade al final</li>
+      <li><code>.insert(i, x)</code>: inserta en una posición</li>
+      <li><code>.remove(x)</code>: elimina la primera ocurrencia</li>
+      <li><code>.pop()</code>: elimina el último</li>
+      <li><code>.sort()</code>: ordena</li>
+      <li><code>.reverse()</code>: invierte el orden</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>6. Ejemplo aplicado a listas negras</h2>
+    <pre><code>ips_bloqueadas = ["192.168.1.100", "10.0.0.4"]
+ip = "10.0.0.4"
+if ip in ips_bloqueadas:
+    print("Bloquear conexión")</code></pre>
+  </section>
+
+  <section>
+    <h2>7. Buenas prácticas</h2>
+    <ul>
+      <li>Inicializar listas vacías como <code>[]</code> o <code>list()</code></li>
+      <li>No modificar una lista mientras la recorres (usar copia)</li>
+      <li>Validar que un elemento esté presente antes de eliminarlo</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>8. Conclusión</h2>
+    <p>Las listas son fundamentales para almacenar, filtrar y gestionar datos dinámicos. En ciberseguridad permiten construir filtros, listas negras, análisis de logs y más.</p>
+  </section>
+   <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+
+</body>
+</html>

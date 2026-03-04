@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Permisos en Linux: Lectura, Escritura y Ejecución</title>
+
+<style>
+body {
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    background-color: #0f172a;
+    color: #e2e8f0;
+    line-height: 1.6;
+    margin: 0;
+    padding: 0;
+}
+
+.container {
+    max-width: 1000px;
+    margin: auto;
+    padding: 40px 20px;
+}
+
+h1, h2, h3 {
+    color: #38bdf8;
+}
+
+code {
+    background-color: #1e293b;
+    padding: 4px 8px;
+    border-radius: 6px;
+    color: #facc15;
+}
+
+pre {
+    background-color: #1e293b;
+    padding: 15px;
+    border-radius: 8px;
+    overflow-x: auto;
+    color: #f8fafc;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+table th, table td {
+    border: 1px solid #334155;
+    padding: 10px;
+    text-align: center;
+}
+
+table th {
+    background-color: #1e293b;
+}
+
+.highlight {
+    background-color: #1e293b;
+    padding: 15px;
+    border-left: 5px solid #38bdf8;
+    margin: 20px 0;
+}
+
+.footer {
+    margin-top: 40px;
+    font-size: 0.9em;
+    color: #94a3b8;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Permisos en Linux: Lectura, Escritura y Ejecución</h1>
+
+<p>
+En sistemas Linux, el modelo de permisos es uno de los pilares fundamentales de la seguridad.
+Comprender cómo funcionan los permisos <strong>r (read)</strong>, <strong>w (write)</strong> y 
+<strong>x (execute)</strong> es imprescindible en entornos profesionales y especialmente en ciberseguridad.
+</p>
+
+<hr>
+
+<h2>1. Modelo de Propiedad</h2>
+
+<p>Cada archivo o directorio en Linux tiene tres niveles de acceso:</p>
+
+<ul>
+<li><strong>User (u)</strong> → Propietario del archivo</li>
+<li><strong>Group (g)</strong> → Grupo asociado</li>
+<li><strong>Others (o)</strong> → Resto de usuarios del sistema</li>
+</ul>
+
+<p>Podemos visualizarlo con:</p>
+
+<pre><code>ls -l archivo.sh</code></pre>
+
+Ejemplo de salida:
+
+<pre><code>-rwxr-xr-- 1 kali kali 120 feb 16 archivo.sh</code></pre>
+
+---
+
+<h2>2. Interpretación de Permisos</h2>
+
+<p>Desglose:</p>
+
+<pre><code>rwx   r-x   r--
+│     │     │
+U     G     O
+</code></pre>
+
+<table>
+<tr>
+<th>Permiso</th>
+<th>Valor Numérico</th>
+<th>Significado</th>
+</tr>
+<tr>
+<td>r</td>
+<td>4</td>
+<td>Read (Lectura)</td>
+</tr>
+<tr>
+<td>w</td>
+<td>2</td>
+<td>Write (Escritura)</td>
+</tr>
+<tr>
+<td>x</td>
+<td>1</td>
+<td>Execute (Ejecución)</td>
+</tr>
+</table>
+
+---
+
+<h2>3. Sistema Octal (Numérico)</h2>
+
+<p>
+Linux permite representar los permisos usando notación octal.
+Cada grupo (U,G,O) es la suma de sus permisos.
+</p>
+
+<div class="highlight">
+7 = 4 + 2 + 1 → rwx<br>
+6 = 4 + 2 → rw-<br>
+5 = 4 + 1 → r-x<br>
+4 = 4 → r--<br>
+</div>
+
+Ejemplo profesional:
+
+<pre><code>chmod 774 archivo.sh</code></pre>
+
+Significa:
+
+<ul>
+<li><strong>7</strong> → Usuario: rwx</li>
+<li><strong>7</strong> → Grupo: rwx</li>
+<li><strong>4</strong> → Otros: r--</li>
+</ul>
+
+Visualmente:
+
+<pre><code>-rwxrwxr--</code></pre>
+
+---
+
+<h2>4. Uso de chmod</h2>
+
+<h3>Modo simbólico</h3>
+
+<pre><code>chmod u+x archivo.sh
+chmod g-w archivo.sh
+chmod o+r archivo.sh
+chmod a+x archivo.sh</code></pre>
+
+<h3>Modo numérico</h3>
+
+<pre><code>chmod 755 archivo.sh
+chmod 700 archivo.sh
+chmod 644 archivo.txt</code></pre>
+
+---
+
+<h2>5. Seguridad y Buenas Prácticas</h2>
+
+<ul>
+<li>No usar <code>chmod 777</code> en entornos productivos.</li>
+<li>Usar <code>755</code> para scripts ejecutables estándar.</li>
+<li>Usar <code>700</code> para scripts privados.</li>
+<li>Revisar permisos con <code>find / -perm</code> en auditorías.</li>
+</ul>
+
+Ejemplo de auditoría:
+
+<pre><code>find / -perm -4000 2>/dev/null</code></pre>
+
+---
+
+<h2>6. Permisos en Directorios</h2>
+
+<p>
+En directorios el significado cambia ligeramente:
+</p>
+
+<ul>
+<li><strong>r</strong> → Listar contenido</li>
+<li><strong>w</strong> → Crear/eliminar archivos</li>
+<li><strong>x</strong> → Acceder al directorio</li>
+</ul>
+
+---
+
+<h2>Conclusión</h2>
+
+<p>
+El control granular de permisos en Linux permite construir sistemas robustos,
+minimizar superficies de ataque y aplicar el principio de <strong>mínimo privilegio</strong>.
+</p>
+
+<div class="footer">
+
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+</div>
+
+</div>
+
+</body>
+</html>

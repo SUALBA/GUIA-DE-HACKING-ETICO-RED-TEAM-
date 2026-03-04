@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Tema 7 - UNIX Timestamp en Python y Ciberseguridad</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 40px;
+      background-color: #fdfdfd;
+      color: #222;
+      line-height: 1.6;
+    }
+    h1, h2, h3 {
+      color: #003366;
+    }
+    pre {
+      background-color: #f0f0f0;
+      padding: 10px;
+      border-left: 4px solid #007acc;
+      overflow-x: auto;
+    }
+    code {
+      background-color: #e1e1e1;
+      padding: 2px 4px;
+    }
+    .nota {
+      background-color: #e8f4ff;
+      padding: 10px;
+      border-left: 4px solid #005a9c;
+      margin: 20px 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>Tema 7: UNIX Timestamp en Python y su uso en Ciberseguridad</h1>
+
+  <p>El <strong>UNIX timestamp</strong> representa el número de segundos transcurridos desde la <strong>época UNIX</strong> (1 de enero de 1970 a las 00:00:00 UTC). Es una forma estándar de registrar el tiempo en sistemas operativos y bases de datos.</p>
+
+  <h2>¿Por qué es importante en ciberseguridad?</h2>
+  <ul>
+    <li>Los <strong>logs del sistema</strong> y herramientas como <code>Syslog</code>, <code>Wazuh</code>, <code>SIEM</code> registran eventos con timestamps.</li>
+    <li>Permite <strong>correlación de eventos</strong> en diferentes sistemas.</li>
+    <li>Facilita análisis forense y reconstrucción temporal de incidentes.</li>
+  </ul>
+
+  <h2>Obtener un timestamp actual en Python</h2>
+  <pre><code>import time
+
+timestamp_actual = time.time()
+print("Timestamp actual:", timestamp_actual)</code></pre>
+
+  <h2>Convertir timestamp a formato legible</h2>
+  <pre><code>import time
+
+legible = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(timestamp_actual))
+print("Fecha legible:", legible)</code></pre>
+
+  <h2>Convertir fecha legible a timestamp</h2>
+  <pre><code>import time
+
+fecha = "2026-01-28 12:30:00"
+struct_time = time.strptime(fecha, "%Y-%m-%d %H:%M:%S")
+timestamp = time.mktime(struct_time)
+print("Timestamp correspondiente:", timestamp)</code></pre>
+
+  <h2>Herramientas online para conversión</h2>
+  <ul>
+    <li><a href="https://www.unixtimestamp.com/" target="_blank">https://www.unixtimestamp.com/</a></li>
+    <li><a href="https://www.epochconverter.com/" target="_blank">https://www.epochconverter.com/</a></li>
+  </ul>
+
+  <h3>Ejemplo aplicado a logs de red</h3>
+  <pre><code># Simulación de eventos registrados
+eventos = [
+    (1706427000, "Conexión detectada"),
+    (1706427300, "Acceso sospechoso"),
+    (1706427600, "Bloqueo del firewall")
+]
+
+for evento in eventos:
+    print(time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(evento[0])), "-", evento[1])</code></pre>
+
+  <div class="nota">
+    <strong>Consejo:</strong> Siempre trabaja en UTC cuando se trata de eventos en sistemas distribuidos o múltiples zonas horarias.
+  </div>
+
+  <h2>Resumen</h2>
+  <ul>
+    <li>El timestamp es una representación universal del tiempo en segundos desde 1970.</li>
+    <li>Se usa para marcar eventos, logs y sincronizar acciones.</li>
+    <li>Python permite trabajar con él fácilmente mediante <code>time</code> y <code>datetime</code>.</li>
+    <li>Es esencial para análisis forense, correlación temporal y generación de informes.</li>
+  </ul>
+   <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+</body>
+</html>

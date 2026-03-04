@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>F-Strings Avanzados en Ciberseguridad</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Fira Code', 'Consolas', monospace;
+            background: #0a0e27;
+            color: #e0e0e0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 50%, #c44569 100%);
+            padding: 50px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 15px 50px rgba(255, 107, 107, 0.3);
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        header p {
+            font-size: 1.2em;
+            opacity: 0.95;
+        }
+        
+        .section {
+            margin-bottom: 60px;
+        }
+        
+        .section-header {
+            background: linear-gradient(90deg, #1e3c72, #2a5298);
+            padding: 25px 30px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border-left: 5px solid #4ecdc4;
+        }
+        
+        .section-header h2 {
+            font-size: 2em;
+            color: #4ecdc4;
+            margin-bottom: 8px;
+        }
+        
+        .section-header p {
+            color: #a8dadc;
+            font-size: 1.05em;
+        }
+        
+        .examples-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(600px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .example-card {
+            background: #1a1f3a;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid #2d3561;
+            transition: all 0.3s ease;
+        }
+        
+        .example-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(78, 205, 196, 0.2);
+            border-color: #4ecdc4;
+        }
+        
+        .example-card.habitual {
+            border-left: 5px solid #4ecdc4;
+        }
+        
+        .example-card.disruptivo {
+            border-left: 5px solid #ff6b6b;
+        }
+        
+        .card-header {
+            padding: 20px;
+            background: #232946;
+            border-bottom: 1px solid #2d3561;
+        }
+        
+        .card-header h3 {
+            color: #fff;
+            font-size: 1.4em;
+            margin-bottom: 8px;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        .badge.habitual {
+            background: #4ecdc4;
+            color: #0a0e27;
+        }
+        
+        .badge.disruptivo {
+            background: #ff6b6b;
+            color: #fff;
+        }
+        
+        .card-description {
+            color: #b8c1ec;
+            margin-top: 10px;
+            line-height: 1.6;
+        }
+        
+        .code-block {
+            background: #0d1117;
+            padding: 25px;
+            overflow-x: auto;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.95em;
+            line-height: 1.7;
+            border-top: 3px solid #30363d;
+        }
+        
+        .code-block .comment {
+            color: #8b949e;
+            font-style: italic;
+        }
+        
+        .code-block .keyword {
+            color: #ff7b72;
+            font-weight: bold;
+        }
+        
+        .code-block .string {
+            color: #a5d6ff;
+        }
+        
+        .code-block .function {
+            color: #d2a8ff;
+        }
+        
+        .code-block .variable {
+            color: #79c0ff;
+        }
+        
+        .code-block .number {
+            color: #79c0ff;
+        }
+        
+        .code-block .operator {
+            color: #ff7b72;
+        }
+        
+        .output-block {
+            background: #0a0e27;
+            padding: 20px;
+            border-top: 2px solid #2d3561;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.9em;
+        }
+        
+        .output-block.success {
+            border-left: 4px solid #00d26a;
+        }
+        
+        .output-block.warning {
+            border-left: 4px solid #ffb300;
+        }
+        
+        .output-block.error {
+            border-left: 4px solid #ff4757;
+        }
+        
+        .output-title {
+            color: #4ecdc4;
+            margin-bottom: 10px;
+            font-weight: bold;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .output-content {
+            color: #00ff88;
+            white-space: pre-wrap;
+            line-height: 1.6;
+        }
+        
+        .divider {
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #4ecdc4, transparent);
+            margin: 50px 0;
+        }
+        
+        .alert-box {
+            background: linear-gradient(135deg, #2d1b69 0%, #5d2a8f 100%);
+            border-left: 5px solid #b794f6;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 30px 0;
+        }
+        
+        .alert-box h4 {
+            color: #b794f6;
+            font-size: 1.3em;
+            margin-bottom: 15px;
+        }
+        
+        .alert-box p {
+            color: #e0e0e0;
+            line-height: 1.8;
+        }
+        
+        .feature-list {
+            list-style: none;
+            padding: 20px;
+            background: #1a1f3a;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        
+        .feature-list li {
+            padding: 10px 0;
+            padding-left: 30px;
+            position: relative;
+            color: #a8dadc;
+        }
+        
+        .feature-list li:before {
+            content: "▸";
+            position: absolute;
+            left: 0;
+            color: #4ecdc4;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        
+        footer {
+            background: #232946;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            margin-top: 50px;
+            border-top: 3px solid #4ecdc4;
+        }
+        
+        footer p {
+            color: #b8c1ec;
+            font-size: 0.95em;
+        }
+        
+        .glow {
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        
+        @keyframes glow {
+            from { text-shadow: 0 0 5px #4ecdc4, 0 0 10px #4ecdc4; }
+            to { text-shadow: 0 0 10px #4ecdc4, 0 0 20px #4ecdc4, 0 0 30px #4ecdc4; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1 class="glow">🚀 F-Strings Avanzados</h1>
+            <p>Ejemplos Habituales y Técnicas Disruptivas en Pentesting</p> <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+        </header>
+        
+        <!-- SECCIÓN 1: LOGS -->
+        <div class="section">
+            <div class="section-header">
+                <h2>📝 1. Logs Personalizados para Análisis de Seguridad</h2>
+                <p>Técnicas habituales y avanzadas para registro de eventos críticos</p>
+            </div>
+            
+            <div class="examples-grid">
+                <!-- HABITUAL 1 -->
+                <div class="example-card habitual">
+                    <div class="card-header">
+                        <h3>🔵 Log Básico de Firewall</h3>
+                        <span class="badge habitual">HABITUAL</span>
+                        <p class="card-description">
+                            Registro estándar de eventos de firewall con información esencial de tráfico bloqueado.
+                        </p>
+                    </div>
+                    <div class="code-block">
+<span class="keyword">import</span> datetime
+
+<span class="comment"># Datos del evento de firewall</span>
+src_ip = <span class="string">"203.0.113.45"</span>
+dst_ip = <span class="string">"192.168.1.100"</span>
+puerto = <span class="number">3389</span>
+protocolo = <span class="string">"TCP"</span>
+accion = <span class="string">"BLOCKED"</span>
+
+<span class="comment"># Log formateado</span>
+timestamp = datetime.datetime.now()
+log_firewall = <span class="string">f"""
+[{timestamp.strftime('%Y-%m-%d %H:%M:%S.%f')[:-3]}] FIREWALL {accion}
+Source: {src_ip}:{puerto} → Destination: {dst_ip}
+Protocol: {protocolo} | Rule: DENY_RDP_EXTERNAL
+Reason: {'Puerto de alto riesgo' if puerto in [3389, 22, 23] else 'Tráfico sospechoso'}
+"""</span>
+
+<span class="function">print</span>(log_firewall)
+                    </div>
+                    <div class="output-block error">
+                        <div class="output-title">⚠️ Salida del Log</div>
+                        <div class="output-content">[2026-01-27 15:42:33.127] FIREWALL BLOCKED
+Source: 203.0.113.45:3389 → Destination: 192.168.1.100
+Protocol: TCP | Rule: DENY_RDP_EXTERNAL
+Reason: Puerto de alto riesgo</div>
+                    </div>
+                </div>
+                
+                <!-- HABITUAL 2 -->
+                <div class="example-card habitual">
+                    <div class="card-header">
+                        <h3>🔵 Monitoreo de Sesiones SSH</h3>
+                        <span class="badge habitual">HABITUAL</span>
+                        <p class="card-description">
+                            Registro de sesiones SSH con geolocalización y análisis de comportamiento.
+                        </p>
+                    </div>
+                    <div class="code-block">
+<span class="comment"># Datos de sesión SSH</span>
+usuario = <span class="string">"admin"</span>
+ip_origen = <span class="string">"185.220.101.42"</span>
+pais = <span class="string">"Russia"</span>
+ciudad = <span class="string">"Moscow"</span>
+intentos = <span class="number">1</span>
+exito = <span class="variable">True</span>
+duracion = <span class="number">3600</span>  <span class="comment"># segundos</span>
+
+<span class="comment"># Análisis de riesgo</span>
+es_tor = <span class="variable">True</span>  <span class="comment"># IP está en lista de nodos Tor</span>
+hora_inusual = datetime.datetime.now().hour <span class="operator">not in</span> <span class="function">range</span>(<span class="number">8</span>, <span class="number">18</span>)
+
+nivel_riesgo = <span class="string">"CRÍTICO"</span> <span class="keyword">if</span> es_tor <span class="keyword">or</span> hora_inusual <span class="keyword">else</span> <span class="string">"NORMAL"</span>
+
+log_ssh = <span class="string">f"""
+╔══════════════════════════════════════════════════════╗
+║ SESIÓN SSH {'ESTABLECIDA' if exito else 'FALLIDA':^36} ║
+╠══════════════════════════════════════════════════════╣
+  Usuario: {usuario:<20} │ Estado: {'✓ Exitoso' if exito else '✗ Fallido'}
+  Origen: {ip_origen:<21} │ Ubicación: {ciudad}, {pais}
+  Intentos: {intentos:<19} │ Duración: {duracion//60}m {duracion%60}s
+  
+  🔴 NIVEL DE RIESGO: {nivel_riesgo}
+  {'⚠️  Red TOR detectada' if es_tor else ''}
+  {'⚠️  Acceso fuera de horario laboral' if hora_inusual else ''}
+╚══════════════════════════════════════════════════════╝
+"""</span>
+
+<span class="function">print</span>(log_ssh)
+                    </div>
+                    <div class="output-block warning">
+                        <div class="output-title">🔍 Salida del Monitoreo</div>
+                        <div class="output-content">╔══════════════════════════════════════════════════════╗
+║ SESIÓN SSH         ESTABLECIDA          ║
+╠══════════════════════════════════════════════════════╣
+  Usuario: admin               │ Estado: ✓ Exitoso
+  Origen: 185.220.101.42       │ Ubicación: Moscow, Russia
+  Intentos: 1                  │ Duración: 60m 0s
+  
+  🔴 NIVEL DE RIESGO: CRÍTICO
+  ⚠️  Red TOR detectada
+  ⚠️  Acceso fuera de horario laboral
+╚══════════════════════════════════════════════════════╝</div>
+                    </div>
+                </div>
+                
+                <!-- DISRUPTIVO 1 -->
+                <div class="example-card disruptivo">
+                    <div class="card-header">
+                        <h3>🔴 Sistema de Correlación de Eventos en Tiempo Real</h3>
+                        <span class="badge disruptivo">DISRUPTIVO</span>
+                        <p class="card-description">
+                            Motor avanzado que correlaciona múltiples eventos para detectar ataques APT (Advanced Persistent Threat).
+                        </p>
+                    </div>
+                    <div class="code-block">
+<span class="keyword">import</span> hashlib
+<span class="keyword">from</span> collections <span class="keyword">import</span> defaultdict
+
+<span class="comment"># Motor de correlación de eventos</span>
+<span class="keyword">class</span> <span class="function">APTDetector</span>:
+    <span class="keyword">def</span> <span class="function">__init__</span>(<span class="variable">self</span>):
+        <span class="variable">self</span>.eventos = defaultdict(<span class="function">list</span>)
+        <span class="variable">self</span>.patrones_apt = {
+            <span class="string">'reconocimiento'</span>: [<span class="string">'port_scan'</span>, <span class="string">'dns_query_unusual'</span>],
+            <span class="string">'explotacion'</span>: [<span class="string">'exploit_attempt'</span>, <span class="string">'privilege_escalation'</span>],
+            <span class="string">'persistencia'</span>: [<span class="string">'scheduled_task'</span>, <span class="string">'registry_modification'</span>],
+            <span class="string">'exfiltracion'</span>: [<span class="string">'large_upload'</span>, <span class="string">'dns_tunneling'</span>]
+        }
+    
+    <span class="keyword">def</span> <span class="function">agregar_evento</span>(<span class="variable">self</span>, ip, tipo, detalles):
+        evento_id = hashlib.md5(<span class="string">f"{ip}{tipo}{datetime.datetime.now()}"</span>.encode()).hexdigest()[:<span class="number">8</span>]
+        <span class="variable">self</span>.eventos[ip].append({<span class="string">'tipo'</span>: tipo, <span class="string">'detalles'</span>: detalles, <span class="string">'id'</span>: evento_id})
+        <span class="keyword">return</span> <span class="variable">self</span>.<span class="function">analizar_apt</span>(ip)
+    
+    <span class="keyword">def</span> <span class="function">analizar_apt</span>(<span class="variable">self</span>, ip):
+        eventos_ip = [e[<span class="string">'tipo'</span>] <span class="keyword">for</span> e <span class="keyword">in</span> <span class="variable">self</span>.eventos[ip]]
+        fases_detectadas = []
+        
+        <span class="keyword">for</span> fase, patrones <span class="keyword">in</span> <span class="variable">self</span>.patrones_apt.items():
+            <span class="keyword">if</span> <span class="function">any</span>(patron <span class="keyword">in</span> eventos_ip <span class="keyword">for</span> patron <span class="keyword">in</span> patrones):
+                fases_detectadas.append(fase)
+        
+        <span class="keyword">if</span> <span class="function">len</span>(fases_detectadas) >= <span class="number">3</span>:
+            <span class="keyword">return</span> <span class="variable">self</span>.<span class="function">generar_alerta_apt</span>(ip, fases_detectadas)
+        <span class="keyword">return</span> <span class="variable">None</span>
+    
+    <span class="keyword">def</span> <span class="function">generar_alerta_apt</span>(<span class="variable">self</span>, ip, fases):
+        severidad = <span class="string">"🔴 CRÍTICA"</span> <span class="keyword">if</span> <span class="function">len</span>(fases) >= <span class="number">4</span> <span class="keyword">else</span> <span class="string">"🟠 ALTA"</span>
+        timeline = <span class="string">"\n  "</span>.join([
+            <span class="string">f"[{i+1}] {e['tipo']:30} | ID: {e['id']} | {e['detalles']}"</span>
+            <span class="keyword">for</span> i, e <span class="keyword">in</span> <span class="function">enumerate</span>(<span class="variable">self</span>.eventos[ip])
+        ])
+        
+        <span class="keyword">return</span> <span class="string">f"""
+╔═══════════════════════════════════════════════════════════════════╗
+║              🚨 ALERTA: POSIBLE ATAQUE APT DETECTADO             ║
+╠═══════════════════════════════════════════════════════════════════╣
+║ Severidad: {severidad}                                              ║
+║ IP Atacante: {ip:<55} ║
+║ Fases detectadas: {', '.join(fases).upper():<44} ║
+║ Total de eventos correlacionados: {len(self.eventos[ip]):<31} ║
+╠═══════════════════════════════════════════════════════════════════╣
+║ TIMELINE DE EVENTOS:                                              ║
+║ {timeline[:65]:<65} ║
+╠═══════════════════════════════════════════════════════════════════╣
+║ ⚡ ACCIÓN RECOMENDADA:                                            ║
+║   → Aislar inmediatamente el host comprometido                    ║
+║   → Iniciar análisis forense completo                             ║
+║   → Revisar logs de los últimos 30 días                           ║
+║   → Notificar al equipo de respuesta a incidentes                 ║
+╚═══════════════════════════════════════════════════════════════════╝
+"""</span>
+
+<span class="comment"># Simulación de detección</span>
+detector = <span class="function">APTDetector</span>()
+detector.<span class="function">agregar_evento</span>(<span class="string">"10.0.0.15"</span>, <span class="string">"port_scan"</span>, <span class="string">"Escaneo puertos 1-1024"</span>)
+detector.<span class="function">agregar_evento</span>(<span class="string">"10.0.0.15"</span>, <span class="string">"exploit_attempt"</span>, <span class="string">"CVE-2024-1234"</span>)
+detector.<span class="function">agregar_evento</span>(<span class="string">"10.0.0.15"</span>, <span class="string">"registry_modification"</span>, <span class="string">"HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Run"</span>)
+alerta = detector.<span class="function">agregar_evento</span>(<span class="string">"10.0.0.15"</span>, <span class="string">"large_upload"</span>, <span class="string">"Transferencia 2.5GB a 185.220.101.42"</span>)
+
+<span class="keyword">if</span> alerta:
+    <span class="function">print</span>(alerta)
+                    </div>
+                    <div class="output-block error">
+                        <div class="output-title">🚨 ALERTA APT GENERADA</div>
+                        <div class="output-content">╔═══════════════════════════════════════════════════════════════════╗
+║              🚨 ALERTA: POSIBLE ATAQUE APT DETECTADO             ║
+╠═══════════════════════════════════════════════════════════════════╣
+║ Severidad: 🔴 CRÍTICA                                            ║
+║ IP Atacante: 10.0.0.15                                           ║
+║ Fases detectadas: RECONOCIMIENTO, EXPLOTACION, PERSISTENCIA, EXFILTRACION ║
+║ Total de eventos correlacionados: 4                              ║
+╠═══════════════════════════════════════════════════════════════════╣
+║ TIMELINE DE EVENTOS:                                              ║
+║ [1] port_scan                    | ID: a3f2c1d8 | Escaneo puertos 1-1024 ║
+╠═══════════════════════════════════════════════════════════════════╣
+║ ⚡ ACCIÓN RECOMENDADA:                                            ║
+║   → Aislar inmediatamente el host comprometido                    ║
+║   → Iniciar análisis forense completo                             ║
+║   → Revisar logs de los últimos 30 días                           ║
+║   → Notificar al equipo de respuesta a incidentes                 ║
+╚═══════════════════════════════════════════════════════════════════╝</div>
+                    </div>
+                </div>
+                
+                <!-- DISRUPTIVO 2 -->
+                <div class="example-card disruptivo">
+                    <div class="card-header">
+                        <h3>🔴 Log con Machine Learning para Detección de Anomalías</h3>
+                        <span class="badge disruptivo">DISRUPTIVO</span>
+                        <p class="card-description">
+                            Sistema que utiliza algoritmos ML para calcular scores de anomalía y predecir comportamientos maliciosos.
+                        </p>
+                    </div>
+                    <div class="code-block">
+<span class="keyword">import</span> random
+<span class="keyword">import</span> math
+
+<span class="comment"># Simulación de modelo ML para detección de anomalías</span>
+<span class="keyword">class</span> <span class="function">AnomalyScorer</span>:
+    <span class="keyword">def</span> <span class="function">__init__</span>(<span class="variable">self</span>):
+        <span class="variable">self</span>.baseline = {
+            <span class="string">'conexiones_hora'</span>: <span class="number">50</span>,
+            <span class="string">'bytes_transferidos'</span>: <span class="number">1024000</span>,
+            <span class="string">'puertos_unicos'</span>: <span class="number">5</span>,
+            <span class="string">'paises_origen'</span>: <span class="number">2</span>
+        }
+    
+    <span class="keyword">def</span> <span class="function">calcular_score</span>(<span class="variable">self</span>, metricas):
+        <span class="comment"># Algoritmo simplificado de detección de anomalías</span>
+        deviaciones = []
+        <span class="keyword">for</span> key, valor <span class="keyword">in</span> metricas.items():
+            <span class="keyword">if</span> key <span class="keyword">in</span> <span class="variable">self</span>.baseline:
+                desviacion = <span class="function">abs</span>(valor - <span class="variable">self</span>.baseline[key]) / <span class="variable">self</span>.baseline[key]
+                deviaciones.append(desviacion)
+        
+        score = <span class="function">sum</span>(deviaciones) / <span class="function">len</span>(deviaciones) * <span class="number">100</span>
+        <span class="keyword">return</span> <span class="function">min</span>(score, <span class="number">100</span>)
+    
+    <span class="keyword">def</span> <span class="function">predecir_comportamiento</span>(<span class="variable">self</span>, score):
+        <span class="keyword">if</span> score > <span class="number">80</span>:
+            <span class="keyword">return</span> <span class="string">"ATAQUE_ACTIVO"</span>, <span class="number">0.95</span>
+        <span class="keyword">elif</span> score > <span class="number">60</span>:
+            <span class="keyword">return</span> <span class="string">"COMPORTAMIENTO_SOSPECHOSO"</span>, <span class="number">0.78</span>
+        <span class="keyword">elif</span> score > <span class="number">40</span>:
+            <span class="keyword">return</span> <span class="string">"ANOMALÍA_MENOR"</span>, <span class="number">0.52</span>
+        <span class="keyword">else</span>:
+            <span class="keyword">return</span> <span class="string">"NORMAL"</span>, <span class="number">0.10</span>
+
+<span class="comment"># Simulación de detección</span>
+scorer = <span class="function">AnomalyScorer</span>()
+metricas_actuales = {
+    <span class="string">'conexiones_hora'</span>: <span class="number">450</span>,
+    <span class="string">'bytes_transferidos'</span>: <span class="number">15000000</span>,
+    <span class="string">'puertos_unicos'</span>: <span class="number">89</span>,
+    <span class="string">'paises_origen'</span>: <span class="number">23</span>
+}
+
+score = scorer.<span class="function">calcular_score</span>(metricas_actuales)
+prediccion, confianza = scorer.<span class="function">predecir_comportamiento</span>(score)
+
+<span class="comment"># Visualización del score con barra de progreso</span>
+barra_longitud = <span class="number">40</span>
+lleno = <span class="function">int</span>(barra_longitud * score / <span class="number">100</span>)
+vacio = barra_longitud - lleno
+
+<span class="comment"># Generar recomendaciones basadas en ML</span>
+recomendaciones = []
+<span class="keyword">if</span> metricas_actuales[<span class="string">'conexiones_hora'</span>] > scorer.baseline[<span class="string">'conexiones_hora'</span>] * <span class="number">5</span>:
+    recomendaciones.append(<span class="string">"Rate limiting en firewall"</span>)
+<span class="keyword">if</span> metricas_actuales[<span class="string">'puertos_unicos'</span>] > <span class="number">50</span>:
+    recomendaciones.append(<span class="string">"Escaneo de puertos detectado - Bloquear IP"</span>)
+<span class="keyword">if</span> metricas_actuales[<span class="string">'paises_origen'</span>] > <span class="number">10</span>:
+    recomendaciones.append(<span class="string">"Actividad distribuida - Posible botnet"</span>)
+
+log_ml = <span class="string">f"""
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

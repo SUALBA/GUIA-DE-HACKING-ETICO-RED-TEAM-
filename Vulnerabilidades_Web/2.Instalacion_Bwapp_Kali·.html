@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instalación de bWAPP en Kali Linux - Dossier de Ciberseguridad</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            color: #1a1a1a;
+            padding: 20px;
+            max-width: 960px;
+            margin: auto;
+        }
+        h1, h2 {
+            color: #0b5394;
+        }
+        code {
+            background-color: #e0e0e0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+        pre {
+            background-color: #eee;
+            padding: 10px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+        section {
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🛠 Instalación de bWAPP en Kali Linux</h1>
+
+    <section>
+        <h2>1. Requisitos previos</h2>
+        <p>Antes de instalar bWAPP, asegúrate de tener los siguientes componentes:</p>
+        <ul>
+            <li>Servidor Apache2</li>
+            <li>PHP 7.4 o superior</li>
+            <li>MySQL o MariaDB</li>
+            <li>Permisos de superusuario (sudo)</li>
+        </ul>
+        <p>Para instalar estos servicios:</p>
+        <pre><code>sudo apt update
+sudo apt install apache2 php php-mysqli mysql-server unzip git</code></pre>
+    </section>
+
+    <section>
+        <h2>2. Descargar bWAPP</h2>
+        <p>Puedes descargar bWAPP desde GitHub o SourceForge. Aquí un ejemplo usando Git:</p>
+        <pre><code>cd /tmp
+git clone https://github.com/ajpalok/bWAPP.git</code></pre>
+        <p>Luego mueve los archivos al directorio de Apache:</p>
+        <pre><code>sudo mv bWAPP /var/www/html/bwapp</code></pre>
+    </section>
+
+    <section>
+        <h2>3. Asignar permisos</h2>
+        <p>Para que Apache pueda servir correctamente los archivos:</p>
+        <pre><code>sudo chown -R www-data:www-data /var/www/html/bwapp
+sudo chmod -R 755 /var/www/html/bwapp</code></pre>
+    </section>
+
+    <section>
+        <h2>4. Reiniciar Apache</h2>
+        <p>Es necesario reiniciar el servicio web:</p>
+        <pre><code>sudo systemctl restart apache2</code></pre>
+    </section>
+
+    <section>
+        <h2>5. Instalar la base de datos desde el navegador</h2>
+        <p>Abre tu navegador y accede a:</p>
+        <pre><code>http://localhost/bwapp/install.php</code></pre>
+        <p>Haz clic en <strong>Install</strong>. Esto creará las tablas necesarias en MySQL.</p>
+    </section>
+
+    <section>
+        <h2>6. Credenciales por defecto</h2>
+        <ul>
+            <li><strong>Usuario:</strong> bee</li>
+            <li><strong>Contraseña:</strong> bug</li>
+        </ul>
+        <p>¡Ya puedes comenzar a usar bWAPP para practicar vulnerabilidades web!</p>
+    </section>
+        <p> <strong>© 2025 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. </strong>
+
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Tema 11: Buenas Prácticas con Sets en Python</title>
+  <style>
+    body { font-family: Arial, sans-serif; line-height: 1.6; padding: 20px; max-width: 900px; margin: auto; }
+    h1, h2, h3 { color: #1a237e; }
+    code { background: #e8eaf6; padding: 2px 6px; border-radius: 4px; font-family: monospace; }
+    pre { background: #e8eaf6; padding: 10px; border-left: 5px solid #1a237e; overflow-x: auto; }
+    .ejemplo { background-color: #c5cae9; padding: 10px; border-left: 4px solid #303f9f; margin-bottom: 20px; }
+  </style>
+</head>
+<body>
+  <h1>Tema 11: Buenas Prácticas con Sets en Python</h1>
+
+  <p>Los sets son estructuras rápidas y eficientes, pero requieren ciertos cuidados para evitar errores y optimizar su uso, especialmente en contextos como la ciberseguridad.</p>
+
+  <h2>1. Utiliza sets para eliminar duplicados</h2>
+  <p>Transforma listas en sets para evitar resultados repetidos, como en escaneos o registros.</p>
+  <pre><code>resultados = [22, 80, 22, 443, 443]
+unicos = set(resultados)</code></pre>
+
+  <h2>2. Prefiere <code>discard()</code> sobre <code>remove()</code></h2>
+  <p><code>discard()</code> no lanza error si el elemento no existe.</p>
+  <div class="ejemplo">
+    <pre><code>puertos = {22, 80}
+puertos.discard(23)  # ✅ seguro
+puertos.remove(23)   # ❌ error si no existe</code></pre>
+  </div>
+
+  <h2>3. No modifiques un set mientras lo iteras</h2>
+  <p>Haz una copia si necesitas modificar elementos:</p>
+  <pre><code>for p in puertos.copy():
+    if p > 100:
+        puertos.remove(p)</code></pre>
+
+  <h2>4. Evita sets con tipos no hashables</h2>
+  <p>Solo se permiten tipos inmutables como strings, números o tuplas. No listas ni diccionarios.</p>
+  <pre><code>prohibido = {[1, 2, 3]}  # ❌ da error</code></pre>
+
+  <h2>5. Ordena el set si necesitas consistencia visual</h2>
+  <p>Convierte a lista y usa <code>sorted()</code> para mostrar resultados ordenados.</p>
+  <pre><code>for p in sorted(puertos):
+    print(p)</code></pre>
+
+  <h2>6. Aplica sets en contextos críticos de ciberseguridad</h2>
+  <ul>
+    <li>Eliminación de entradas duplicadas</li>
+    <li>Comparación rápida entre listas blancas y negras</li>
+    <li>Validación entre configuraciones esperadas y reales</li>
+    <li>Análisis de resultados de escaneo (Masscan, Nmap)</li>
+  </ul>
+
+  <h2>7. Documenta tus operaciones de sets en scripts</h2>
+  <p>Al usar sets para decisiones de seguridad, comenta por qué eliges <code>intersection()</code> o <code>difference()</code> en el análisis.</p>
+
+  <h2>8. Usa nombres descriptivos</h2>
+  <p>Ej: <code>puertos_detectados</code>, <code>ips_maliciosas</code>, <code>resultados_unicos</code>. Evita <code>s</code> o <code>temp</code>.</p>
+ <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+</body>
+</html>

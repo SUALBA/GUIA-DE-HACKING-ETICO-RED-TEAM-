@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Curso Intensivo: Python y Bash para Ciberseguridad</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #0f1117;
+      color: #e4e4e4;
+      line-height: 1.7;
+      margin: 0;
+      padding: 2rem;
+    }
+    h1, h2, h3 {
+      color: #00f7ff;
+    }
+    pre {
+      background-color: #1e1e2e;
+      padding: 1rem;
+      border-radius: 5px;
+      overflow-x: auto;
+    }
+    code {
+      color: #d4d4d4;
+    }
+    .tip {
+      background-color: #222f3e;
+      border-left: 5px solid #00f7ff;
+      padding: 1rem;
+      margin: 1rem 0;
+      border-radius: 4px;
+    }
+    a {
+      color: #00f7ff;
+      text-decoration: none;
+    }
+    footer {
+      margin-top: 4rem;
+      text-align: center;
+      font-size: 0.9rem;
+      opacity: 0.6;
+    }
+  </style>
+</head>
+<body>
+  <h1>Curso Intensivo: Python y Bash para Ciberseguridad</h1>
+
+  <p>Este artículo es un resumen completo de una clase intensiva donde abordamos las bases fundamentales de la programación en Python y Bash, especialmente aplicadas a contextos de ciberseguridad. Aquí encontrarás explicaciones claras desde cero, ejemplos prácticos, y consejos útiles para principiantes y expertos.</p>
+
+  <h2>Introducción a la programación con Python</h2>
+  <p>Python es un lenguaje de programación moderno, fácil de leer y ampliamente utilizado en ciberseguridad. Antes de realizar tareas avanzadas como análisis forense, automatización o creación de scripts, es crucial dominar cómo funciona la entrada de datos, los errores y la validación.</p>
+
+  <h3>Entrada de datos y tipos</h3>
+  <p>Cuando usamos <code>input()</code> en Python, el valor recibido es siempre texto (tipo <code>str</code>). Para poder operar con él, debemos convertirlo a <code>int</code> o <code>float</code>.</p>
+
+  <pre><code>a = input("Introduce un número: ")  # Esto es texto
+b = float(a)  # Ahora es un número decimal</code></pre>
+
+  <h2>Manejo de Errores y Validación de Entradas</h2>
+  <p>El manejo de errores es clave para evitar que los programas se caigan. Usamos <code>try - except</code> para detectar errores como cuando alguien introduce "abc" en lugar de un número.</p>
+
+  <pre><code>try:
+    a = float(input("Introduce un número: "))
+except ValueError:
+    print("❌ Eso no es un número válido")</code></pre>
+
+  <h3>Validación repetitiva con bucles</h3>
+  <p>Podemos usar <code>while True</code> para que el usuario repita hasta introducir datos correctos:</p>
+
+  <pre><code>def pedir_numero(msg):
+    while True:
+        try:
+            return float(input(msg))
+        except ValueError:
+            print("❌ Entrada inválida")</code></pre>
+
+  <h2>Reutilización de código vs Recursividad</h2>
+  <h3>Reutilización</h3>
+  <p>Cuando creamos funciones como <code>pedir_numero()</code>, evitamos repetir código. Esto es buena práctica para mantener el programa limpio y fácil de mantener.</p>
+
+  <h3>Recursividad</h3>
+  <p>La recursividad es cuando una función se llama a sí misma. Útil en casos donde queremos repetir algo hasta que se cumpla una condición.</p>
+
+  <pre><code>def cuenta_regresiva(n):
+    if n == 0:
+        print("Despegue!")
+    else:
+        print(n)
+        cuenta_regresiva(n - 1)</code></pre>
+
+  <div class="tip">
+    ⚠️ Evita usar recursividad para validaciones simples. Puede causar errores si se repite infinitamente.
+  </div>
+
+  <h2>Anagramas con Python</h2>
+  <p>Un anagrama es una palabra formada reordenando las letras de otra. En programación, podemos verificar si dos cadenas son anagramas así:</p>
+
+  <pre><code>def son_anagramas(p1, p2):
+    return sorted(p1.lower()) == sorted(p2.lower())</code></pre>
+
+  <h2>¿Qué es un script Bash?</h2>
+  <p>Un script Bash es un archivo que contiene comandos que se ejecutan en una terminal Linux. Muy útil en ciberseguridad para automatizar tareas, analizar archivos o hacer escaneos rápidos.</p>
+
+  <h3>Ejemplo básico de Bash:</h3>
+  <pre><code>#!/bin/bash
+echo "Hola, mundo"
+usuario="usuario"
+echo "Bienvenido, $usuario"</code></pre>
+
+  <h3>Escaneo de red con ping:</h3>
+  <pre><code>for ip in 192.168.1.{1..10}
+do
+    ping -c 1 $ip &> /dev/null
+    if [ $? -eq 0 ]; then
+        echo "$ip está activa"
+    fi
+done</code></pre>
+
+  <h3>Validación de número con Bash:</h3>
+  <pre><code>read -p "Introduce un número: " val
+if [[ $val =~ ^[0-9]+$ ]]; then
+    echo "Es válido"
+else
+    echo "No es un número"
+fi</code></pre>
+
+  <h2>Aplicación real en ciberseguridad</h2>
+  <ul>
+    <li>🛡️ Validar entradas impide que scripts fallen o acepten comandos maliciosos.</li>
+    <li>📂 Recursividad útil para escanear carpetas en busca de archivos maliciosos.</li>
+    <li>🧩 Anagramas se usan en retos tipo CTF y ocultación de palabras clave.</li>
+    <li>📜 Scripts Bash automatizan tareas como escaneo, limpieza, vigilancia de logs.</li>
+  </ul>
+
+  <h2>Reflexión final</h2>
+  <p>Aprender programación desde cero es desafiante. Requiere tiempo, práctica y buenos ejemplos. Esta clase muestra cómo conceptos como errores, recursividad o scripting se conectan con tareas reales de ciberseguridad. Y aunque no todo se entienda a la primera, sembrar esa semilla es el primer paso para convertirse en experto.</p>
+
+  <footer>
+    Artículo creado para apasionados por la ciberseguridad y la formación <br>
+    <em>@2026 sualba.dev</em>
+     <p><strong>
+ Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+  </footer>
+</body>
+</html>

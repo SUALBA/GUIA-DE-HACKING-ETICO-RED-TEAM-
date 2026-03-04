@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>1.12 Insiders (amenazas internas): tipos, tácticas y defensas</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#0f1a2d;
+      --text:#e8eefc;
+      --muted:#a9b7d6;
+      --accent:#7dd3fc;
+      --accent2:#a78bfa;
+      --border:rgba(255,255,255,.10);
+      --codebg:#081024;
+      --ok:#34d399;
+      --warn:#fbbf24;
+      --bad:#fb7185;
+      --soft:#0c1730;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
+      background: radial-gradient(1200px 800px at 20% 0%, rgba(125,211,252,.12), transparent 60%),
+                  radial-gradient(900px 600px at 90% 20%, rgba(167,139,250,.10), transparent 60%),
+                  var(--bg);
+      color:var(--text);
+      line-height:1.7;
+    }
+    .container{max-width:1140px; margin:0 auto; padding:28px 18px 110px;}
+    header{
+      padding:22px 18px;
+      background: linear-gradient(135deg, rgba(125,211,252,.12), rgba(167,139,250,.10));
+      border:1px solid var(--border);
+      border-radius:18px;
+      box-shadow: 0 12px 26px rgba(0,0,0,.25);
+    }
+    h1{margin:0 0 6px; font-size:1.95rem; letter-spacing:.2px;}
+    .subtitle{margin:0; color:var(--muted); font-size:1rem;}
+    .tagrow{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;}
+    .tag{
+      border:1px solid var(--border);
+      background: rgba(15,26,45,.55);
+      padding:6px 10px;
+      border-radius:999px;
+      color:var(--muted);
+      font-size:.85rem;
+    }
+
+    section{
+      margin-top:18px;
+      padding:18px;
+      background: rgba(15,26,45,.65);
+      border:1px solid var(--border);
+      border-radius:16px;
+    }
+    h2{margin:0 0 10px; font-size:1.32rem;}
+    h3{margin:16px 0 8px; font-size:1.12rem;}
+    h4{margin:14px 0 6px; font-size:1.02rem; color:#dfe8ff;}
+    p{margin:10px 0; color:var(--text);}
+    ul,ol{margin:10px 0 10px 20px; color:var(--text);}
+    li{margin:6px 0;}
+    .muted{color:var(--muted)}
+
+    .callout{
+      border-left:4px solid var(--accent);
+      background: rgba(8,16,36,.65);
+      padding:12px 12px 12px 14px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      margin:12px 0;
+    }
+    .callout.warn{border-left-color: var(--warn);}
+    .callout.ok{border-left-color: var(--ok);}
+    .callout.bad{border-left-color: var(--bad);}
+
+    pre{
+      margin:12px 0;
+      background: var(--codebg);
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:12px 14px;
+      overflow:auto;
+    }
+    code{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;}
+
+    .grid{display:grid; gap:12px;}
+    @media(min-width:980px){ .grid.two{grid-template-columns: 1fr 1fr;} }
+    @media(min-width:1100px){ .grid.three{grid-template-columns: 1fr 1fr 1fr;} }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      margin-top:10px;
+      overflow:hidden;
+      border-radius:14px;
+      border:1px solid var(--border);
+    }
+    th, td{
+      padding:10px 12px;
+      border-bottom:1px solid var(--border);
+      vertical-align:top;
+    }
+    th{
+      text-align:left;
+      background: rgba(8,16,36,.75);
+      color: var(--muted);
+      font-weight:800;
+    }
+    tr:last-child td{border-bottom:none;}
+
+    .pill{
+      display:inline-block;
+      padding:3px 8px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background: rgba(8,16,36,.65);
+      color:var(--muted);
+      font-size:.85rem;
+      margin-right:6px;
+      margin-top:6px;
+      white-space:nowrap;
+    }
+    .hr{height:1px; background: var(--border); margin:16px 0;}
+    .box{
+      background: rgba(12,23,48,.65);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin: 12px 0;
+    }
+    .mini{font-size:.95rem; color:var(--muted);}
+    .kpi{
+      display:flex; flex-wrap:wrap; gap:10px; margin-top:12px;
+    }
+    .kpi .item{
+      flex: 1 1 220px;
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:12px 12px;
+      background: rgba(8,16,36,.55);
+    }
+    .kpi .item strong{display:block; margin-bottom:6px;}
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <h1>1.12 Insiders (amenazas internas)</h1>
+      <p class="subtitle">
+        Qué es un insider, sus tipos (malicioso, negligente, comprometido), tácticas habituales a nivel conceptual
+        y medidas defensivas modernas: mínimo privilegio, MFA/PAM, logging/SIEM, UEBA, DLP, offboarding y control de cambios.
+      </p>
+      <div class="tagrow">
+        <span class="tag">Threat Modeling</span>
+        <span class="tag">Insider Threat</span>
+        <span class="tag">Blue Team</span>
+        <span class="tag">PAM • SIEM • UEBA • DLP</span>
+        <span class="tag">Controles organizativos</span>
+      </div>
+    </header>
+
+    <section id="definicion">
+      <h2>1) ¿Qué es un “insider”?</h2>
+      <p>
+        Un <strong>insider</strong> (amenaza interna) es una persona que, por su relación con la organización,
+        tiene algún tipo de <strong>acceso legítimo</strong> (o lo tuvo) a sistemas, datos o instalaciones,
+        y ese acceso se usa de forma que genera riesgo.
+      </p>
+
+      <div class="callout ok">
+        <strong>Idea clave:</strong> el insider no es “un hacker externo”.
+        Su valor (y su peligro) está en que parte desde dentro: conoce procesos, herramientas y tiene permisos.
+      </div>
+
+      <h3>¿Quién puede ser insider?</h3>
+      <ul>
+        <li>Empleados (IT, desarrollo, administración, finanzas, atención al cliente).</li>
+        <li>Contratistas y proveedores con accesos (outsourcing, consultores, mantenimiento).</li>
+        <li>Personal temporal o becarios.</li>
+        <li>Ex-empleados con accesos no revocados (fallo de offboarding).</li>
+      </ul>
+
+      <div class="callout warn">
+        <strong>Matiz importante:</strong> “Insider threat” no significa que la persona sea “mala” necesariamente.
+        Puede ser negligencia o una cuenta comprometida.
+      </div>
+    </section>
+
+    <section id="tipos">
+      <h2>2) Tipos de insiders</h2>
+      <p class="muted">Se suelen clasificar en tres grandes grupos, porque la defensa y la detección cambian según el tipo.</p>
+
+      <div class="grid three">
+        <div class="box">
+          <h3 style="margin-top:0;">A) Insider malicioso</h3>
+          <p class="mini">
+            Actúa con intención. Busca beneficio, venganza o ventaja competitiva.
+          </p>
+          <ul>
+            <li>Robo de información (clientes, IP, credenciales).</li>
+            <li>Fraude (manipulación de pagos, cuentas, datos).</li>
+            <li>Sabotaje (borrados, interrupciones, cambios dañinos).</li>
+          </ul>
+        </div>
+
+        <div class="box">
+          <h3 style="margin-top:0;">B) Insider negligente</h3>
+          <p class="mini">
+            No pretende dañar, pero genera riesgo por errores, malas prácticas o desconocimiento.
+          </p>
+          <ul>
+            <li>Compartir contraseñas o reutilizarlas.</li>
+            <li>Subir datos sensibles a servicios no autorizados.</li>
+            <li>Caer en phishing y exponer credenciales.</li>
+            <li>Configuraciones inseguras por prisa (A05 en web, por ejemplo).</li>
+          </ul>
+        </div>
+
+        <div class="box">
+          <h3 style="margin-top:0;">C) Insider comprometido</h3>
+          <p class="mini">
+            Es una cuenta o identidad interna que ha sido tomada por un atacante externo.
+          </p>
+          <ul>
+            <li>Robo de sesión o credenciales (phishing, malware, reutilización de password).</li>
+            <li>Acceso con token/cookie filtrado.</li>
+            <li>Uso de VPN/SSO con credenciales robadas.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout ok">
+        <strong>Cómo pensar esto en modo SOC:</strong>
+        “malicioso” se detecta por intención/Patrones, “negligente” por higiene y formación,
+        y “comprometido” por anomalías de acceso + señales de intrusión.
+      </div>
+    </section>
+
+    <section id="tacticas">
+      <h2>3) Tácticas habituales (nivel conceptual)</h2>
+      <p>
+        Estas tácticas son patrones de conducta/riesgo, no “pasos” técnicos. Sirven para entender
+        cómo puede materializarse la amenaza interna.
+      </p>
+
+      <h3>A) Abuso de privilegios</h3>
+      <ul>
+        <li>Uso de permisos de admin para acceder a datos que no corresponden a su función.</li>
+        <li>Acceso “curioso” (búsqueda de información sensible por interés personal).</li>
+        <li>Escalada de permisos por malas prácticas (cuentas compartidas, credenciales en scripts).</li>
+      </ul>
+      <div class="callout">
+        <strong>Señales típicas:</strong> accesos a sistemas fuera de horario, consultas masivas, uso de cuentas “break-glass”
+        sin ticket o sin justificación.
+      </div>
+
+      <h3>B) Exfiltración de datos</h3>
+      <ul>
+        <li>Copiar datos a USB / disco externo.</li>
+        <li>Subir a nube personal (Drive/Dropbox no corporativo) o enviarlo por email.</li>
+        <li>Descargas masivas de repositorios o documentación interna.</li>
+        <li>Capturas de pantalla sistemáticas o impresión de documentos.</li>
+      </ul>
+      <div class="callout warn">
+        <strong>Señales típicas:</strong> picos de descarga, subida anormal, accesos a carpetas que no usa normalmente,
+        “bulk export” desde aplicaciones (CRM/ERP), compresión de archivos (zip) antes de transferir.
+      </div>
+
+      <h3>C) Sabotaje</h3>
+      <ul>
+        <li>Borrado o alteración de datos.</li>
+        <li>Deshabilitar controles de seguridad, borrar logs, romper servicios.</li>
+        <li>Introducir cambios que provoquen fallos (por ejemplo en CI/CD, configuraciones, firewall).</li>
+      </ul>
+      <div class="callout bad">
+        <strong>Impacto típico:</strong> disponibilidad y continuidad de negocio (paradas, corrupción de datos, incidentes).
+      </div>
+
+      <h3>D) Fraude</h3>
+      <ul>
+        <li>Manipulación de pagos o facturación.</li>
+        <li>Creación de usuarios/cuentas ficticias.</li>
+        <li>Alteración de límites o autorizaciones (por ejemplo, descuentos, devoluciones).</li>
+      </ul>
+      <div class="callout">
+        <strong>Señales típicas:</strong> patrones repetidos, operaciones fuera de política, excepciones constantes, bypass de approvals.
+      </div>
+
+      <div class="hr"></div>
+
+      <h3>Resumen rápido de tácticas (para memorizar)</h3>
+      <div class="kpi">
+        <div class="item"><strong>Abuso de privilegios</strong><span class="mini">“Uso de permisos para más de lo necesario”</span></div>
+        <div class="item"><strong>Exfiltración</strong><span class="mini">“Sacar datos fuera”</span></div>
+        <div class="item"><strong>Sabotaje</strong><span class="mini">“Romper o degradar”</span></div>
+        <div class="item"><strong>Fraude</strong><span class="mini">“Manipular procesos para beneficio”</span></div>
+      </div>
+    </section>
+
+    <section id="defensas">
+      <h2>4) Medidas defensivas (lo que se espera en un enfoque profesional)</h2>
+      <p>
+        La defensa contra insiders no es “una herramienta”. Es un conjunto de controles:
+        <strong>preventivos</strong>, <strong>detectivos</strong> y <strong>correctivos</strong>.
+      </p>
+
+      <h3>4.1 Mínimo privilegio (Least Privilege)</h3>
+      <p>
+        Dar a cada usuario <strong>solo</strong> los permisos necesarios para su trabajo, y nada más.
+      </p>
+      <ul>
+        <li>Roles (RBAC) bien definidos y revisados periódicamente.</li>
+        <li>Separación de funciones (SoD): quien aprueba no ejecuta, quien ejecuta no audita, etc.</li>
+        <li>Acceso “just-in-time” (JIT): permisos elevados solo cuando se necesitan y por tiempo limitado.</li>
+      </ul>
+      <div class="callout ok">
+        <strong>Beneficio:</strong> reduce impacto si una cuenta se compromete o si alguien actúa maliciosamente.
+      </div>
+
+      <h3>4.2 MFA y PAM (Privileged Access Management)</h3>
+      <p>
+        <strong>MFA</strong> reduce el riesgo de cuentas comprometidas.
+        <strong>PAM</strong> gestiona y controla accesos privilegiados (admin, root, cuentas de servicio).
+      </p>
+      <ul>
+        <li>MFA obligatorio en accesos remotos, paneles de administración, sistemas críticos.</li>
+        <li>Vault de credenciales, rotación y expiración de secretos.</li>
+        <li>Grabación/sesión auditada de admins (session recording), approvals y tickets.</li>
+      </ul>
+      <div class="callout warn">
+        <strong>Idea clave:</strong> muchos incidentes graves son “insider comprometido”.
+        MFA + PAM reduce muchísimo el alcance.
+      </div>
+
+      <h3>4.3 Logging + SIEM (detección y respuesta)</h3>
+      <p>
+        Sin logs, no hay visibilidad. Con SIEM, centralizas y correlacionas eventos.
+      </p>
+      <ul>
+        <li>Logs de autenticación (éxitos/fallos), cambios de permisos, accesos a datos sensibles.</li>
+        <li>Logs de actividad en aplicaciones (exportaciones, descargas masivas, acciones administrativas).</li>
+        <li>Correlación: “usuario fuera de horario + descarga masiva + subida a nube”.</li>
+      </ul>
+      <div class="callout ok">
+        <strong>Requisito “senior”:</strong> definir casos de uso (use cases) y alertas útiles, no “logear por logear”.
+      </div>
+
+      <h3>4.4 UEBA (User and Entity Behavior Analytics)</h3>
+      <p>
+        UEBA busca <strong>anomalías de comportamiento</strong> (no solo “reglas fijas”).
+        Ejemplo conceptual: un usuario que nunca toca finanzas y de repente exporta 10.000 registros.
+      </p>
+      <ul>
+        <li>Baselines por usuario/rol (“lo normal” vs “lo anómalo”).</li>
+        <li>Detección de patrones extraños: horario, ubicación, volumen, recursos accedidos.</li>
+        <li>Muy útil para insiders comprometidos y para negligencia reiterada.</li>
+      </ul>
+      <div class="callout">
+        <strong>Ojo:</strong> UEBA no sustituye controles. Complementa y reduce “tiempo de detección”.
+      </div>
+
+      <h3>4.5 DLP (Data Loss Prevention)</h3>
+      <p>
+        DLP intenta evitar que los datos salgan sin control.
+      </p>
+      <ul>
+        <li>Bloqueo o alerta en envíos de datos sensibles (email, web uploads, nube).</li>
+        <li>Políticas por tipo de dato: PII, credenciales, secretos, documentación confidencial.</li>
+        <li>Marcas y clasificación (data classification) para aplicar políticas coherentes.</li>
+      </ul>
+      <div class="callout warn">
+        <strong>Punto práctico:</strong> DLP funciona mejor cuando hay clasificación de datos y procesos claros.
+      </div>
+
+      <h3>4.6 Offboarding (salida de empleados) y gestión de accesos</h3>
+      <p>
+        Una de las causas reales más frecuentes de riesgo insider es el offboarding mal hecho:
+        cuentas vivas, tokens válidos, accesos a VPN, repositorios, SaaS.
+      </p>
+      <ul>
+        <li>Revocar accesos el mismo día de salida (o antes si es necesario).</li>
+        <li>Rotación de secretos compartidos (tokens, claves de servicio).</li>
+        <li>Revisión de pertenencia a grupos y permisos heredados.</li>
+      </ul>
+
+      <h3>4.7 Controles de cambios (Change Management)</h3>
+      <p>
+        Reduce sabotaje y errores: cualquier cambio crítico debe ser trazable y revisado.
+      </p>
+      <ul>
+        <li>Aprobaciones (4-eyes principle) para cambios en producción.</li>
+        <li>Versionado (Git) y revisiones (code review) obligatorias.</li>
+        <li>Registros de cambios: quién, qué, cuándo, por qué (con ticket).</li>
+        <li>Separación de entornos: dev/staging/prod.</li>
+      </ul>
+
+      <div class="callout ok">
+        <strong>Resumen defensivo:</strong> Prevención (mínimo privilegio, MFA/PAM, change control) + Detección (logging/SIEM, UEBA) + Respuesta (offboarding, playbooks).
+      </div>
+    </section>
+
+    <section id="como-se-documenta">
+      <h2>5) Cómo se documenta esto en un dossier (enfoque “máster”)</h2>
+      <p class="muted">
+        Una forma muy potente es redactarlo como “riesgos + controles”.
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Riesgo insider</th>
+            <th>Ejemplo conceptual</th>
+            <th>Controles recomendados</th>
+            <th>Evidencia/medición (blue team)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Exfiltración</td>
+            <td>Exportaciones masivas y subida a nube personal</td>
+            <td>Least privilege + DLP + SIEM + UEBA</td>
+            <td>Alertas por volumen, logs de export, bloqueos DLP</td>
+          </tr>
+          <tr>
+            <td>Abuso de privilegios</td>
+            <td>Admin accede a datos sin justificación</td>
+            <td>PAM + approvals + logging + revisión de permisos</td>
+            <td>Session recording, tickets, auditorías periódicas</td>
+          </tr>
+          <tr>
+            <td>Sabotaje</td>
+            <td>Cambios no aprobados en producción</td>
+            <td>Control de cambios + SoD + backups + SIEM</td>
+            <td>Auditoría de cambios, alertas, restauración controlada</td>
+          </tr>
+          <tr>
+            <td>Cuenta comprometida</td>
+            <td>Acceso desde ubicación/hora anómala</td>
+            <td>MFA + UEBA + detección de anomalías</td>
+            <td>Alertas de impossible travel, anomalías de sesión</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout warn">
+        <strong>Tip:</strong> En relacion con la parte web (enumeración), conviene mencionar que
+        “una misconfiguración (A05) puede facilitar el compromiso de cuentas internas”, y por eso logging/MFA importa.
+      </div>
+    </section>
+
+    <section id="cierre">
+      <h2>Cierre (conceptos que debes dominar)</h2>
+      <ul>
+        <li><strong>Insider</strong> = alguien con acceso legítimo (o que lo tuvo) que genera riesgo.</li>
+        <li>Tipos: <strong>malicioso</strong>, <strong>negligente</strong>, <strong>comprometido</strong>.</li>
+        <li>Tácticas: <strong>abuso de privilegios</strong>, <strong>exfiltración</strong>, <strong>sabotaje</strong>, <strong>fraude</strong>.</li>
+        <li>Defensa moderna: <strong>mínimo privilegio</strong> + <strong>MFA/PAM</strong> + <strong>logging/SIEM</strong> + <strong>UEBA</strong> + <strong>DLP</strong> + <strong>offboarding</strong> + <strong>controles de cambios</strong>.</li>
+      </ul>
+
+      <div class="callout ok">
+      
+        “La amenaza interna se mitiga combinando controles preventivos (least privilege, MFA/PAM, change management)
+        y detectivos (logging/SIEM, UEBA, DLP), junto con procesos organizativos robustos (offboarding y auditorías periódicas).”
+      </div>
+    </section>
+          <p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+
+
+  </div>
+</body>
+</html>

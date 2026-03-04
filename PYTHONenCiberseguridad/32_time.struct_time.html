@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Tema 8 - time.struct_time en Python</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 40px;
+      background-color: #ffffff;
+      color: #222;
+      line-height: 1.6;
+    }
+    h1, h2, h3 {
+      color: #003366;
+    }
+    pre {
+      background-color: #f0f0f0;
+      padding: 10px;
+      border-left: 4px solid #007acc;
+      overflow-x: auto;
+    }
+    code {
+      background-color: #e1e1e1;
+      padding: 2px 4px;
+    }
+    .tabla {
+      border-collapse: collapse;
+      margin: 20px 0;
+      width: 100%;
+    }
+    .tabla th, .tabla td {
+      border: 1px solid #ccc;
+      padding: 8px 12px;
+      text-align: left;
+    }
+    .tabla th {
+      background-color: #e6f2ff;
+    }
+  </style>
+</head>
+<body>
+  <h1>Tema 8: <code>time.struct_time</code> en Python</h1>
+
+  <p>La estructura <code>time.struct_time</code> es un tipo de dato devuelto por funciones como <code>time.localtime()</code> o <code>time.gmtime()</code>. Representa una fecha y hora en forma estructurada y accesible por atributos.</p>
+
+  <h2>¿Cómo se obtiene?</h2>
+  <pre><code>import time
+
+t_utc = time.gmtime()
+t_local = time.localtime()
+print("UTC:", t_utc)
+print("Local:", t_local)</code></pre>
+
+  <h2>Atributos de <code>struct_time</code></h2>
+  <table class="tabla">
+    <tr><th>Atributo</th><th>Significado</th></tr>
+    <tr><td>tm_year</td><td>Año (ej: 2026)</td></tr>
+    <tr><td>tm_mon</td><td>Mes (1-12)</td></tr>
+    <tr><td>tm_mday</td><td>Día del mes (1-31)</td></tr>
+    <tr><td>tm_hour</td><td>Hora (0-23)</td></tr>
+    <tr><td>tm_min</td><td>Minutos (0-59)</td></tr>
+    <tr><td>tm_sec</td><td>Segundos (0-59)</td></tr>
+    <tr><td>tm_wday</td><td>Día de la semana (0=lunes)</td></tr>
+    <tr><td>tm_yday</td><td>Día del año (1-366)</td></tr>
+    <tr><td>tm_isdst</td><td>Horario de verano (1=Sí, 0=No, -1=Desconocido)</td></tr>
+  </table>
+
+  <h2>Ejemplo práctico</h2>
+  <pre><code>import time
+
+actual = time.localtime()
+print("Hora actual:", actual.tm_hour, ":", actual.tm_min)
+print("Día del año:", actual.tm_yday)</code></pre>
+
+  <h2>Exploración con bucles</h2>
+  <pre><code>for attr in dir(actual):
+    if attr.startswith("tm_"):
+        print(attr, "=", getattr(actual, attr))</code></pre>
+
+  <h2>Aplicación en Ciberseguridad</h2>
+  <ul>
+    <li>Extraer hora/día exacto de logs o eventos para informes forenses.</li>
+    <li>Filtrar eventos por franja horaria (por ejemplo, ataques nocturnos).</li>
+    <li>Comparar fechas exactas en análisis multifuente.</li>
+  </ul>
+
+  <h2>Resumen</h2>
+  <ul>
+    <li><code>struct_time</code> es una forma legible y estructurada del tiempo.</li>
+    <li>Accede a datos como hora, día, mes, zona horaria.</li>
+    <li>Ideal para scripting forense, auditorías y generación de reportes de seguridad.</li>
+  </ul>
+   <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+</body>
+</html>

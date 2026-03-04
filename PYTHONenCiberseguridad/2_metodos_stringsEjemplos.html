@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Tema 2: Métodos de Strings en Python</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #f9f9f9; color: #333; }
+        h1, h2 { color: #003366; }
+        code { background: #eee; padding: 2px 4px; border-radius: 4px; }
+        pre { background: #eee; padding: 10px; border-radius: 4px; overflow-x: auto; }
+        section { margin-bottom: 30px; }
+        .cybersec { background-color: #e0f7fa; padding: 10px; border-left: 5px solid #0288d1; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <h1>Tema 2: Métodos de Strings en Python</h1>
+
+    <section>
+        <h2>2.1 Métodos Básicos</h2>
+        <ul>
+            <li><code>.capitalize()</code>: Capitaliza la primera letra.</li>
+            <li><code>.lower()</code>: Convierte todo a minúsculas.</li>
+            <li><code>.upper()</code>: Convierte todo a mayúsculas.</li>
+            <li><code>.swapcase()</code>: Invierte mayúsculas y minúsculas.</li>
+            <li><code>.title()</code>: Capitaliza la primera letra de cada palabra.</li>
+            <li><code>.strip()</code>: Elimina espacios al inicio y final.</li>
+        </ul>
+
+        <pre><code>
+cadena = "  mi Cadena De Ejemplo  "
+print(cadena.capitalize())  # Mi cadena de ejemplo
+print(cadena.lower())       #   mi cadena de ejemplo  
+print(cadena.upper())       #   MI CADENA DE EJEMPLO  
+print(cadena.swapcase())    #   MI cADENA dE eJEMPLO  
+print(cadena.title())       #   Mi Cadena De Ejemplo  
+print(cadena.strip())       # mi Cadena De Ejemplo
+        </code></pre>
+
+        <div class="cybersec">
+            <strong>Aplicación en Ciberseguridad:</strong>
+            <ul>
+                <li>Normalizar entradas antes de validarlas (por ejemplo, nombres de usuario).</li>
+                <li>Evitar errores por diferencias en mayúsculas/minúsculas.</li>
+                <li>Eliminar espacios extra en datos de entrada que pueden alterar autenticaciones.</li>
+            </ul>
+        </div>
+    </section>
+
+    <section>
+        <h2>2.2 Comprobaciones con Strings</h2>
+        <ul>
+            <li><code>.isalpha()</code>: Verifica si todos los caracteres son letras.</li>
+            <li><code>.isalnum()</code>: Letras y números (sin espacios).</li>
+            <li><code>.isnumeric()</code>: Solo números.</li>
+            <li><code>.isascii()</code>: Si todos los caracteres son ASCII.</li>
+        </ul>
+
+        <pre><code>
+cadena = "Python3"
+print(cadena.isalpha())   # False
+print(cadena.isalnum())   # True
+print("1234".isnumeric()) # True
+print("ABC".isascii())    # True
+        </code></pre>
+
+        <div class="cybersec">
+            <strong>Aplicación en Ciberseguridad:</strong>
+            <ul>
+                <li>Comprobación de contraseñas: ¿son suficientemente seguras? ¿solo letras o también números?</li>
+                <li>Validar que un input de usuario no contenga caracteres especiales (evitar inyecciones).</li>
+                <li>Detectar datos mal formateados en archivos de logs o respuestas de red.</li>
+            </ul>
+        </div>
+    </section>
+
+    <section>
+        <h2>2.3 Escenarios Reales en Red Team</h2>
+        <ul>
+            <li>Un script de fuerza bruta necesita comprobar si el campo que se prueba es válido.</li>
+            <li>Al analizar una base de datos de contraseñas, se puede filtrar con `.isalpha()` para detectar entradas débiles.</li>
+            <li>En reconocimiento, sanitizar nombres de dominios, subdominios o parámetros de URL antes de usarlos.</li>
+        </ul>
+
+        <pre><code># Sanitizar un parámetro recibido por entrada
+entrada = " admin\n"
+entrada = entrada.strip().lower()
+if entrada == "admin":
+    print("Coincide con usuario admin")
+        </code></pre>
+    </section>
+ <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+</body>
+</html>

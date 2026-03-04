@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uso Básico de bWAPP - Dossier de Ciberseguridad</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f7f7f7;
+            color: #1a1a1a;
+            padding: 20px;
+            max-width: 960px;
+            margin: auto;
+        }
+        h1, h2 {
+            color: #0a3970;
+        }
+        code {
+            background-color: #e0e0e0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+        section {
+            margin-bottom: 30px;
+        }
+        ul {
+            margin-top: 0.5em;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 Uso Básico de bWAPP</h1>
+
+    <section>
+        <h2>Acceso al sistema</h2>
+        <p>Una vez instalado bWAPP y ejecutado <code>install.php</code>, puedes acceder a la plataforma desde el navegador en:</p>
+        <pre><code>http://localhost/bwapp/login.php</code></pre>
+        <p>Las credenciales por defecto son:</p>
+        <ul>
+            <li><strong>Usuario:</strong> bee</li>
+            <li><strong>Contraseña:</strong> bug</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>Interfaz principal</h2>
+        <p>Una vez autenticado, verás el panel de bWAPP con las siguientes secciones clave:</p>
+        <ul>
+            <li><strong>Choose your bug:</strong> lista desplegable con todas las vulnerabilidades disponibles.</li>
+            <li><strong>Set Security Level:</strong> elige entre bajo, medio y alto.</li>
+            <li><strong>Reset:</strong> restablece el entorno a su estado inicial.</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>Niveles de seguridad</h2>
+        <p>Este sistema permite cambiar el nivel de seguridad para simular diferentes entornos:</p>
+        <ul>
+            <li><strong>Low:</strong> Sin validaciones, ideal para principiantes.</li>
+            <li><strong>Medium:</strong> Controles mínimos aplicados.</li>
+            <li><strong>High:</strong> Simula aplicaciones con protecciones básicas.</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>Vulnerabilidades disponibles</h2>
+        <p>bWAPP incluye más de 100 vulnerabilidades agrupadas por categorías como:</p>
+        <ul>
+            <li>OWASP Top 10 (XSS, SQLi, CSRF, etc.)</li>
+            <li>HTML5 Security</li>
+            <li>XML/XPath Injection</li>
+            <li>Security Misconfiguration</li>
+            <li>Server-Side Includes (SSI)</li>
+            <li>XML External Entity (XXE)</li>
+            <li>Command Injection</li>
+            <li>Broken Authentication</li>
+        </ul>
+        <p>Estas vulnerabilidades pueden seleccionarse desde el panel principal para realizar pruebas.</p>
+    </section>
+
+    <section>
+        <h2>Ejemplo de uso</h2>
+        <p>Un caso típico para empezar:</p>
+        <ol>
+            <li>Inicia sesión como <code>bee / bug</code>.</li>
+            <li>Selecciona la vulnerabilidad <strong>SQL Injection (GET/Search)</strong>.</li>
+            <li>Elige nivel de seguridad "Low".</li>
+            <li>Introduce un parámetro vulnerable como <code>' OR '1'='1</code> para validar la existencia del fallo.</li>
+        </ol>
+        <p>Desde ahí puedes avanzar en la explotación y aprender contramedidas.</p>
+    </section>
+        <p> <strong>© 2025 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. </strong>
+
+</body>
+</html>

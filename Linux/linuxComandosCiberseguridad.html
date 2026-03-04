@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Comandos avanzados de Linux para Ciberseguridad</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    .linux-sec {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.6;
+    }
+    .linux-sec h1,
+    .linux-sec h2,
+    .linux-sec h3 {
+      font-weight: 700;
+    }
+    .linux-sec h1 {
+      font-size: 2rem;
+      margin-bottom: 0.4rem;
+    }
+    .linux-sec h2 {
+      margin-top: 2rem;
+      margin-bottom: 0.5rem;
+      font-size: 1.4rem;
+    }
+    .linux-sec h3 {
+      margin-top: 1.5rem;
+      margin-bottom: 0.3rem;
+      font-size: 1.15rem;
+    }
+    .linux-sec p {
+      margin: 0.4rem 0;
+    }
+    .tagline {
+      color: #9ca3af;
+      margin-bottom: 1.2rem;
+      font-size: 0.95rem;
+    }
+    .linux-sec code {
+      font-family: "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+      font-size: 0.92rem;
+      background: #030712;
+      color: #e5e7eb;
+      padding: 0.12rem 0.35rem;
+      border-radius: 4px;
+    }
+    .linux-sec pre {
+      background: #030712;
+      color: #e5e7eb;
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      overflow-x: auto;
+      font-size: 0.9rem;
+      margin: 0.6rem 0 1rem;
+    }
+    .linux-sec strong {
+      font-weight: 600;
+    }
+    .linux-sec ul {
+      margin: 0.4rem 0 0.8rem 1.2rem;
+    }
+    .linux-sec li {
+      margin: 0.2rem 0;
+    }
+    .linux-sec .index-links {
+      font-size: 0.95rem;
+      margin-bottom: 1.5rem;
+    }
+    .linux-sec .index-links a {
+      margin-right: 0.8rem;
+      text-decoration: none;
+      color: #38bdf8;
+    }
+    .linux-sec .index-links a:hover {
+      text-decoration: underline;
+    }
+    .sec-badge {
+      display: inline-block;
+      background: #0f172a;
+      color: #e5e7eb;
+      padding: 0.1rem 0.5rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      margin-left: 0.25rem;
+      border: 1px solid #1f2937;
+    }
+    .linux-tip,
+    .linux-warning {
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      margin: 1rem 0;
+    }
+    .linux-tip {
+      background: #022c22;
+      border-left: 4px solid #10b981;
+      color: #d1fae5;
+    }
+    .linux-warning {
+      background: #7f1d1d;
+      border-left: 4px solid #f97373;
+      color: #fee2e2;
+    }
+    .pill {
+      display: inline-block;
+      border-radius: 9999px;
+      padding: 0.1rem 0.6rem;
+      font-size: 0.75rem;
+      background: #0b1120;
+      color: #e5e7eb;
+      border: 1px solid #1d283a;
+      margin-right: 0.35rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="linux-sec">
+    <header>
+      <h1>Comandos avanzados de Linux para Ciberseguridad</h1>
+      <p class="tagline">
+        Una guía práctica con comandos que se usan a diario en hacking ético,
+        análisis forense y defensa (blue team). Siempre en entornos
+        <strong>legales</strong> y <strong>autorizados</strong>.
+      </p>
+      <nav class="index-links">
+        <strong>Índice:</strong>
+        <a href="#legal">Aviso legal</a>
+        <a href="#recon">Reconocimiento y red</a>
+        <a href="#netcat">Netcat y conexiones</a>
+        <a href="#tcpdump">Captura de tráfico</a>
+        <a href="#logs">Logs y análisis</a>
+        <a href="#firewall">Firewall y puertos</a>
+        <a href="#crypto">Criptografía básica</a>
+      </nav>
+    </header>
+
+    <section id="legal">
+      <div class="linux-warning">
+        ⚠️ <strong>Aviso importante:</strong><br />
+        Los comandos de esta guía son herramientas de trabajo en ciberseguridad.
+        Úsalos <strong>solo</strong> en:
+        <ul>
+          <li>Laboratorios propios.</li>
+          <li>Entornos de práctica (máquinas vulnerables, CTF, etc.).</li>
+          <li>Redes o sistemas donde tengas <strong>permiso explícito</strong>.</li>
+        </ul>
+        Usarlos sin autorización puede ser <strong>ilegal</strong>.
+      </div>
+    </section>
+
+    <!-- RECONOCIMIENTO Y RED -->
+    <section id="recon">
+      <h2>1. Reconocimiento y exploración de red</h2>
+      <p>
+        En ciberseguridad, el reconocimiento es la fase donde descubrimos hosts,
+        puertos y servicios. Aquí entran en juego <code>nmap</code>, <code>ip</code>,
+        <code>traceroute</code>, <code>whois</code> y compañía.
+      </p>
+
+      <h3>1.1 nmap <span class="sec-badge">básico pero muy poderoso</span></h3>
+      <p><code>nmap</code> es el escáner de puertos más famoso:</p>
+      <pre><code># Escaneo simple de puertos más comunes
+nmap 192.168.1.10
+
+# Escaneo de todos los puertos TCP
+nmap -p- 192.168.1.10
+
+# Detección de servicios y versiones (-sV) + detección S.O. (-O)
+sudo nmap -sV -O 192.168.1.10
+
+# Escaneo de una subred completa
+nmap 192.168.1.0/24</code></pre>
+
+      <div class="linux-tip">
+        💡 <strong>Buen hábito:</strong> empieza siempre con un escaneo suave
+        (sin -p- ni opciones muy agresivas) y ve subiendo el nivel según lo
+        que necesites y lo que te permita el entorno.
+      </div>
+
+      <h3>1.2 ip, ping, traceroute, whois, dig</h3>
+      <p>
+        Para entender la red en la que estás, estos comandos son básicos:
+      </p>
+
+      <pre><code># Ver interfaces y direcciones IP
+ip a
+
+# Hacer ping a un host
+ping 8.8.8.8
+
+# Trazar la ruta hasta un host
+traceroute google.com
+
+# Información WHOIS de un dominio
+whois midominio.com
+
+# Consultar DNS de un dominio (A, MX, etc.)
+dig midominio.com
+dig MX midominio.com</code></pre>
+    </section>
+
+    <!-- NETCAT Y CONEXIONES -->
+    <section id="netcat">
+      <h2>2. Netcat y conexiones a bajo nivel</h2>
+      <p>
+        <code>netcat</code> (a menudo <code>nc</code>) es como la
+        <strong>navaja suiza</strong> de las conexiones de red:
+        escanear puertos, abrir listeners, enviar datos, etc.
+      </p>
+
+      <h3>2.1 Escanear puertos con nc</h3>
+      <pre><code># Escaneo rápido de puertos del 1 al 1024
+nc -zv 192.168.1.10 1-1024</code></pre>
+
+      <h3>2.2 Listener simple (servidor improvisado)</h3>
+      <pre><code># Escuchar en el puerto 4444
+nc -lvnp 4444
+
+# Desde otro host, conectar:
+nc 192.168.1.10 4444</code></pre>
+
+      <h3>2.3 Enviar archivos con netcat</h3>
+      <pre><code># En el receptor (escucha):
+nc -lvnp 4444 > fichero_recibido.bin
+
+# En el emisor (envía):
+nc 192.168.1.10 4444 &lt; fichero_original.bin</code></pre>
+
+      <div class="linux-tip">
+        🔐 En contextos de seguridad, <code>nc</code> se usa para pruebas de
+        conectividad, transferencias rápidas en laboratorio y simulación de
+        servicios. No lo uses para crear backdoors en sistemas ajenos.
+      </div>
+    </section>
+
+    <!-- TCPDUMP / CAPTURA -->
+    <section id="tcpdump">
+      <h2>3. Captura y análisis rápido de tráfico: tcpdump</h2>
+      <p>
+        <code>tcpdump</code> captura paquetes directamente desde la línea de
+        comandos. Es ideal para trabajar en servidores sin entorno gráfico o
+        para análisis rápido.
+      </p>
+
+      <h3>3.1 Captura básica</h3>
+      <pre><code># Capturar tráfico en la interfaz eth0
+sudo tcpdump -i eth0
+
+# Guardar captura en un archivo pcap para abrir luego con Wireshark
+sudo tcpdump -i eth0 -w captura.pcap</code></pre>
+
+      <h3>3.2 Filtrado por host y puerto</h3>
+      <pre><code># Tráfico hacia/desde una IP
+sudo tcpdump -i eth0 host 192.168.1.50
+
+# Tráfico HTTP (puerto 80)
+sudo tcpdump -i eth0 port 80
+
+# Tráfico TCP hacia el puerto 22 (SSH)
+sudo tcpdump tcp port 22</code></pre>
+
+      <div class="linux-tip">
+        💡 Combina <span class="pill">tcpdump</span> + 
+        <span class="pill">Wireshark</span>: captura en el servidor con
+        <code>tcpdump</code>, y analiza el fichero <code>.pcap</code> luego
+        con Wireshark en tu equipo.
+      </div>
+    </section>
+
+    <!-- LOGS Y ANALISIS -->
+    <section id="logs">
+      <h2>4. Logs del sistema y análisis en terminal</h2>
+      <p>
+        Un buen analista (blue team) vive entre <strong>logs</strong>. En Linux
+        la combinación de <code>journalctl</code>, <code>tail</code>,
+        <code>grep</code> y <code>less</code> es clave.
+      </p>
+
+      <h3>4.1 journalctl (sistemas con systemd)</h3>
+      <pre><code># Ver los logs del sistema
+journalctl
+
+# Ver logs desde el arranque actual
+journalctl -b
+
+# Logs de un servicio concreto
+journalctl -u ssh
+
+# Ver logs en "tiempo real" de un servicio
+journalctl -fu ssh</code></pre>
+
+      <h3>4.2 tail y grep sobre /var/log</h3>
+      <pre><code># Ver las últimas líneas de un log
+tail -n 50 /var/log/auth.log
+
+# Seguir un log en tiempo real
+tail -f /var/log/auth.log
+
+# Buscar intentos fallidos de login
+grep "Failed password" /var/log/auth.log</code></pre>
+
+      <h3>4.3 Filtrar con grep, awk, sed</h3>
+      <pre><code># Buscar una IP concreta
+grep "192.168.1.50" /var/log/auth.log
+
+# Mostrar solo la columna de la IP (ejemplo simple con awk)
+grep "Failed password" /var/log/auth.log | awk '{print $11}' | sort | uniq -c</code></pre>
+
+      <div class="linux-tip">
+        📊 Con unas pocas tuberías (<code>|</code>), puedes convertir un log
+        enorme en <strong>información útil</strong>:
+        IPs que más atacan, usuarios más objetivos, horas pico, etc.
+      </div>
+    </section>
+
+    <!-- FIREWALL / PUERTOS -->
+    <section id="firewall">
+      <h2>5. Puertos, firewall y estado de la red</h2>
+
+      <h3>5.1 Ver conexiones y puertos en escucha</h3>
+      <pre><code># Ver puertos abiertos y conexiones (ss es el sucesor de netstat)
+ss -tulpn
+
+# Solo TCP en escucha
+ss -tln</code></pre>
+
+      <h3>5.2 iptables / nftables (visión rápida)</h3>
+      <p>
+        En muchos sistemas todavía verás <code>iptables</code>, aunque
+        <code>nftables</code> es la tecnología más moderna.
+      </p>
+
+      <pre><code># Ver reglas actuales de iptables
+sudo iptables -L -n -v
+
+# En sistemas con nftables
+sudo nft list ruleset</code></pre>
+
+      <h3>5.3 ufw (Firewall amigable en Ubuntu)</h3>
+      <pre><code># Ver estado actual
+sudo ufw status verbose
+
+# Permitir SSH
+sudo ufw allow 22/tcp
+
+# Denegar un puerto
+sudo ufw deny 8080/tcp
+
+# Activar el firewall
+sudo ufw enable</code></pre>
+
+      <div class="linux-warning">
+        ⚠️ Un error con el firewall puede dejarte fuera de tu propio servidor.
+        Cuando pruebes reglas, hazlo con cuidado y, si es remoto, ten un plan
+        de acceso alternativo (consola, panel del proveedor, etc.).
+      </div>
+    </section>
+
+    <!-- CRIPTO / HASHES -->
+    <section id="crypto">
+      <h2>6. Criptografía básica desde la terminal</h2>
+      <p>
+        En ciberseguridad es habitual trabajar con <strong>hashes</strong> y
+        cifrados. Sin entrar en técnicas ofensivas, veamos usos legítimos
+        para verificar integridad y practicar conceptos.
+      </p>
+
+      <h3>6.1 Calcular hashes (integridad de ficheros)</h3>
+      <pre><code># SHA256 de un archivo
+sha256sum fichero.iso
+
+# MD5 (cada vez menos recomendado, pero aún lo verás)
+md5sum fichero.iso</code></pre>
+
+      <h3>6.2 openssl para cifrado y pruebas</h3>
+      <pre><code># Cifrar un archivo con AES-256-CBC (pedirá contraseña)
+openssl enc -aes-256-cbc -salt -in secreto.txt -out secreto.enc
+
+# Descifrar
+openssl enc -d -aes-256-cbc -in secreto.enc -out secreto_descifrado.txt</code></pre>
+
+      <h3>6.3 Generar claves RSA (laboratorio)</h3>
+      <pre><code># Generar clave privada RSA 2048 bits
+openssl genrsa -out clave_privada.pem 2048
+
+# Extraer clave pública
+openssl rsa -in clave_privada.pem -pubout -out clave_publica.pem</code></pre>
+
+      <div class="linux-tip">
+        🔐 Practicar con <code>openssl</code> te ayuda a entender cómo funcionan
+        conceptos que luego verás en HTTPS, SSH, VPNs, etc.
+      </div>
+    </section>
+
+    <!-- CIERRE -->
+    <footer>
+      <h2>7. Cómo seguir practicando</h2>
+      <p>
+        La mejor forma de aprender estos comandos no es memorizarlos,
+        sino <strong>jugar con ellos</strong> en un laboratorio:
+      </p>
+      <ul>
+        <li>Máquinas virtuales (Kali + una víctima tipo Ubuntu/Metasploitable).</li>
+        <li>Plataformas de CTF / laboratorio.</li>
+        <li>Escribir tus propios “chuletarios” de comandos con ejemplos.</li>
+      </ul>
+      <p style="margin-top: 2rem; font-size: 0.85rem; color: #6b7280;">
+  
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+    </footer>
+  </main>
+</body>
+</html>

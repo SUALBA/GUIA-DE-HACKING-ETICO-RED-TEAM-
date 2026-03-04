@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>1.7 Gobuster: uso, parámetros y lectura de salida (nivel máster)</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#0f1a2d;
+      --text:#e8eefc;
+      --muted:#a9b7d6;
+      --accent:#7dd3fc;
+      --accent2:#a78bfa;
+      --border:rgba(255,255,255,.10);
+      --codebg:#081024;
+      --ok:#34d399;
+      --warn:#fbbf24;
+      --bad:#fb7185;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
+      background: radial-gradient(1200px 800px at 20% 0%, rgba(125,211,252,.12), transparent 60%),
+                  radial-gradient(900px 600px at 90% 20%, rgba(167,139,250,.10), transparent 60%),
+                  var(--bg);
+      color:var(--text);
+      line-height:1.6;
+    }
+    .container{max-width:1060px; margin:0 auto; padding:28px 18px 90px;}
+    header{
+      padding:22px 18px;
+      background: linear-gradient(135deg, rgba(125,211,252,.12), rgba(167,139,250,.10));
+      border:1px solid var(--border);
+      border-radius:18px;
+      box-shadow: 0 12px 26px rgba(0,0,0,.25);
+    }
+    h1{margin:0 0 6px; font-size:1.78rem; letter-spacing:.2px;}
+    .subtitle{margin:0; color:var(--muted); font-size:1rem;}
+    .tagrow{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;}
+    .tag{
+      border:1px solid var(--border);
+      background: rgba(15,26,45,.55);
+      padding:6px 10px;
+      border-radius:999px;
+      color:var(--muted);
+      font-size:.85rem;
+    }
+
+    section{
+      margin-top:18px;
+      padding:18px;
+      background: rgba(15,26,45,.65);
+      border:1px solid var(--border);
+      border-radius:16px;
+    }
+    h2{margin:0 0 10px; font-size:1.25rem;}
+    h3{margin:16px 0 8px; font-size:1.06rem;}
+    p{margin:10px 0; color:var(--text);}
+    ul,ol{margin:10px 0 10px 20px; color:var(--text);}
+    li{margin:6px 0;}
+    .muted{color:var(--muted)}
+    .callout{
+      border-left:4px solid var(--accent);
+      background: rgba(8,16,36,.65);
+      padding:12px 12px 12px 14px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      margin:12px 0;
+    }
+    .callout.warn{border-left-color: var(--warn);}
+    .callout.ok{border-left-color: var(--ok);}
+    .callout.bad{border-left-color: var(--bad);}
+
+    pre{
+      margin:12px 0;
+      background: var(--codebg);
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:12px 14px;
+      overflow:auto;
+    }
+    code{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;}
+
+    .grid{display:grid; gap:12px;}
+    @media(min-width:980px){ .grid.two{grid-template-columns: 1fr 1fr;} }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      margin-top:10px;
+      overflow:hidden;
+      border-radius:14px;
+      border:1px solid var(--border);
+    }
+    th, td{
+      padding:10px 12px;
+      border-bottom:1px solid var(--border);
+      vertical-align:top;
+    }
+    th{
+      text-align:left;
+      background: rgba(8,16,36,.75);
+      color: var(--muted);
+      font-weight:600;
+    }
+    tr:last-child td{border-bottom:none;}
+    .hr{height:1px; background: var(--border); margin:14px 0;}
+    .pill{
+      display:inline-block;
+      padding:3px 8px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background: rgba(8,16,36,.65);
+      color:var(--muted);
+      font-size:.85rem;
+      margin-right:6px;
+      margin-top:6px;
+      white-space:nowrap;
+    }
+    .kbd{
+      display:inline-block;
+      padding:2px 7px;
+      border-radius:8px;
+      border:1px solid var(--border);
+      background: rgba(8,16,36,.8);
+      color: var(--text);
+      font-size:.9em;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <h1>1.7 Gobuster (uso y salida) — explicado “clarísimo”</h1>
+      <p class="subtitle">Qué hace gobuster, cómo se usa <code>gobuster dir</code>, qué significa cada parámetro y cómo leer la salida (status/size/URL) con ejemplos prácticos.</p>
+      <div class="tagrow">
+        <span class="tag">Gobuster</span>
+        <span class="tag">gobuster dir</span>
+        <span class="tag">Wordlists</span>
+        <span class="tag">Status • Size</span>
+        <span class="tag">Foco por carpetas</span>
+      </div>
+    </header>
+
+    <section id="idea-base">
+      <h2>¿Qué es Gobuster y qué hace exactamente?</h2>
+      <p>
+        <strong>Gobuster</strong> es una herramienta de <strong>enumeración por diccionario</strong>. En el modo <code>dir</code>,
+        lo que hace es:
+      </p>
+      <ol>
+        <li>Lee una lista de palabras (wordlist).</li>
+        <li>Construye URLs probando cada palabra como ruta.</li>
+        <li>Envía peticiones HTTP al servidor para ver si la ruta existe.</li>
+        <li>Muestra solo las rutas que parecen “interesantes” (porque devuelven un status distinto a 404 o tienen un tamaño diferente).</li>
+      </ol>
+
+      <div class="callout ok">
+        <strong>Traducción simple:</strong> Gobuster “adivina” directorios/archivos probando miles de nombres comunes:
+        <code>/admin</code>, <code>/login</code>, <code>/uploads</code>, etc.
+      </div>
+
+      <div class="callout warn">
+        <strong>Idea clave:</strong> Gobuster no “encuentra vulnerabilidades” directamente. Encuentra <em>superficie</em> (rutas)
+        que luego tú analizas.
+      </div>
+    </section>
+
+    <section id="modo-dir">
+      <h2>Uso de <code>gobuster dir</code> para enumeración de directorios</h2>
+      <p>
+        El modo que te interesa es <code>dir</code> (de “directories”). Sintaxis mental:
+      </p>
+      <pre><code>gobuster dir [PARAMETROS] -u URL -w WORDLIST</code></pre>
+
+      <p class="muted">
+        Lo mínimo imprescindible para que funcione es: <code>-u</code> (objetivo) y <code>-w</code> (diccionario).
+      </p>
+
+      <h3>Ejemplo mínimo (arrancar sin liarte)</h3>
+      <pre><code>gobuster dir -u http://bwapp.je:9000/ \
+  -w /usr/share/seclists/Discovery/Web-Content/raft-medium-directories.txt</code></pre>
+    </section>
+
+    <section id="parametros">
+      <h2>Parámetros tratados (explicación clara + ejemplos)</h2>
+
+      <h3>1) <code>-u</code> — URL objetivo</h3>
+      <p>
+        Es la <strong>base</strong> sobre la que Gobuster va probando rutas.
+      </p>
+      <ul>
+        <li>Si pones <code>-u http://bwapp.je:9000/</code>, probará <code>/admin</code>, <code>/images</code>, etc.</li>
+        <li>Si pones <code>-u http://bwapp.je:9000/admin/</code>, se centra dentro de <code>/admin/</code> (mucho más focal).</li>
+      </ul>
+      <pre><code># Raíz del sitio
+gobuster dir -u http://bwapp.je:9000/ -w &lt;wordlist&gt;
+
+# Foco por carpeta (mejor práctica)
+gobuster dir -u http://bwapp.je:9000/admin/ -w &lt;wordlist&gt;</code></pre>
+
+      <div class="callout ok">
+        <strong>Clave para no liarte:</strong> cambiar <code>-u</code> a una carpeta concreta es “hacer zoom” en esa zona.
+      </div>
+
+      <h3>2) <code>-w</code> — Wordlist (diccionario)</h3>
+      <p>
+        Es el fichero con palabras que Gobuster va a probar. Por ejemplo:
+      </p>
+      <pre><code>-w /usr/share/seclists/Discovery/Web-Content/raft-medium-directories.txt</code></pre>
+      <p class="muted">
+        Si la lista es enorme, tardará más. Si es pequeña, puede perder rutas.
+        Lo profesional es empezar con <strong>medium</strong> y luego ampliar solo donde haya “señal”.
+      </p>
+
+      <h3>3) <code>-x</code> — Extensiones (descubrir archivos)</h3>
+      <p>
+        Por defecto, gobuster dir suele orientarse a rutas “tipo directorio”. Con <code>-x</code> le dices:
+        “prueba también como archivo con estas extensiones”.
+      </p>
+
+      <div class="callout">
+        <strong>Ejemplo:</strong> si en la wordlist aparece <code>portal</code>, con <code>-x php</code> probará
+        <code>/portal.php</code> además de <code>/portal</code>.
+      </div>
+
+      <pre><code># Buscar archivos comunes en PHP y otros formatos típicos
+gobuster dir -u http://bwapp.je:9000/ \
+  -w /usr/share/seclists/Discovery/Web-Content/raft-medium-files.txt \
+  -x php,html,txt,xml,bak,old,zip,pdf</code></pre>
+
+      <div class="callout warn">
+        <strong>Ojo:</strong> cada extensión multiplica el número de peticiones. Empieza con pocas (p. ej. <code>php,txt,bak</code>)
+        y añade más si tiene sentido.
+      </div>
+
+      <h3>4) <code>-t</code> — Threads (concurrencia)</h3>
+      <p>
+        Threads significa cuántas peticiones hará “a la vez”. Más threads = más rápido, pero también:
+      </p>
+      <ul>
+        <li>Más carga al servidor (en labs suele dar igual, en real puede ser problemático).</li>
+        <li>Más riesgo de errores por rate limiting o timeouts.</li>
+      </ul>
+
+      <pre><code># Ejemplo moderado y estable
+gobuster dir -u http://bwapp.je:9000/ -w &lt;wordlist&gt; -t 20
+
+# Más agresivo (solo si el lab lo aguanta)
+gobuster dir -u http://bwapp.je:9000/ -w &lt;wordlist&gt; -t 50</code></pre>
+
+      <div class="callout ok">
+        <strong>Regla simple:</strong> en lab, 20–50 suele ir bien. Si ves fallos raros o resultados inconsistentes, baja threads.
+      </div>
+
+      <h3>5) <code>-b</code> — Códigos negativos (filtrar)</h3>
+      <p>
+        Aquí es donde mucha gente se lía. <code>-b</code> significa:
+        <strong>“No me muestres respuestas con estos códigos”</strong>.
+      </p>
+      <p>
+        El caso típico es filtrar <code>404</code> (no encontrado), porque es “ruido”:
+      </p>
+      <pre><code># No mostrar 404
+gobuster dir -u http://bwapp.je:9000/ -w &lt;wordlist&gt; -b 404</code></pre>
+
+      <div class="callout warn">
+        <strong>Importante:</strong> algunos sitios devuelven “404 falsos” (por ejemplo 200 con una página de error).
+        En esos casos, filtrar solo por código no basta: también debes mirar <strong>Size</strong>.
+      </div>
+
+      <h3>6) <code>-o</code> — Guardar resultados (MUY recomendado)</h3>
+      <p>
+        Guarda la salida en un archivo para:
+      </p>
+      <ul>
+        <li>Revisar con calma.</li>
+        <li>Adjuntar evidencias al dossier.</li>
+        <li>Comparar entre escaneos (root vs carpetas).</li>
+      </ul>
+      <pre><code>gobuster dir -u http://bwapp.je:9000/ \
+  -w /usr/share/seclists/Discovery/Web-Content/raft-medium-directories.txt \
+  -b 404 -t 20 -o gobuster_root.txt</code></pre>
+    </section>
+
+    <section id="lectura-salida">
+      <h2>Interpretación de la salida: <em>Status</em>, <em>Size</em> y URL final</h2>
+
+      <p>Gobuster suele mostrar líneas con este estilo:</p>
+      <pre><code>/admin                (Status: 301) [Size: 0] [--> http://bwapp.je:9000/admin/]
+/images               (Status: 301) [Size: 0] [--> http://bwapp.je:9000/images/]
+/portal.php           (Status: 200) [Size: 1234]
+/server-status        (Status: 200) [Size: 5678]</code></pre>
+
+      <h3>Qué significa cada parte</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Campo</th>
+            <th>Significado</th>
+            <th>Cómo lo usas</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Ruta</strong> (ej. <code>/admin</code>)</td>
+            <td>El “nombre” que probó desde la wordlist</td>
+            <td>Es el hallazgo que debes validar</td>
+          </tr>
+          <tr>
+            <td><strong>Status</strong> (200/301/302/403/404/500)</td>
+            <td>Código HTTP de respuesta</td>
+            <td>Clasifica si existe, redirige, restringe, falla, etc.</td>
+          </tr>
+          <tr>
+            <td><strong>Size</strong></td>
+            <td>Tamaño del body devuelto (aprox.)</td>
+            <td>Sirve para detectar errores camuflados o respuestas repetidas</td>
+          </tr>
+          <tr>
+            <td><strong>URL final</strong> (cuando hay redirección)</td>
+            <td>Destino de la redirección (si existe)</td>
+            <td>La ruta “real” es el destino (p. ej. <code>/admin/</code>)</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Lectura rápida por códigos (muy clara)</h3>
+      <ul>
+        <li><span class="pill">200</span> existe y es accesible (revisar contenido).</li>
+        <li><span class="pill">301/302</span> existe, pero te redirige (normal en directorios: <code>/admin</code> → <code>/admin/</code>).</li>
+        <li><span class="pill">403</span> existe, pero no tienes permiso (ruta sensible; buen hallazgo).</li>
+        <li><span class="pill">404</span> no existe (ruido; se filtra con <code>-b 404</code>).</li>
+        <li><span class="pill">500</span> error interno (ruta que rompe algo; documentar y validar reproducibilidad).</li>
+      </ul>
+
+      <div class="callout ok">
+        <strong>Truco visual:</strong> si ves muchas rutas con el mismo <code>Status</code> y el mismo <code>Size</code>,
+        puede ser un “error custom” repetido. En ese caso, valida con <code>curl</code> y revisa el body.
+      </div>
+    </section>
+
+    <section id="ejemplos-completos">
+      <h2>Ejemplos completos (para no perderte)</h2>
+
+      <h3>Ejemplo A: Escaneo base del root (directorios)</h3>
+      <pre><code>gobuster dir -u http://bwapp.je:9000/ \
+  -w /usr/share/seclists/Discovery/Web-Content/raft-medium-directories.txt \
+  -b 404 -t 20 -o gobuster_root_dirs.txt</code></pre>
+      <p class="muted">
+        Objetivo: descubrir carpetas principales (admin, images, documents, etc.).
+      </p>
+
+      <h3>Ejemplo B: Escaneo de archivos (extensiones) en el root</h3>
+      <pre><code>gobuster dir -u http://bwapp.je:9000/ \
+  -w /usr/share/seclists/Discovery/Web-Content/raft-medium-files.txt \
+  -x php,txt,xml,bak,old,zip,pdf \
+  -b 404 -t 20 -o gobuster_root_files.txt</code></pre>
+      <p class="muted">
+        Objetivo: encontrar <code>portal.php</code>, <code>robots.txt</code>, backups <code>.bak</code>, PDFs, etc.
+      </p>
+
+      <h3>Ejemplo C: Foco por carpeta (la clave para avanzar rápido)</h3>
+      <p>
+        Si ya sabes que existe <code>/admin/</code>, lo profesional es enumerar dentro:
+      </p>
+      <pre><code>gobuster dir -u http://bwapp.je:9000/admin/ \
+  -w /usr/share/seclists/Discovery/Web-Content/raft-medium-directories.txt \
+  -b 404 -t 20 -o gobuster_admin_dirs.txt</code></pre>
+
+      <p>Y lo mismo para <code>/passwords/</code>:</p>
+      <pre><code>gobuster dir -u http://bwapp.je:9000/passwords/ \
+  -w /usr/share/seclists/Discovery/Web-Content/raft-medium-files.txt \
+  -x txt,xml,bak,old,zip,pdf \
+  -b 404 -t 20 -o gobuster_passwords_files.txt</code></pre>
+
+      <div class="callout ok">
+        <strong>Por qué esto funciona tan bien:</strong> una carpeta interesante suele “ocultar” más recursos dentro.
+        Enumerar dentro de ella te da mucho más valor que seguir tirando diccionario en el root.
+      </div>
+    </section>
+
+    <section id="validacion">
+      <h2>Validación de resultados (para que quede sólido)</h2>
+      <p>
+        Cuando Gobuster te da una ruta, <strong>no te quedes solo con la salida</strong>. Valida con una petición simple:
+      </p>
+      <pre><code>curl -I http://bwapp.je:9000/admin/
+curl -I http://bwapp.je:9000/passwords/
+curl -I http://bwapp.je:9000/portal.php</code></pre>
+
+      <div class="callout warn">
+        <strong>Por qué es importante:</strong> así confirmas el status real, ves headers (Location en 301, cookies, server, etc.)
+        y reduces falsos positivos.
+      </div>
+    </section>
+
+    <section id="resumen">
+      <h2>Resumen “sin lío” (chuleta mental)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Concepto</th>
+            <th>Qué es</th>
+            <th>Cómo lo piensas</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>-u</code></td>
+            <td>URL base</td>
+            <td>“¿Dónde busco?”</td>
+          </tr>
+          <tr>
+            <td><code>-w</code></td>
+            <td>Lista de palabras</td>
+            <td>“¿Qué nombres pruebo?”</td>
+          </tr>
+          <tr>
+            <td><code>-x</code></td>
+            <td>Extensiones</td>
+            <td>“¿Qué tipos de archivos quiero probar?”</td>
+          </tr>
+          <tr>
+            <td><code>-t</code></td>
+            <td>Threads</td>
+            <td>“¿Qué velocidad/carga aplico?”</td>
+          </tr>
+          <tr>
+            <td><code>-b</code></td>
+            <td>Bloquear códigos</td>
+            <td>“No me muestres el ruido (p.ej. 404)”</td>
+          </tr>
+          <tr>
+            <td><code>-o</code></td>
+            <td>Output a fichero</td>
+            <td>“Guardo evidencia para el dossier”</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout ok">
+        <strong>Cierre senior:</strong> Gobuster es una linterna: ilumina rutas. Tu trabajo es (1) validar, (2) priorizar,
+        (3) profundizar por carpetas (admin/passwords/soap) y (4) documentar con evidencias.
+      </div>
+    </section>
+    
+      <p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+
+  </div>
+</body>
+</html>

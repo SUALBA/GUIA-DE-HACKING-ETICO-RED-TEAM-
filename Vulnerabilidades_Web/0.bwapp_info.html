@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>bWAPP - Buggy Web Application</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Introducción a bWAPP - una aplicación web vulnerable para aprender ciberseguridad.">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #0f1117;
+            color: #f0f0f0;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+        }
+        header {
+            background-color: #1a1c23;
+            padding: 20px;
+            text-align: center;
+        }
+        header h1 {
+            color: #ffcc00;
+            margin: 0;
+        }
+        main {
+            padding: 30px;
+            max-width: 900px;
+            margin: auto;
+        }
+        h2 {
+            color: #ffcc00;
+            border-bottom: 2px solid #ffcc00;
+            padding-bottom: 5px;
+        }
+        a {
+            color: #00d0ff;
+        }
+        code {
+            background-color: #1e1e2e;
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-family: monospace;
+        }
+        footer {
+            text-align: center;
+            padding: 20px;
+            background-color: #1a1c23;
+            color: #777;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>bWAPP: Buggy Web Application</h1>
+    <p>Aplicación vulnerable para el aprendizaje de hacking ético y análisis de seguridad web</p>
+</header>
+
+<main>
+
+    <h2>¿Qué es bWAPP?</h2>
+    <p>
+        <strong>bWAPP</strong> (Buggy Web Application) es una aplicación web intencionadamente vulnerable, diseñada para ayudar a profesionales de la <strong>ciberseguridad</strong>,
+        estudiantes y docentes a practicar y mejorar sus habilidades en <strong>hacking ético</strong> y <strong>seguridad ofensiva</strong>.
+    </p>
+    <p>
+        Incluye más de <strong>100 vulnerabilidades web reales</strong> clasificadas según el estándar OWASP Top 10, y otras amenazas menos comunes, lo que permite realizar pruebas de penetración de manera controlada y legal.
+    </p>
+
+    <h2>Historia</h2>
+    <p>
+        bWAPP fue creado por <strong>Malik Messelem</strong> como parte del proyecto <em>ITSEC Games</em>. Desde su aparición, se ha convertido en una de las herramientas educativas más utilizadas para la enseñanza de seguridad web.
+        Es completamente gratuita y de código abierto.
+    </p>
+
+    <h2>Características</h2>
+    <ul>
+        <li>+100 vulnerabilidades clasificadas por tipo</li>
+        <li>Simulación de ataques reales como SQL Injection, XSS, CSRF, RFI, LFI, etc.</li>
+        <li>Compatible con herramientas como Burp Suite, Nmap, Nikto, Nuclei, OWASP ZAP, WhatWeb y más</li>
+        <li>Ideal para laboratorios, entornos de formación y pruebas de herramientas automatizadas</li>
+        <li>Se puede instalar en Apache + PHP o usar vía Docker</li>
+    </ul>
+
+    <h2>Casos de uso</h2>
+    <p>bWAPP puede ser utilizado para:</p>
+    <ul>
+        <li>🏫 Formación en ciberseguridad ofensiva y análisis de vulnerabilidades</li>
+        <li>🧪 Laboratorios en universidades, cursos o certificaciones como OSCP, CEH o eJPT</li>
+        <li>🧰 Pruebas de herramientas como <code>nmap</code>, <code>nikto</code>, <code>nuclei</code>, <code>sqlmap</code>, <code>gobuster</code></li>
+        <li>🔐 Análisis de cabeceras de seguridad, detección de WAFs, etc.</li>
+        <li>💡 Simulación de ataques para pentesters y Blue Teams</li>
+    </ul>
+
+    <h2>Instalación rápida (Kali Linux)</h2>
+    <pre><code>git clone https://github.com/raidersec/bwapp
+cd bwapp
+sudo service apache2 start
+sudo mv bwapp /var/www/html/
+# Luego accede en el navegador: http://localhost/bwapp/install.php
+</code></pre>
+
+    <h2>Enlaces útiles</h2>
+    <ul>
+        <li><a href="http://www.itsecgames.com/" target="_blank">Sitio oficial de bWAPP</a></li>
+        <li><a href="https://github.com/raidersec/bwapp" target="_blank">Repositorio en GitHub</a></li>
+        <li><a href="https://owasp.org/www-project-top-ten/" target="_blank">OWASP Top 10</a></li>
+    </ul>
+
+</main>
+
+<footer>
+  
+    <p> <strong>© 2025 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. </strong>
+</div>
+
+</footer>
+
+</body>
+</html>

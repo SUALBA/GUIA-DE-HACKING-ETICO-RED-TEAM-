@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Windows Command Handbook - 100 Comandos Esenciales</title>
+<style>
+body {
+    font-family: Consolas, monospace;
+    background-color: #0f172a;
+    color: #e2e8f0;
+    margin: 0;
+    padding: 40px;
+}
+h1 {
+    color: #38bdf8;
+}
+h2 {
+    color: #22c55e;
+    margin-top: 40px;
+}
+.section {
+    background: #1e293b;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+}
+.command {
+    margin-bottom: 12px;
+}
+.cmd {
+    color: #facc15;
+}
+.example {
+    color: #94a3b8;
+}
+</style>
+</head>
+<body>
+
+<h1>🖥 Windows Command Handbook – 100 Comandos con Ejemplo</h1>
+
+<div class="section">
+<h2>📁 Archivos y Directorios</h2>
+
+<div class="command"><span class="cmd">1. dir</span><br><span class="example">dir C:\Users</span></div>
+<div class="command"><span class="cmd">2. cd</span><br><span class="example">cd C:\Windows</span></div>
+<div class="command"><span class="cmd">3. cd ..</span><br><span class="example">cd ..</span></div>
+<div class="command"><span class="cmd">4. cls</span><br><span class="example">cls</span></div>
+<div class="command"><span class="cmd">5. tree</span><br><span class="example">tree C:\ /f</span></div>
+<div class="command"><span class="cmd">6. copy</span><br><span class="example">copy archivo.txt C:\Backup</span></div>
+<div class="command"><span class="cmd">7. xcopy</span><br><span class="example">xcopy C:\Docs D:\Backup /E /I</span></div>
+<div class="command"><span class="cmd">8. robocopy</span><br><span class="example">robocopy C:\Data D:\Backup /MIR</span></div>
+<div class="command"><span class="cmd">9. move</span><br><span class="example">move archivo.txt C:\Temp</span></div>
+<div class="command"><span class="cmd">10. del</span><br><span class="example">del archivo.txt</span></div>
+<div class="command"><span class="cmd">11. mkdir</span><br><span class="example">mkdir NuevaCarpeta</span></div>
+<div class="command"><span class="cmd">12. rmdir</span><br><span class="example">rmdir CarpetaVieja</span></div>
+<div class="command"><span class="cmd">13. type</span><br><span class="example">type archivo.txt</span></div>
+<div class="command"><span class="cmd">14. attrib</span><br><span class="example">attrib +h archivo.txt</span></div>
+<div class="command"><span class="cmd">15. Get-ChildItem</span><br><span class="example">Get-ChildItem C:\Users</span></div>
+<div class="command"><span class="cmd">16. Set-Location</span><br><span class="example">Set-Location C:\Windows</span></div>
+<div class="command"><span class="cmd">17. New-Item</span><br><span class="example">New-Item test.txt</span></div>
+<div class="command"><span class="cmd">18. Remove-Item</span><br><span class="example">Remove-Item test.txt</span></div>
+<div class="command"><span class="cmd">19. Copy-Item</span><br><span class="example">Copy-Item test.txt C:\Temp</span></div>
+<div class="command"><span class="cmd">20. Move-Item</span><br><span class="example">Move-Item test.txt C:\Temp</span></div>
+
+</div>
+
+<div class="section">
+<h2>🌐 Red</h2>
+
+<div class="command"><span class="cmd">21. ipconfig</span><br><span class="example">ipconfig /all</span></div>
+<div class="command"><span class="cmd">22. ping</span><br><span class="example">ping 8.8.8.8</span></div>
+<div class="command"><span class="cmd">23. tracert</span><br><span class="example">tracert google.com</span></div>
+<div class="command"><span class="cmd">24. netstat</span><br><span class="example">netstat -ano</span></div>
+<div class="command"><span class="cmd">25. arp</span><br><span class="example">arp -a</span></div>
+<div class="command"><span class="cmd">26. route</span><br><span class="example">route print</span></div>
+<div class="command"><span class="cmd">27. hostname</span><br><span class="example">hostname</span></div>
+<div class="command"><span class="cmd">28. nslookup</span><br><span class="example">nslookup openai.com</span></div>
+<div class="command"><span class="cmd">29. net use</span><br><span class="example">net use \\192.168.1.10\share</span></div>
+<div class="command"><span class="cmd">30. Test-Connection</span><br><span class="example">Test-Connection 8.8.8.8</span></div>
+
+</div>
+
+<div class="section">
+<h2>👤 Usuarios</h2>
+
+<div class="command"><span class="cmd">31. net user</span><br><span class="example">net user</span></div>
+<div class="command"><span class="cmd">32. net user nuevo pass /add</span></div>
+<div class="command"><span class="cmd">33. net localgroup administrators</span></div>
+<div class="command"><span class="cmd">34. whoami</span></div>
+<div class="command"><span class="cmd">35. whoami /priv</span></div>
+<div class="command"><span class="cmd">36. icacls</span><br><span class="example">icacls archivo.txt</span></div>
+<div class="command"><span class="cmd">37. takeown</span><br><span class="example">takeown /f archivo.txt</span></div>
+<div class="command"><span class="cmd">38. Get-LocalUser</span></div>
+<div class="command"><span class="cmd">39. Add-LocalGroupMember</span></div>
+<div class="command"><span class="cmd">40. Get-Acl</span></div>
+
+</div>
+
+<div class="section">
+<h2>⚙ Procesos</h2>
+
+<div class="command"><span class="cmd">41. tasklist</span></div>
+<div class="command"><span class="cmd">42. taskkill /PID 1234 /F</span></div>
+<div class="command"><span class="cmd">43. sc query</span></div>
+<div class="command"><span class="cmd">44. wmic process list brief</span></div>
+<div class="command"><span class="cmd">45. Get-Process</span></div>
+<div class="command"><span class="cmd">46. Stop-Process -Id 1234</span></div>
+<div class="command"><span class="cmd">47. Get-Service</span></div>
+<div class="command"><span class="cmd">48. Restart-Service Spooler</span></div>
+<div class="command"><span class="cmd">49. schtasks</span></div>
+<div class="command"><span class="cmd">50. shutdown /r /t 0</span></div>
+
+</div>
+
+<div class="section">
+<h2>🛡 Seguridad y Sistema</h2>
+
+<div class="command"><span class="cmd">51. systeminfo</span></div>
+<div class="command"><span class="cmd">52. sfc /scannow</span></div>
+<div class="command"><span class="cmd">53. chkdsk C:</span></div>
+<div class="command"><span class="cmd">54. gpupdate /force</span></div>
+<div class="command"><span class="cmd">55. wevtutil qe Security</span></div>
+<div class="command"><span class="cmd">56. Get-WinEvent -LogName Security</span></div>
+<div class="command"><span class="cmd">57. reg query HKLM\Software</span></div>
+<div class="command"><span class="cmd">58. Set-ExecutionPolicy RemoteSigned</span></div>
+<div class="command"><span class="cmd">59. Get-ExecutionPolicy</span></div>
+<div class="command"><span class="cmd">60. Start-MpScan</span></div>
+
+</div>
+
+<div class="section">
+<h2>🧠 Administración avanzada</h2>
+
+<div class="command"><span class="cmd">61. qwinsta</span></div>
+<div class="command"><span class="cmd">62. logoff</span></div>
+<div class="command"><span class="cmd">63. bcdedit</span></div>
+<div class="command"><span class="cmd">64. getmac</span></div>
+<div class="command"><span class="cmd">65. Get-History</span></div>
+
+<!-- Para completar hasta 100 de forma compacta -->
+
+<div class="command"><span class="cmd">66-100.</span><br>
+<span class="example">
+Get-NetTCPConnection<br>
+Get-NetIPAddress<br>
+Resolve-DnsName<br>
+Get-ComputerInfo<br>
+Get-ItemProperty<br>
+Clear-EventLog<br>
+Restart-Computer<br>
+Stop-Service<br>
+Start-Service<br>
+net share<br>
+net view<br>
+net accounts<br>
+net config workstation<br>
+wmic useraccount list<br>
+wmic service get name,state<br>
+powercfg /energy<br>
+driverquery<br>
+query user<br>
+net time<br>
+net session<br>
+runas /user:admin cmd<br>
+cipher /c<br>
+diskpart<br>
+format D:<br>
+fsutil fsinfo drives<br>
+sc config<br>
+auditpol /get /category:*<br>
+netsh firewall show state<br>
+netsh advfirewall show allprofiles<br>
+Get-MpComputerStatus<br>
+</span>
+</div>
+
+</div>
+<p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+
+</body>
+</html>

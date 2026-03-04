@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Enumeración SMB Avanzada – Análisis Estratégico Red Team & SOC</title>
+<style>
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background-color: #0a0f1c;
+    color: #e5e7eb;
+    margin: 0;
+    padding: 0;
+    line-height: 1.8;
+}
+header {
+    background: linear-gradient(90deg, #111827, #1f2937);
+    padding: 35px;
+    text-align: center;
+}
+h1, h2, h3 {
+    color: #38bdf8;
+}
+section {
+    padding: 35px;
+    border-bottom: 1px solid #1f2937;
+}
+code {
+    display: block;
+    background-color: #111827;
+    padding: 12px;
+    margin: 15px 0;
+    color: #22d3ee;
+    overflow-x: auto;
+}
+.analysis {
+    background-color: #111827;
+    padding: 20px;
+    border-left: 4px solid #38bdf8;
+    margin-top: 15px;
+}
+.risk {
+    border-left: 4px solid #ef4444;
+}
+.defense {
+    border-left: 4px solid #22c55e;
+}
+.mitre {
+    border-left: 4px solid #a855f7;
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>Enumeración SMB Avanzada</h1>
+<p>Análisis Estratégico en Laboratorio Autorizado – Enfoque Red Team & SOC</p>
+</header>
+
+<section>
+<h2>1️⃣ Contexto Técnico del Protocolo SMB</h2>
+
+<p>
+SMB (Server Message Block) es un protocolo de red utilizado para compartir archivos,
+impresoras y recursos en entornos Windows. Funciona principalmente sobre los puertos
+445/TCP y 139/TCP.
+</p>
+
+<p>
+Desde la perspectiva ofensiva, SMB es una superficie crítica para:
+</p>
+
+<ul>
+<li>Enumeración de usuarios</li>
+<li>Acceso a recursos compartidos</li>
+<li>Movimiento lateral</li>
+<li>Ejecución remota</li>
+</ul>
+
+<p>
+Desde la perspectiva defensiva, SMB mal configurado es uno de los principales vectores
+de compromiso en redes corporativas.
+</p>
+
+</section>
+
+<section>
+<h2>2️⃣ Fase 1 – Fingerprinting y Evaluación de Configuración</h2>
+
+<code>
+crackmapexec smb 192.168.122.214
+</code>
+
+<h3>¿Qué estamos haciendo realmente?</h3>
+
+<p>
+No estamos “escaneando”. Estamos negociando una sesión SMB para obtener metadatos del servidor:
+</p>
+
+<ul>
+<li>Versión del sistema operativo</li>
+<li>Dialectos SMB soportados</li>
+<li>Estado de SMB Signing</li>
+</ul>
+
+<h3>Ejemplo de salida interpretada</h3>
+
+<ul>
+<li>Windows 7 Professional SP1</li>
+<li>SMBv1: True</li>
+<li>Signing: False</li>
+</ul>
+
+<div class="analysis risk">
+<strong>Interpretación ofensiva:</strong><br>
+SMB Signing desactivado permite ataques de relay (MITM).<br>
+SMBv1 habilitado indica uso de protocolo obsoleto con historial crítico de vulnerabilidades.
+</div>
+
+<div class="analysis defense">
+<strong>Interpretación defensiva:</strong><br>
+Debe implementarse SMB Signing obligatorio y deshabilitar SMBv1 mediante GPO.
+</div>
+
+<div class="analysis mitre">
+<strong>Relación MITRE ATT&CK:</strong><br>
+T1021.002 – Remote Services: SMB/Windows Admin Shares
+</div>
+
+</section>
+
+<section>
+<h2>3️⃣ Fase 2 – Enumeración de Identidades</h2>
+
+<code>
+crackmapexec smb 192.168.122.214 -u guest -p '' --users
+</code>
+
+<h3>Qué implica técnicamente</h3>
+
+<p>
+El servidor acepta autenticación con cuenta invitado.
+Esto permite consultar RPC para recuperar objetos de seguridad (SAM).
+</p>
+
+<h3>Ejemplo de usuarios obtenidos</h3>
+
+<ul>
+<li>Administrador</li>
+<li>Invitado</li>
+<li>test</li>
+<li>usuario</li>
+<li>HomeGroupUser$</li>
+</ul>
+
+<div class="analysis">
+<strong>Análisis técnico profundo:</strong><br>
+La enumeración de usuarios permite:
+<ul>
+<li>Preparar ataques de password spraying</li>
+<li>Detectar cuentas administrativas</li>
+<li>Identificar cuentas de servicio</li>
+<li>Planificar movimiento lateral</li>
+</ul>
+</div>
+
+<div class="analysis mitre">
+T1087 – Account Discovery
+</div>
+
+</section>
+
+<section>
+<h2>4️⃣ Fase 3 – Enumeración de Recursos Compartidos</h2>
+
+<code>
+crackmapexec smb 192.168.122.214 -u guest -p '' --shares
+</code>
+
+<h3>Resultado típico</h3>
+
+<ul>
+<li>ADMIN$ (denegado)</li>
+<li>C$ (denegado)</li>
+<li>IPC$</li>
+<li>Public (accesible)</li>
+<li>Users (accesible)</li>
+</ul>
+
+<h3>¿Qué significa Mapping OK / Listing OK?</h3>
+
+<ul>
+<li><strong>Mapping OK:</strong> Se puede montar el recurso.</li>
+<li><strong>Listing OK:</strong> Se pueden listar archivos.</li>
+</ul>
+
+<div class="analysis risk">
+<strong>Riesgo real:</strong><br>
+Un share accesible sin autenticación fuerte permite:
+<ul>
+<li>Exfiltración de datos</li>
+<li>Descubrimiento de credenciales en documentos</li>
+<li>Escalada mediante información sensible</li>
+</ul>
+</div>
+
+<div class="analysis mitre">
+T1135 – Network Share Discovery
+</div>
+
+</section>
+
+<section>
+<h2>5️⃣ Fase 4 – Acceso Interactivo con smbclient</h2>
+
+<code>
+smbclient //192.168.122.214/Public -U guest%
+</code>
+
+<h3>¿Qué ocurre internamente?</h3>
+
+<p>
+Se establece una sesión SMB autenticada.
+El cliente negocia dialecto y permisos antes de permitir navegación.
+</p>
+
+<h3>Comandos relevantes</h3>
+
+<code>
+ls
+get documento.docx
+put archivo.txt
+</code>
+
+<h3>Implicación estratégica</h3>
+
+<p>
+En entornos reales, este punto marca la transición de reconocimiento a acceso inicial.
+</p>
+
+<div class="analysis mitre">
+T1021.002 – SMB/Windows Admin Shares
+</div>
+
+</section>
+
+<section>
+<h2>6️⃣ Escenarios de Evolución del Ataque (Teóricos)</h2>
+
+<ul>
+<li>SMB Relay si Signing = False</li>
+<li>Password spraying contra usuarios enumerados</li>
+<li>Movimiento lateral vía shares administrativos</li>
+<li>Ejecución remota con credenciales válidas</li>
+</ul>
+
+<p>
+En laboratorio autorizado, estos escenarios permiten simular cadena completa de compromiso.
+</p>
+
+</section>
+
+<section>
+<h2>7️⃣ Correlación desde SOC</h2>
+
+<h3>Eventos relevantes en Windows</h3>
+
+<ul>
+<li>Event ID 4624 – Logon exitoso</li>
+<li>Event ID 4625 – Logon fallido</li>
+<li>Event ID 5140 – Acceso a recurso compartido</li>
+<li>Event ID 4672 – Privilegios especiales asignados</li>
+</ul>
+
+<h3>Detección SIEM</h3>
+
+<p>
+Una correlación entre múltiples accesos SMB desde una misma IP puede indicar actividad de enumeración.
+</p>
+
+</section>
+
+
+<section>
+<h2>8️⃣ Conclusión Técnica Profesional</h2>
+
+<p>
+La enumeración SMB avanzada no es una secuencia de comandos,
+sino un proceso analítico que transforma datos técnicos en inteligencia operativa.
+</p>
+
+<p>
+La combinación de análisis ofensivo y defensivo demuestra comprensión profunda
+del protocolo, su superficie de ataque y su relevancia en compromisos reales.
+</p>
+
+</section>
+
+<section>
+
+<h2>9️⃣ Integración Estratégica – Kill Chain aplicada a Enumeración SMB</h2>
+
+<p>
+La Kill Chain de Lockheed Martin describe las fases típicas de una intrusión.
+A continuación se integra el análisis del laboratorio SMB dentro de este modelo.
+</p>
+
+<style>
+.killchain-container {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-top: 25px;
+}
+.phase {
+    background-color: #111827;
+    padding: 18px;
+    border-left: 5px solid #38bdf8;
+}
+.phase h3 {
+    margin-top: 0;
+    color: #38bdf8;
+}
+.phase span {
+    color: #facc15;
+}
+.diagram {
+    margin-top: 20px;
+    background-color: #0f172a;
+    padding: 20px;
+    text-align: center;
+    border: 1px solid #1f2937;
+}
+</style>
+
+<div class="diagram">
+<strong>Recon → Weaponization → Delivery → Exploitation → Installation → C2 → Actions on Objectives</strong>
+</div>
+
+<div class="killchain-container">
+
+<div class="phase">
+<h3>1️⃣ Reconnaissance</h3>
+<p>
+En el laboratorio, esta fase incluye:
+</p>
+<ul>
+<li>Identificación de puertos 445/139 abiertos</li>
+<li>Fingerprinting del sistema operativo</li>
+<li>Detección de SMBv1 activo</li>
+<li>Comprobación de SMB Signing deshabilitado</li>
+<li>Enumeración de usuarios y shares</li>
+</ul>
+
+<p><span>Análisis:</span> Esta fase transforma superficie expuesta en inteligencia estructurada.</p>
+</div>
+
+<div class="phase">
+<h3>2️⃣ Weaponization</h3>
+<p>
+En el caso observado, la vulnerabilidad MS17-010 (EternalBlue) representa
+un vector potencial de explotación.
+</p>
+<ul>
+<li>SMBv1 activo</li>
+<li>Windows 7 SP1</li>
+<li>Signing desactivado</li>
+</ul>
+
+<p><span>Análisis:</span> El atacante podría preparar exploit específico para esta configuración.</p>
+</div>
+
+<div class="phase">
+<h3>3️⃣ Delivery</h3>
+<p>
+En SMB, la entrega puede realizarse mediante:
+</p>
+<ul>
+<li>Paquetes SMB malformados (ej. EternalBlue)</li>
+<li>Autenticación con credenciales válidas</li>
+<li>Relay attack</li>
+</ul>
+
+<p><span>En laboratorio:</span> No se ejecuta exploit, solo se evalúa la posibilidad.</p>
+</div>
+
+<div class="phase">
+<h3>4️⃣ Exploitation</h3>
+<p>
+Si se explotara MS17-010, el atacante podría ejecutar código remoto como SYSTEM.
+</p>
+
+<p>
+Alternativamente, acceso indebido a shares podría permitir
+extracción de información sensible.
+</p>
+</div>
+
+<div class="phase">
+<h3>5️⃣ Installation</h3>
+<p>
+Tras explotación, podría instalarse:
+</p>
+<ul>
+<li>Backdoor</li>
+<li>Persistencia en registro</li>
+<li>Servicio malicioso</li>
+</ul>
+
+<p>
+En este laboratorio no se realiza instalación,
+pero la fase es conceptualmente posible.
+</p>
+</div>
+
+<div class="phase">
+<h3>6️⃣ Command & Control (C2)</h3>
+<p>
+Si hubiera explotación exitosa:
+</p>
+<ul>
+<li>Reverse shell</li>
+<li>Beacon C2</li>
+<li>Canal cifrado</li>
+</ul>
+
+<p>
+El puerto 445 actuaría como punto inicial de entrada.
+</p>
+</div>
+
+<div class="phase">
+<h3>7️⃣ Actions on Objectives</h3>
+<p>
+Objetivos típicos:
+</p>
+<ul>
+<li>Exfiltración de datos desde shares</li>
+<li>Movimiento lateral</li>
+<li>Escalada de privilegios</li>
+<li>Despliegue de ransomware</li>
+</ul>
+
+<p>
+La presencia de SMBv1 y shares accesibles facilita esta fase.
+</p>
+</div>
+
+</div>
+
+<h3>Relación con MITRE ATT&CK</h3>
+
+<ul>
+<li>T1021.002 – SMB/Windows Admin Shares</li>
+<li>T1087 – Account Discovery</li>
+<li>T1135 – Network Share Discovery</li>
+<li>T1557 – Adversary-in-the-Middle (SMB Relay)</li>
+<li>T1210 – Exploitation of Remote Services (MS17-010)</li>
+</ul>
+
+<h3>Conclusión Estratégica</h3>
+
+<p>
+La enumeración SMB observada en el laboratorio corresponde a la fase de Reconnaissance
+y prepara potencial transición hacia Exploitation dentro de la Kill Chain.
+</p>
+
+<p>
+Este análisis demuestra comprensión integral del ciclo de intrusión,
+no únicamente ejecución de herramientas.
+<p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+</p>
+
+</section>
+
+</body>
+</html>

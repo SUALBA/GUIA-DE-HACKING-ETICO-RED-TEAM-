@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Tema 2: Errores comunes en Python</title>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; padding: 20px; max-width: 900px; margin: auto; }
+        h1, h2, h3 { color: #7b1fa2; }
+        code { background: #f4f4f4; padding: 2px 6px; border-radius: 4px; font-family: monospace; }
+        pre { background: #f4f4f4; padding: 10px; border-left: 5px solid #7b1fa2; overflow-x: auto; }
+        .ejemplo { background-color: #f3e5f5; padding: 10px; border-left: 4px solid #ab47bc; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+    <h1>Tema 2: Errores comunes en Python</h1>
+    <p>Durante el aprendizaje de Python, es habitual cometer ciertos errores típicos. A continuación explicamos los más comunes con ejemplos y su aplicación en contextos reales, incluyendo ciberseguridad.</p>
+
+    <h2>1. TypeError: 'int' object is not iterable</h2>
+    <p>Ocurre cuando se intenta iterar sobre un entero como si fuera una secuencia.</p>
+    <div class="ejemplo">
+        <pre><code>numero = 123456
+list(numero)  # ❌ Error: los enteros no se pueden convertir directamente a listas</code></pre>
+    </div>
+    <p>Solución:</p>
+    <pre><code>list(str(numero))  # ✅ Correcto</code></pre>
+
+    <h2>2. TypeError: 'set' object is not subscriptable</h2>
+    <p>Ocurre al intentar acceder a un set usando índices como si fuera una lista.</p>
+    <div class="ejemplo">
+        <pre><code>s = {1, 2, 3}
+s[0]  # ❌ Error: los sets no tienen posiciones</code></pre>
+    </div>
+    <p>Solución:</p>
+    <pre><code>s = list(s)
+print(s[0])  # ✅ Convertir a lista primero</code></pre>
+
+    <h2>3. KeyError al usar remove() en un set</h2>
+    <p>Si usas <code>set.remove(x)</code> y el elemento no está en el set, lanza un error.</p>
+    <div class="ejemplo">
+        <pre><code>puertos = {22, 80, 443}
+puertos.remove(21)  # ❌ Error: 21 no está en el set</code></pre>
+    </div>
+    <p>Solución:</p>
+    <pre><code>puertos.discard(21)  # ✅ No lanza error si no existe</code></pre>
+
+    <h2>4. IndexError: list index out of range</h2>
+    <p>Se produce al intentar acceder a un índice inexistente.</p>
+    <div class="ejemplo">
+        <pre><code>puertos = [22, 80, 443]
+print(puertos[5])  # ❌ Error: no hay elemento en la posición 5</code></pre>
+    </div>
+    <p>Solución:</p>
+    <pre><code>if len(puertos) > 5:
+    print(puertos[5])</code></pre>
+
+    <h2>5. Aplicación en Ciberseguridad</h2>
+    <p>Estos errores pueden surgir al procesar datos desde escaneos, logs o listas generadas por herramientas automáticas.</p>
+    <div class="ejemplo">
+        <pre><code># Ejemplo de error típico al leer logs
+ips = "192.168.1.1,10.0.0.1,,172.16.0.1"
+lista_ips = ips.split(",")
+
+for ip in lista_ips:
+    if ip:
+        print(f"Analizando IP: {ip}")</code></pre>
+    </div>
+    <p>✅ Validar datos evita errores en automatizaciones o scripts de detección.</p>
+     <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+</body>
+</html>

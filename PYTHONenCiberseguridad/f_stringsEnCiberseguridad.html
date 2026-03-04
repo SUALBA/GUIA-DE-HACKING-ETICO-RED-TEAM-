@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>F-Strings en Ciberseguridad</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: #333;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .section {
+            margin-bottom: 50px;
+        }
+        
+        .section h2 {
+            color: #667eea;
+            font-size: 1.8em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        .section p {
+            line-height: 1.8;
+            margin-bottom: 20px;
+            color: #555;
+        }
+        
+        .example {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+        
+        .example h3 {
+            color: #764ba2;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+        
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95em;
+            line-height: 1.6;
+            margin: 15px 0;
+        }
+        
+        .code-block .comment {
+            color: #6272a4;
+        }
+        
+        .code-block .string {
+            color: #50fa7b;
+        }
+        
+        .code-block .keyword {
+            color: #ff79c6;
+        }
+        
+        .code-block .function {
+            color: #8be9fd;
+        }
+        
+        .code-block .variable {
+            color: #f1fa8c;
+        }
+        
+        .output {
+            background: #1e1e1e;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            margin-top: 10px;
+            font-size: 0.9em;
+        }
+        
+        .warning {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+        
+        .warning strong {
+            color: #856404;
+        }
+        
+        footer {
+            background: #2d2d2d;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔐 F-Strings en Ciberseguridad</h1>
+            <p>Ejemplos prácticos de uso en Pentesting y Análisis de Seguridad</p>
+        </header>
+        
+        <div class="content">
+            <!-- Sección 1 -->
+            <div class="section">
+                <h2>📝 1. Logs Personalizados con F-Strings</h2>
+                <p>Los logs detallados son fundamentales para el análisis forense y detección de eventos sospechosos. Las f-strings permiten crear logs legibles y estructurados.</p>
+                
+                <div class="example">
+                    <h3>Ejemplo 1: Log de Intentos de Autenticación Fallidos</h3>
+                    <div class="code-block">
+<span class="keyword">import</span> datetime
+
+<span class="comment"># Simulación de datos de evento sospechoso</span>
+ip_origen = <span class="string">"192.168.1.105"</span>
+usuario = <span class="string">"admin"</span>
+intentos = <span class="variable">5</span>
+timestamp = datetime.datetime.now()
+
+<span class="comment"># Log formateado con f-string</span>
+log = <span class="string">f"""
+[ALERTA SEGURIDAD] {timestamp.strftime('%Y-%m-%d %H:%M:%S')}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Evento: Múltiples intentos fallidos de autenticación
+IP Origen: {ip_origen}
+Usuario objetivo: {usuario}
+Número de intentos: {intentos}
+Severidad: {'CRÍTICA' if intentos > 3 else 'MEDIA'}
+Acción recomendada: {'Bloquear IP inmediatamente' if intentos > 3 else 'Monitorear'}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+"""</span>
+
+<span class="function">print</span>(log)
+                    </div>
+                    <div class="output">
+[ALERTA SEGURIDAD] 2026-01-27 14:32:15
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Evento: Múltiples intentos fallidos de autenticación
+IP Origen: 192.168.1.105
+Usuario objetivo: admin
+Número de intentos: 5
+Severidad: CRÍTICA
+Acción recomendada: Bloquear IP inmediatamente
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+                    </div>
+                </div>
+                
+                <div class="example">
+                    <h3>Ejemplo 2: Log de Análisis de Tráfico de Red</h3>
+                    <div class="code-block">
+<span class="comment"># Datos de paquete capturado</span>
+src_ip = <span class="string">"10.0.0.15"</span>
+dst_ip = <span class="string">"172.16.0.1"</span>
+puerto = <span class="variable">22</span>
+protocolo = <span class="string">"SSH"</span>
+tamaño_paquete = <span class="variable">1024</span>
+
+<span class="comment"># Log detallado del paquete</span>
+log_red = <span class="string">f"""
+[CAPTURA RED] Timestamp: {datetime.datetime.now().isoformat()}
+Origen: {src_ip:>15} | Destino: {dst_ip:>15}
+Puerto: {puerto:<5} | Protocolo: {protocolo:<6} | Tamaño: {tamaño_paquete} bytes
+Análisis: {'⚠️ Puerto sensible detectado' if puerto in [22, 23, 3389] else '✓ Tráfico normal'}
+"""</span>
+
+<span class="function">print</span>(log_red)
+                    </div>
+                    <div class="output">
+[CAPTURA RED] Timestamp: 2026-01-27T14:32:15.123456
+Origen:      10.0.0.15 | Destino:     172.16.0.1
+Puerto: 22    | Protocolo: SSH    | Tamaño: 1024 bytes
+Análisis: ⚠️ Puerto sensible detectado
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sección 2 -->
+            <div class="section">
+                <h2>⚡ 2. Payloads y Comandos Dinámicos</h2>
+                <p>Las f-strings facilitan la construcción de payloads y comandos personalizados para pruebas de penetración y automatización de escaneos.</p>
+                
+                <div class="example">
+                    <h3>Ejemplo 1: Generación de Payloads SQL Injection</h3>
+                    <div class="code-block">
+<span class="comment"># Parámetros para el payload</span>
+tabla_objetivo = <span class="string">"usuarios"</span>
+columnas = [<span class="string">"username"</span>, <span class="string">"password"</span>, <span class="string">"email"</span>]
+condicion = <span class="string">"1=1"</span>
+
+<span class="comment"># Construcción del payload SQLi</span>
+payload_sqli = <span class="string">f"' UNION SELECT {', '.join(columnas)} FROM {tabla_objetivo} WHERE {condicion}--"</span>
+
+<span class="function">print</span>(<span class="string">f"Payload SQLi generado:\n{payload_sqli}"</span>)
+
+<span class="comment"># Payload con codificación URL</span>
+<span class="keyword">import</span> urllib.parse
+payload_encoded = urllib.parse.quote(payload_sqli)
+<span class="function">print</span>(<span class="string">f"\nPayload URL-encoded:\n{payload_encoded}"</span>)
+                    </div>
+                    <div class="output">
+Payload SQLi generado:
+' UNION SELECT username, password, email FROM usuarios WHERE 1=1--
+
+Payload URL-encoded:
+%27%20UNION%20SELECT%20username%2C%20password%2C%20email%20FROM%20usuarios%20WHERE%201%3D1--
+                    </div>
+                </div>
+                
+                <div class="example">
+                    <h3>Ejemplo 2: Comandos Nmap Dinámicos</h3>
+                    <div class="code-block">
+<span class="comment"># Parámetros de escaneo</span>
+objetivo = <span class="string">"192.168.1.0/24"</span>
+puertos = <span class="string">"80,443,22,21,3306"</span>
+tipo_escaneo = <span class="string">"SYN"</span>
+velocidad = <span class="string">"T4"</span>
+
+<span class="comment"># Construcción del comando Nmap</span>
+comando_nmap = <span class="string">f"nmap -s{tipo_escaneo} -{velocidad} -p {puertos} {objetivo} -oN scan_results.txt"</span>
+
+<span class="function">print</span>(<span class="string">f"Comando Nmap:\n{comando_nmap}"</span>)
+
+<span class="comment"># Script completo con opciones avanzadas</span>
+scripts = [<span class="string">"http-enum"</span>, <span class="string">"ssl-cert"</span>, <span class="string">"ssh-auth-methods"</span>]
+comando_avanzado = <span class="string">f"""
+nmap -s{tipo_escaneo} -{velocidad} \\
+  -p {puertos} \\
+  --script={','.join(scripts)} \\
+  -oA resultados_{objetivo.replace('/', '_')} \\
+  {objetivo}
+"""</span>
+
+<span class="function">print</span>(<span class="string">f"\nComando Nmap avanzado:{comando_avanzado}"</span>)
+                    </div>
+                    <div class="output">
+Comando Nmap:
+nmap -sSYN -T4 -p 80,443,22,21,3306 192.168.1.0/24 -oN scan_results.txt
+
+Comando Nmap avanzado:
+nmap -sSYN -T4 \
+  -p 80,443,22,21,3306 \
+  --script=http-enum,ssl-cert,ssh-auth-methods \
+  -oA resultados_192.168.1.0_24 \
+  192.168.1.0/24
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sección 3 -->
+            <div class="section">
+                <h2>📊 3. Resultados Legibles y Exportación de Datos</h2>
+                <p>Crear reportes claros y exportar datos en formatos estructurados es esencial para el análisis posterior y la documentación de hallazgos.</p>
+                
+                <div class="example">
+                    <h3>Ejemplo 1: Reporte de Vulnerabilidades Detectadas</h3>
+                    <div class="code-block">
+<span class="comment"># Datos de vulnerabilidades encontradas</span>
+vulnerabilidades = [
+    {<span class="string">"id"</span>: <span class="string">"CVE-2024-1234"</span>, <span class="string">"severidad"</span>: <span class="string">"ALTA"</span>, <span class="string">"servicio"</span>: <span class="string">"Apache 2.4.41"</span>, <span class="string">"puerto"</span>: <span class="variable">80</span>},
+    {<span class="string">"id"</span>: <span class="string">"CVE-2024-5678"</span>, <span class="string">"severidad"</span>: <span class="string">"CRÍTICA"</span>, <span class="string">"servicio"</span>: <span class="string">"OpenSSH 7.4"</span>, <span class="string">"puerto"</span>: <span class="variable">22</span>},
+    {<span class="string">"id"</span>: <span class="string">"CVE-2024-9012"</span>, <span class="string">"severidad"</span>: <span class="string">"MEDIA"</span>, <span class="string">"servicio"</span>: <span class="string">"MySQL 5.7"</span>, <span class="string">"puerto"</span>: <span class="variable">3306</span>}
+]
+
+<span class="comment"># Generación del reporte</span>
+reporte = <span class="string">f"""
+╔════════════════════════════════════════════════════════════╗
+║         REPORTE DE VULNERABILIDADES DETECTADAS            ║
+╠════════════════════════════════════════════════════════════╣
+║ Fecha: {datetime.datetime.now().strftime('%d/%m/%Y %H:%M')}                                    ║
+║ Total de vulnerabilidades: {len(vulnerabilidades)}                            ║
+╚════════════════════════════════════════════════════════════╝
+
+"""</span>
+
+<span class="keyword">for</span> i, vuln <span class="keyword">in</span> <span class="function">enumerate</span>(vulnerabilidades, <span class="variable">1</span>):
+    emoji = <span class="string">"🔴"</span> <span class="keyword">if</span> vuln[<span class="string">"severidad"</span>] == <span class="string">"CRÍTICA"</span> <span class="keyword">else</span> <span class="string">"🟠"</span> <span class="keyword">if</span> vuln[<span class="string">"severidad"</span>] == <span class="string">"ALTA"</span> <span class="keyword">else</span> <span class="string">"🟡"</span>
+    reporte += <span class="string">f"""
+{emoji} Vulnerabilidad #{i}
+   ├─ CVE: {vuln['id']}
+   ├─ Severidad: {vuln['severidad']}
+   ├─ Servicio: {vuln['servicio']}
+   └─ Puerto: {vuln['puerto']}
+"""</span>
+
+<span class="function">print</span>(reporte)
+                    </div>
+                    <div class="output">
+╔════════════════════════════════════════════════════════════╗
+║         REPORTE DE VULNERABILIDADES DETECTADAS            ║
+╠════════════════════════════════════════════════════════════╣
+║ Fecha: 27/01/2026 14:32                                   ║
+║ Total de vulnerabilidades: 3                              ║
+╚════════════════════════════════════════════════════════════╝
+
+🟠 Vulnerabilidad #1
+   ├─ CVE: CVE-2024-1234
+   ├─ Severidad: ALTA
+   ├─ Servicio: Apache 2.4.41
+   └─ Puerto: 80
+
+🔴 Vulnerabilidad #2
+   ├─ CVE: CVE-2024-5678
+   ├─ Severidad: CRÍTICA
+   ├─ Servicio: OpenSSH 7.4
+   └─ Puerto: 22
+
+🟡 Vulnerabilidad #3
+   ├─ CVE: CVE-2024-9012
+   ├─ Severidad: MEDIA
+   ├─ Servicio: MySQL 5.7
+   └─ Puerto: 3306
+                    </div>
+                </div>
+                
+                <div class="example">
+                    <h3>Ejemplo 2: Exportación a CSV para Análisis</h3>
+                    <div class="code-block">
+<span class="comment"># Datos de hosts escaneados</span>
+hosts = [
+    {<span class="string">"ip"</span>: <span class="string">"192.168.1.10"</span>, <span class="string">"hostname"</span>: <span class="string">"server01"</span>, <span class="string">"os"</span>: <span class="string">"Linux"</span>, <span class="string">"puertos_abiertos"</span>: <span class="variable">5</span>},
+    {<span class="string">"ip"</span>: <span class="string">"192.168.1.15"</span>, <span class="string">"hostname"</span>: <span class="string">"web-server"</span>, <span class="string">"os"</span>: <span class="string">"Windows"</span>, <span class="string">"puertos_abiertos"</span>: <span class="variable">3</span>},
+    {<span class="string">"ip"</span>: <span class="string">"192.168.1.20"</span>, <span class="string">"hostname"</span>: <span class="string">"db-server"</span>, <span class="string">"os"</span>: <span class="string">"Linux"</span>, <span class="string">"puertos_abiertos"</span>: <span class="variable">2</span>}
+]
+
+<span class="comment"># Generación de CSV con f-strings</span>
+csv_header = <span class="string">f"IP,Hostname,Sistema Operativo,Puertos Abiertos,Estado\n"</span>
+csv_content = csv_header
+
+<span class="keyword">for</span> host <span class="keyword">in</span> hosts:
+    estado = <span class="string">"Riesgo Alto"</span> <span class="keyword">if</span> host[<span class="string">"puertos_abiertos"</span>] > <span class="variable">4</span> <span class="keyword">else</span> <span class="string">"Revisar"</span>
+    csv_content += <span class="string">f"{host['ip']},{host['hostname']},{host['os']},{host['puertos_abiertos']},{estado}\n"</span>
+
+<span class="function">print</span>(<span class="string">"Contenido CSV generado:"</span>)
+<span class="function">print</span>(csv_content)
+
+<span class="comment"># Guardar en archivo</span>
+<span class="keyword">with</span> <span class="function">open</span>(<span class="string">'scan_results.csv'</span>, <span class="string">'w'</span>) <span class="keyword">as</span> f:
+    f.write(csv_content)
+
+<span class="function">print</span>(<span class="string">f"\n✓ Archivo exportado: scan_results.csv ({len(hosts)} hosts)"</span>)
+                    </div>
+                    <div class="output">
+Contenido CSV generado:
+IP,Hostname,Sistema Operativo,Puertos Abiertos,Estado
+192.168.1.10,server01,Linux,5,Riesgo Alto
+192.168.1.15,web-server,Windows,3,Revisar
+192.168.1.20,db-server,Linux,2,Revisar
+
+✓ Archivo exportado: scan_results.csv (3 hosts)
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sección 4 -->
+            <div class="section">
+                <h2>🛡️ 4. Evitar Errores de Concatenación</h2>
+                <p>Las f-strings eliminan los errores comunes de concatenación de cadenas y hacen el código más legible y mantenible.</p>
+                
+                <div class="example">
+                    <h3>Ejemplo 1: Comparación de Métodos</h3>
+                    <div class="code-block">
+<span class="comment"># Datos para el ejemplo</span>
+target = <span class="string">"example.com"</span>
+puerto = <span class="variable">443</span>
+protocolo = <span class="string">"HTTPS"</span>
+
+<span class="comment"># ❌ Método antiguo (propenso a errores)</span>
+mensaje_viejo = <span class="string">"Escaneando "</span> + target + <span class="string">" en puerto "</span> + <span class="function">str</span>(puerto) + <span class="string">" usando "</span> + protocolo
+<span class="function">print</span>(<span class="string">"Método viejo:"</span>, mensaje_viejo)
+
+<span class="comment"># ✅ Con f-strings (claro y seguro)</span>
+mensaje_nuevo = <span class="string">f"Escaneando {target} en puerto {puerto} usando {protocolo}"</span>
+<span class="function">print</span>(<span class="string">"Con f-strings:"</span>, mensaje_nuevo)
+
+<span class="comment"># ✅ Con formato avanzado</span>
+mensaje_avanzado = <span class="string">f"[{protocolo}] Conectando a {target}:{puerto} | Status: {'🟢 Activo' if puerto == 443 else '🔴 Inactivo'}"</span>
+<span class="function">print</span>(<span class="string">"Formato avanzado:"</span>, mensaje_avanzado)
+                    </div>
+                    <div class="output">
+Método viejo: Escaneando example.com en puerto 443 usando HTTPS
+Con f-strings: Escaneando example.com en puerto 443 usando HTTPS
+Formato avanzado: [HTTPS] Conectando a example.com:443 | Status: 🟢 Activo
+                    </div>
+                </div>
+                
+                <div class="example">
+                    <h3>Ejemplo 2: Script de Automatización Seguro</h3>
+                    <div class="code-block">
+<span class="comment"># Función para ejecutar comandos de pentesting</span>
+<span class="keyword">def</span> <span class="function">ejecutar_scan</span>(herramienta, objetivo, opciones):
+    <span class="comment"># Construcción segura del comando</span>
+    comando = <span class="string">f"{herramienta} {' '.join(opciones)} {objetivo}"</span>
+    
+    <span class="comment"># Log detallado</span>
+    log = <span class="string">f"""
+╔═══════════════════════════════════════╗
+║ EJECUTANDO ESCANEO                   ║
+╠═══════════════════════════════════════╣
+║ Herramienta: {herramienta:<23}║
+║ Objetivo: {objetivo:<26}║
+║ Opciones: {len(opciones)} parámetros{'':>16}║
+╠═══════════════════════════════════════╣
+║ Comando: {comando[:32]}{'...' if len(comando) > 32 else '':>3}║
+╚═══════════════════════════════════════╝
+    """</span>
+    <span class="keyword">return</span> log
+
+<span class="comment"># Uso del script</span>
+resultado = <span class="function">ejecutar_scan</span>(
+    <span class="string">"nmap"</span>,
+    <span class="string">"192.168.1.0/24"</span>,
+    [<span class="string">"-sV"</span>, <span class="string">"-T4"</span>, <span class="string">"-p-"</span>]
+)
+<span class="function">print</span>(resultado)
+                    </div>
+                    <div class="output">
+╔═══════════════════════════════════════╗
+║ EJECUTANDO ESCANEO                   ║
+╠═══════════════════════════════════════╣
+║ Herramienta: nmap                    ║
+║ Objetivo: 192.168.1.0/24             ║
+║ Opciones: 3 parámetros               ║
+╠═══════════════════════════════════════╣
+║ Comando: nmap -sV -T4 -p- 192.168.1.0...║
+╚═══════════════════════════════════════╝
+                    </div>
+                </div>
+            </div>
+            
+            <div class="warning">
+                <strong>⚠️ Advertencia de Seguridad:</strong> Los ejemplos mostrados son para fines educativos y de pruebas autorizadas únicamente. El uso de estas técnicas sin autorización explícita es ilegal y puede resultar en consecuencias legales graves. Siempre obtén permiso por escrito antes de realizar pruebas de penetración.
+            </div>
+        </div>
+        
+        <footer>
+            <p> 🔒 Material educativo sobre F-Strings en Ciberseguridad | Uso responsable y ético</p>
+         <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+        </footer>
+    </div>
+</body>
+</html>

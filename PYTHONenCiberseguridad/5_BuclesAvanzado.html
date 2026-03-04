@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Tema Extra: Bucles avanzados en Ciberseguridad</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; margin: 40px; background-color: #fcfcfc; color: #222; line-height: 1.8; }
+    h1, h2, h3 { color: #003153; }
+    code { background: #f0f0f0; padding: 2px 4px; border-radius: 4px; font-family: monospace; }
+    pre { background: #f9f9f9; padding: 15px; border-left: 4px solid #0077b6; border-radius: 4px; overflow-x: auto; }
+    section { margin-bottom: 50px; }
+    .cybersec { background-color: #e0f7fa; padding: 15px; border-left: 5px solid #0288d1; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <h1>Tema Extra: Bucles avanzados en Ciberseguridad</h1>
+
+  <section>
+    <h2>1. ¿Por qué los bucles son tan importantes en ciberseguridad?</h2>
+    <p>Los bucles permiten ejecutar tareas repetitivas de forma controlada. En ciberseguridad, esto es clave para tareas como:</p>
+    <ul>
+      <li>Analizar grandes volúmenes de registros (logs)</li>
+      <li>Probar múltiples combinaciones (fuerza bruta, fuzzing)</li>
+      <li>Escanear redes o servicios</li>
+      <li>Automatizar respuestas y alertas</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>2. Escaneo de puertos con bucle for</h2>
+    <p>Ejemplo básico de escaneo de puertos usando un bucle y manejo de errores:</p>
+    <pre><code>import socket
+host = "192.168.1.1"
+for puerto in range(20, 1025):
+    s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    s.settimeout(0.5)
+    resultado = s.connect_ex((host, puerto))
+    if resultado == 0:
+        print(f"[+] Puerto abierto: {puerto}")
+    s.close()</code></pre>
+    <div class="cybersec">
+      <strong>🔐 En Red Team:</strong> es la base de herramientas como Nmap.
+      <br>
+      <strong>🔐 En Blue Team:</strong> puede usarse para detectar servicios no autorizados en una red interna.
+    </div>
+  </section>
+
+  <section>
+    <h2>3. Detección de intentos sospechosos en logs</h2>
+    <p>Analizar un fichero de logs en busca de palabras clave:</p>
+    <pre><code>with open("access.log", "r") as log:
+    for linea in log:
+        if "unauthorized" in linea or "failed login" in linea:
+            print("🚨 ALERTA en log:", linea.strip())</code></pre>
+    <div class="cybersec">
+      <strong>🔍 Utilidad:</strong> Detección temprana de ataques de fuerza bruta, escaneo o movimientos laterales.
+    </div>
+  </section>
+
+  <section>
+    <h2>4. Automatización de fuerza bruta</h2>
+    <p>Ejemplo educativo, <strong>no para uso malicioso</strong>:</p>
+    <pre><code>usuarios = ["admin", "root", "guest"]
+claves = ["1234", "admin", "password"]
+
+for u in usuarios:
+    for c in claves:
+        print(f"Probando {u}:{c}")
+        if u == "admin" and c == "admin":
+            print("✅ Contraseña encontrada:", u, c)
+            break</code></pre>
+    <div class="cybersec">
+      <strong>✅ Aplicación legal:</strong> test de robustez en contraseñas por equipos de pentesting internos o bug bounty.
+    </div>
+  </section>
+
+  <section>
+    <h2>5. Bucles con condiciones complejas</h2>
+    <p>Detectar múltiples condiciones combinadas en una lista de alertas:</p>
+    <pre><code>alertas = [
+    {"ip": "10.0.0.5", "evento": "scan", "nivel": 2},
+    {"ip": "192.168.1.10", "evento": "access denied", "nivel": 5},
+    {"ip": "8.8.8.8", "evento": "ping flood", "nivel": 4},
+]
+
+for alerta in alertas:
+    if alerta["nivel"] >= 4 and "access" in alerta["evento"]:
+        print(f"🚨 Alta prioridad desde {alerta['ip']}")</code></pre>
+    <p>Este tipo de lógica condicional dentro de bucles es típica en motores SIEM o scripts de respuesta temprana.</p>
+  </section>
+
+  <section>
+    <h2>6. Conclusión</h2>
+    <p>Dominar los bucles es imprescindible para crear herramientas útiles, adaptativas y escalables en ciberseguridad. Permiten leer, buscar, filtrar, automatizar y reaccionar ante datos o amenazas. Su flexibilidad los convierte en una de las herramientas más usadas en scripting ofensivo y defensivo.</p>
+  </section>
+ <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+</body>
+</html>

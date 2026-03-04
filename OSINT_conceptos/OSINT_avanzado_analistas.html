@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>OSINT Avanzado — Manual Técnico y Dossier Corporativo para Analistas</title>
+
+<style>
+body {
+    background: #0d1117;
+    color: #e6edf3;
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 20px;
+    line-height: 1.7;
+}
+h1, h2, h3 {
+    color: #58a6ff;
+}
+section {
+    background: #161b22;
+    padding: 22px;
+    border-radius: 10px;
+    margin-bottom: 40px;
+    border: 1px solid #30363d;
+}
+code {
+    background: #1f2630;
+    padding: 3px 6px;
+    border-radius: 4px;
+}
+pre {
+    background: #1f2630;
+    padding: 12px;
+    border-radius: 6px;
+    overflow: auto;
+    border: 1px solid #30363d;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+th, td {
+    padding: 8px;
+    border-bottom: 1px solid #30363d;
+}
+th {
+    background: #1d232c;
+}
+strong { color: #79c0ff; }
+</style>
+</head>
+
+<body>
+
+<h1>OSINT Avanzado — Manual Técnico y Dossier Corporativo para Analistas Profesionales</h1>
+<p>
+Este dossier combina la profundidad de un **manual formativo OSINT** con la estructura y tono 
+de un **informe corporativo / gubernamental**. Está diseñado para formar analistas, documentar 
+procesos y servir como guía de referencia avanzada.
+</p>
+
+<!-- --------------------------------------------- -->
+<section>
+<h2>1. Introducción al OSINT Corporativo</h2>
+<p>
+El análisis OSINT (Open Source Intelligence) consiste en identificar, recopilar y evaluar 
+información procedente de fuentes abiertas. En entornos corporativos o institucionales se 
+utiliza para:
+</p>
+
+<ul>
+    <li>Evaluación de riesgos</li>
+    <li>Inteligencia estratégica y competitiva</li>
+    <li>Análisis de superficie de exposición digital</li>
+    <li>Investigaciones internas o auditorías</li>
+    <li>Apoyo a ciberseguridad (Threathunting y Recon pasivo)</li>
+</ul>
+
+<p>
+Este documento no aborda técnicas intrusivas; se centra en **búsqueda avanzada**, 
+**combinación de operadores**, **patrones**, **lógica de análisis** y **buenas prácticas éticas**.
+</p>
+</section>
+
+<!-- --------------------------------------------- -->
+<section>
+<h2>2. Principios profesionales del OSINT</h2>
+
+<h3>2.1 Ética corporativa y marco legal</h3>
+<ul>
+    <li>Solo se analizan dominios propios o con autorización.</li>
+    <li>No se explotan errores de publicación; solo se documentan.</li>
+    <li>Se mantiene un registro de consultas y resultados.</li>
+    <li>Se respeta RGPD y las normativas vigentes.</li>
+</ul>
+
+<h3>2.2 Metodología recomendada</h3>
+<ol>
+    <li>Definir objetivo (Scope permitido)</li>
+    <li>Seleccionar motores adecuados</li>
+    <li>Construir consultas refinadas</li>
+    <li>Validar, depurar y clasificar resultados</li>
+    <li>Elaborar inteligencia accionable</li>
+</ol>
+</section>
+
+<!-- --------------------------------------------- -->
+<section>
+<h2>3. Operadores Avanzados de Google para Analistas OSINT</h2>
+
+<p>Google sigue siendo el motor más potente por volumen y calidad de indexación.</p>
+
+<table>
+<tr><th>Operador</th><th>Descripción</th><th>Ejemplo profesional</th></tr>
+
+<tr>
+<td><code>site:</code></td>
+<td>Limita a dominio o subdominio.</td>
+<td><code>site:empresa.com "informe anual"</code></td>
+</tr>
+
+<tr>
+<td><code>filetype:</code></td>
+<td>Filtra por tipo documental.</td>
+<td><code>site:gov filetype:pdf "seguridad pública"</code></td>
+</tr>
+
+<tr>
+<td><code>intitle:</code> / <code>allintitle:</code></td>
+<td>Búsqueda precisa en título.</td>
+<td><code>intitle:"evaluación riesgos" 2023</code></td>
+</tr>
+
+<tr>
+<td><code>inurl:</code> / <code>allinurl:</code></td>
+<td>Términos clave en la URL.</td>
+<td><code>inurl:backup site:empresa.com</code></td>
+</tr>
+
+<tr>
+<td><code>intext:</code></td>
+<td>Filtra por contenido del cuerpo.</td>
+<td><code>intext:"uso interno" site:empresa.com</code></td>
+</tr>
+
+<tr>
+<td><code>AROUND(n)</code></td>
+<td>Relación contextual entre términos.</td>
+<td><code>"ciberseguridad" AROUND(5) "2024"</code></td>
+</tr>
+
+<tr>
+<td><code>"frase exacta"</code></td>
+<td>Búsqueda literal.</td>
+<td><code>"oficina de seguridad" site:es</code></td>
+</tr>
+
+<tr>
+<td><code>-término</code></td>
+<td>Exclusión para reducir ruido.</td>
+<td><code>informe riesgos -video -pdf</code></td>
+</tr>
+
+<tr>
+<td><code>source:</code></td>
+<td>Filtra medios en Google News.</td>
+<td><code>source:"El País" "ciberataque"</code></td>
+</tr>
+
+</table>
+
+<h3>3.1 Combinaciones avanzadas</h3>
+<pre><code>(filetype:pdf OR filetype:docx) 
+"Instrucciones internas" 
+site:empresa.com 
+-"público" -"externo"</code></pre>
+
+<pre><code>intitle:(informe|reporte|auditoría) 
+"2024" 
+-site:blogs 
+-site:linkedin.com</code></pre>
+</section>
+
+<!-- --------------------------------------------- -->
+<section>
+<h2>4. Operadores Avanzados de Bing</h2>
+
+<p>Bing permite una lógica booleana estricta que Google no siempre respeta.</p>
+
+<h3>4.1 Ejemplos reales</h3>
+<pre><code>(“security policy” AND confidential) NOT draft filetype:pdf</code></pre>
+
+<h3>4.2 Operador experimental</h3>
+<table>
+<tr><th>Operador</th><th>Descripción</th><th>Ejemplo</th></tr>
+<tr>
+<td><code>contains:</code></td>
+<td>Busca páginas que enlazan cierto tipo de archivo.</td>
+<td><code>contains:pdf "risk assessment"</code></td>
+</tr>
+</table>
+</section>
+
+<!-- --------------------------------------------- -->
+<section>
+<h2>5. DuckDuckGo Avanzado</h2>
+<p>Ideal para OSINT que requiera privacidad o diversificación de fuentes.</p>
+
+<h3>5.1 Operadores clave</h3>
+<pre><code>site:empresa.com -site:linkedin.com "plan estratégico"</code></pre>
+
+<h3>5.2 Uso de Bangs para analistas</h3>
+<ul>
+<li><code>!gh</code> — búsqueda directa en GitHub</li>
+<li><code>!wayback</code> — Internet Archive</li>
+<li><code>!tw</code> — Twitter/X</li>
+<li><code>!yt</code> — YouTube</li>
+<li><code>!gitlab</code> — GitLab</li>
+</ul>
+
+<pre><code>!gh "credentials" filename:config</code></pre>
+</section>
+
+<!-- --------------------------------------------- -->
+<section>
+<h2>6. Patrones Avanzados OSINT</h2>
+
+<h3>6.1 Identificación de directorios expuestos</h3>
+<pre><code>"Index of" (admin|backup|data|uploads) -torrent</code></pre>
+
+<h3>6.2 Documentos con sensibilidad</h3>
+<pre><code>(“uso interno” OR “confidencial”) filetype:pdf site:empresa.com</code></pre>
+
+<h3>6.3 Rastrear tecnología interna</h3>
+<pre><code>inurl:wp-content site:empresa.com
+inurl:drupal site:empresa.com</code></pre>
+
+<h3>6.4 Patrones de endpoints API</h3>
+<pre><code>inurl:(api|endpoint|v1|rest) site:empresa.com</code></pre>
+</section>
+
+<!-- --------------------------------------------- -->
+<section>
+<h2>7. Plantillas Profesionales (listas para uso corporativo)</h2>
+
+<h3>7.1 Auditoría documental profunda</h3>
+<pre><code>site:empresa.com ("uso interno" OR "confidencial" OR "borrador") 
+(filetype:pdf OR filetype:docx OR filetype:pptx)</code></pre>
+
+<h3>7.2 Inteligencia sobre incidentes</h3>
+<pre><code>("breach" OR "data leak" OR "incident") 
+AROUND(4) ("2023" OR "2024") 
+-site:news -site:youtube</code></pre>
+
+<h3>7.3 Footprinting corporativo</h3>
+<pre><code>site:empresa.com (inurl:login OR inurl:dev OR inurl:staging OR inurl:test)</code></pre>
+</section>
+
+<!-- --------------------------------------------- -->
+<section>
+<h2>8. Anexos Técnicos para Analistas OSINT</h2>
+
+<h3>8.1 Checklist del analista</h3>
+<ul>
+<li>¿Consulta demasiado amplia? → Añadir operadores estructurales</li>
+<li>¿Demasiado ruido? → Usar exclusiones (-término, -site:dominio)</li>
+<li>¿Resultados pobres? → Probar Bing o DDG</li>
+<li>¿Cambios de idioma? → Añadir equivalentes lingüísticos</li>
+</ul>
+
+<h3>8.2 Taxonomía OSINT (ámbito corporativo)</h3>
+<ul>
+<li>INT — Intelligence</li>
+<li>HUMINT — Inteligencia humana</li>
+<li>TECHINT — Inteligencia técnica</li>
+<li>CYBINT — Inteligencia cibernética</li>
+<li>OSINT — Inteligencia de fuentes abiertas</li>
+</ul>
+</section>
+<p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Tema 3: Slicing en Strings y Listas en Python</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; margin: 40px; background-color: #fcfcfc; color: #222; line-height: 1.7; }
+        h1, h2 { color: #003153; }
+        code { background: #f4f4f4; padding: 2px 5px; border-radius: 4px; font-family: monospace; }
+        pre { background: #f4f4f4; padding: 15px; border-left: 4px solid #0077b6; border-radius: 4px; overflow-x: auto; }
+        section { margin-bottom: 40px; }
+        .cybersec { background-color: #e0f7fa; padding: 15px; border-left: 5px solid #0288d1; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <h1>Tema 3: Slicing en Strings y Listas en Python</h1>
+
+    <section>
+        <h2>3.1 ¿Qué es el Slicing?</h2>
+        <p>El <strong>slicing</strong> (o corte) permite extraer subpartes de strings, listas o cualquier estructura indexable. Su sintaxis es:</p>
+        <pre><code>estructura[inicio:fin:paso]</code></pre>
+        <p>Es muy útil para análisis, manipulación de texto, datos binarios o buffers.</p>
+    </section>
+
+    <section>
+        <h2>3.2 Slicing en Strings</h2>
+        <pre><code>texto = "ciberseguridad"
+
+print(texto[0:5])     # 'ciber'
+print(texto[6:])      # 'eguridad'
+print(texto[:6])      # 'cibers'
+print(texto[-4:])     # 'idad'
+print(texto[::-1])    # 'dadiruGesrebic' (texto invertido)</code></pre>
+
+        <div class="cybersec">
+            <strong>🔐 En Ciberseguridad:</strong>
+            <ul>
+                <li>Extraer extensiones de archivos sospechosos: <code>archivo[-4:]</code></li>
+                <li>Invertir cadenas para detectar patrones ocultos o cifrados simples.</li>
+                <li>Leer logs o tokens desde una posición específica.</li>
+                <li>Manipular cadenas antes de aplicar técnicas como base64, hashing o regex.</li>
+            </ul>
+        </div>
+    </section>
+
+    <section>
+        <h2>3.3 Slicing en Listas</h2>
+        <pre><code>ips = ["192.168.1.1", "10.0.0.1", "172.16.0.1", "8.8.8.8"]
+
+print(ips[0:2])     # ['192.168.1.1', '10.0.0.1']
+print(ips[1:])      # ['10.0.0.1', '172.16.0.1', '8.8.8.8']
+print(ips[-1])      # '8.8.8.8'
+print(ips[::-1])    # Reversa de la lista</code></pre>
+
+        <div class="cybersec">
+            <strong>🔍 En Ciberseguridad:</strong>
+            <ul>
+                <li>Extraer rangos de IPs analizadas.</li>
+                <li>Voltear listas de eventos para ver los últimos primero.</li>
+                <li>Recortar logs o registros de red para análisis forense.</li>
+                <li>Reducir datos de una captura a una muestra específica.</li>
+            </ul>
+        </div>
+    </section>
+
+    <section>
+        <h2>3.4 Errores comunes y consejos</h2>
+        <ul>
+            <li>Si <code>inicio</code> es mayor que <code>fin</code> sin <code>paso negativo</code>, el resultado será vacío.</li>
+            <li>Los índices fuera de rango no generan error si haces slicing, simplemente devuelven lo que puedan.</li>
+            <li>Usar slicing con <code>[::-1]</code> es una forma segura y rápida de invertir.</li>
+        </ul>
+
+        <pre><code>texto = "error404"
+print(texto[5:2])      # '' (vacío)
+print(texto[100:200])  # '' (vacío, pero sin error)</code></pre>
+    </section>
+
+    <section>
+        <h2>3.5 Conclusión</h2>
+        <p>El slicing es una herramienta poderosa para trabajar con datos textuales y listas. Dominarlo permite agilizar tareas comunes de análisis, parsing y manipulación de información tanto en programación general como en seguridad informática ofensiva.</p>
+    </section>
+     <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+</body>
+</html>

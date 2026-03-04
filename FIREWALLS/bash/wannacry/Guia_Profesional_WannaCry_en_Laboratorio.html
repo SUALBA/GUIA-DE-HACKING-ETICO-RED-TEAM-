@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guía Profesional – WannaCry en Laboratorio</title>
+<style>
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    margin: 0;
+    background: #0f172a;
+    color: #e2e8f0;
+    line-height: 1.6;
+}
+header {
+    background: #1e293b;
+    padding: 30px;
+    text-align: center;
+}
+h1 {
+    margin: 0;
+    color: #38bdf8;
+}
+h2 {
+    color: #facc15;
+    border-bottom: 2px solid #334155;
+    padding-bottom: 5px;
+}
+section {
+    padding: 25px 40px;
+}
+.card {
+    background: #1e293b;
+    padding: 20px;
+    margin: 15px 0;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.4);
+}
+.code {
+    background: #0b1120;
+    padding: 12px;
+    border-radius: 6px;
+    font-family: monospace;
+    color: #38bdf8;
+    overflow-x: auto;
+}
+ul {
+    margin-left: 20px;
+}
+.footer {
+    text-align: center;
+    padding: 20px;
+    background: #1e293b;
+    font-size: 0.9em;
+    color: #94a3b8;
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>WannaCry – Guía Profesional de Análisis en Laboratorio</h1>
+<p>Comprensión estructurada del ataque, vulnerabilidad y defensa</p>
+</header>
+
+<section>
+<h2>1. ¿Qué es realmente WannaCry?</h2>
+<div class="card">
+<p>WannaCry es un ransomware tipo worm que combina explotación de red + cifrado de archivos. No necesita interacción del usuario para propagarse.</p>
+<ul>
+<li>Explota vulnerabilidad en SMB (puerto 445).</li>
+<li>Utiliza EternalBlue como vector inicial.</li>
+<li>Cifra archivos con AES.</li>
+<li>Cifra la clave AES con RSA pública embebida.</li>
+</ul>
+</div>
+</section>
+
+<section>
+<h2>2. Flujo del ataque</h2>
+<div class="card">
+<ol>
+<li>Escaneo de red buscando puerto 445 abierto.</li>
+<li>Explotación de vulnerabilidad MS17-010.</li>
+<li>Ejecución remota del payload.</li>
+<li>Cifrado masivo de archivos.</li>
+<li>Intento de propagación lateral.</li>
+</ol>
+</div>
+</section>
+
+<section>
+<h2>3. ¿Por qué Windows 11 normalmente no es vulnerable?</h2>
+<div class="card">
+<ul>
+<li>SMBv1 desactivado por defecto.</li>
+<li>Parche MS17-010 integrado.</li>
+<li>Windows Defender activo.</li>
+<li>Firewall bloqueando tráfico no autorizado.</li>
+</ul>
+<p>Si se desactivan estas capas, se puede recrear artificialmente el entorno vulnerable.</p>
+</div>
+</section>
+
+<section>
+<h2>4. Escaneo con Nmap en laboratorio</h2>
+<div class="card">
+<p>Comando básico:</p>
+<div class="code">nmap -p 445 &lt;IP&gt;</div>
+<p>Resultados posibles:</p>
+<ul>
+<li><strong>closed</strong>: servicio no accesible.</li>
+<li><strong>filtered</strong>: firewall bloqueando.</li>
+<li><strong>open</strong>: SMB activo (superficie de ataque).</li>
+</ul>
+</div>
+</section>
+
+<section>
+<h2>5. ¿Existe medicina?</h2>
+<div class="card">
+<p>No existe desencriptación universal sin clave privada RSA.</p>
+<p>La recuperación profesional consiste en:</p>
+<ul>
+<li>Restaurar desde backup.</li>
+<li>Restaurar snapshot.</li>
+<li>Aplicar parches.</li>
+<li>Desactivar SMBv1.</li>
+</ul>
+</div>
+</section>
+
+<section>
+<h2>6. Lecciones clave para tu formación</h2>
+<div class="card">
+<ul>
+<li>Puerto abierto no significa vulnerable.</li>
+<li>La seguridad depende de configuración + parches.</li>
+<li>Defensa en profundidad es esencial.</li>
+<li>Laboratorio ≠ entorno real.</li>
+</ul>
+</div>
+</section>
+
+<div class="footer">
+Documento de estudio profesional – Ciberseguridad y análisis de ransomware
+
+
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+
+</div>
+
+</body>
+</html>

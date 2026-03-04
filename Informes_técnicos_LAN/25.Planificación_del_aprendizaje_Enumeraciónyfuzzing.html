@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>1.14 Planificación del aprendizaje: enumeración y fuzzing</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#0f1a2d;
+      --text:#e8eefc;
+      --muted:#a9b7d6;
+      --accent:#7dd3fc;
+      --accent2:#a78bfa;
+      --border:rgba(255,255,255,.10);
+      --codebg:#081024;
+      --ok:#34d399;
+      --warn:#fbbf24;
+      --bad:#fb7185;
+      --soft:#0c1730;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
+      background: radial-gradient(1200px 800px at 20% 0%, rgba(125,211,252,.12), transparent 60%),
+                  radial-gradient(900px 600px at 90% 20%, rgba(167,139,250,.10), transparent 60%),
+                  var(--bg);
+      color:var(--text);
+      line-height:1.7;
+    }
+    .container{max-width:1140px; margin:0 auto; padding:28px 18px 110px;}
+    header{
+      padding:22px 18px;
+      background: linear-gradient(135deg, rgba(125,211,252,.12), rgba(167,139,250,.10));
+      border:1px solid var(--border);
+      border-radius:18px;
+      box-shadow: 0 12px 26px rgba(0,0,0,.25);
+    }
+    h1{margin:0 0 6px; font-size:1.95rem; letter-spacing:.2px;}
+    .subtitle{margin:0; color:var(--muted); font-size:1rem;}
+    .tagrow{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;}
+    .tag{
+      border:1px solid var(--border);
+      background: rgba(15,26,45,.55);
+      padding:6px 10px;
+      border-radius:999px;
+      color:var(--muted);
+      font-size:.85rem;
+    }
+
+    section{
+      margin-top:18px;
+      padding:18px;
+      background: rgba(15,26,45,.65);
+      border:1px solid var(--border);
+      border-radius:16px;
+    }
+    h2{margin:0 0 10px; font-size:1.32rem;}
+    h3{margin:16px 0 8px; font-size:1.12rem;}
+    h4{margin:14px 0 6px; font-size:1.02rem; color:#dfe8ff;}
+    p{margin:10px 0; color:var(--text);}
+    ul,ol{margin:10px 0 10px 20px; color:var(--text);}
+    li{margin:6px 0;}
+    .muted{color:var(--muted)}
+
+    .callout{
+      border-left:4px solid var(--accent);
+      background: rgba(8,16,36,.65);
+      padding:12px 12px 12px 14px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      margin:12px 0;
+    }
+    .callout.warn{border-left-color: var(--warn);}
+    .callout.ok{border-left-color: var(--ok);}
+    .callout.bad{border-left-color: var(--bad);}
+
+    pre{
+      margin:12px 0;
+      background: var(--codebg);
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:12px 14px;
+      overflow:auto;
+    }
+    code{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;}
+
+    .grid{display:grid; gap:12px;}
+    @media(min-width:980px){ .grid.two{grid-template-columns: 1fr 1fr;} }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      margin-top:10px;
+      overflow:hidden;
+      border-radius:14px;
+      border:1px solid var(--border);
+    }
+    th, td{
+      padding:10px 12px;
+      border-bottom:1px solid var(--border);
+      vertical-align:top;
+    }
+    th{
+      text-align:left;
+      background: rgba(8,16,36,.75);
+      color: var(--muted);
+      font-weight:800;
+    }
+    tr:last-child td{border-bottom:none;}
+
+    .hr{height:1px; background: var(--border); margin:16px 0;}
+    .box{
+      background: rgba(12,23,48,.65);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin: 12px 0;
+    }
+    .mini{font-size:.95rem; color:var(--muted);}
+    .check{
+      list-style:none;
+      padding-left:0;
+      margin-left:0;
+    }
+    .check li{
+      margin:8px 0;
+      padding-left:28px;
+      position:relative;
+    }
+    .check li:before{
+      content:"✓";
+      position:absolute;
+      left:0;
+      top:0;
+      color: var(--ok);
+      font-weight:900;
+    }
+    .pill{
+      display:inline-block;
+      padding:3px 9px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background: rgba(8,16,36,.65);
+      color:var(--muted);
+      font-size:.85rem;
+      margin-right:6px;
+      margin-top:6px;
+      white-space:nowrap;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <h1>1.14 Planificación del aprendizaje (enumeración y fuzzing)</h1>
+      <p class="subtitle">
+        Cierre del bloque: cómo dejar la enumeración preparada hoy y cuál será el enfoque de mañana:
+        enumeración dirigida + fuzzing como siguiente fase metodológica.
+      </p>
+      <div class="tagrow">
+        <span class="tag">Plan de trabajo</span>
+        <span class="tag">Discovery → Enumeration</span>
+        <span class="tag">Fuzzing (siguiente fase)</span>
+        <span class="tag">Reproducibilidad</span>
+        <span class="tag">Documentación</span>
+      </div>
+    </header>
+
+    <section id="objetivo">
+      <h2>Objetivo de este tema</h2>
+      <p>
+        Tener un plan claro, práctico y reproducible:
+      </p>
+      <ul>
+        <li><strong>Hoy:</strong> dejar la enumeración “ordenada y lista” (outputs guardados, rutas priorizadas).</li>
+        <li><strong>Mañana:</strong> pasar a <strong>enumeración dirigida</strong> y luego a <strong>fuzzing</strong> como siguiente fase.</li>
+      </ul>
+
+      <div class="callout ok">
+        <strong>Enfoque profesional:</strong> no es “hacer más ruido”, es construir un mapa y luego profundizar con intención.
+      </div>
+    </section>
+
+    <section id="hoy-enumeracion-preparada">
+      <h2>1) Dejar enumeración preparada hoy</h2>
+      <p>
+        La meta de hoy no es descubrir “todo”, sino dejar la base preparada para que mañana el trabajo sea rápido y con foco.
+        Esto se consigue con tres cosas: <strong>organización</strong>, <strong>priorización</strong> y <strong>reproducibilidad</strong>.
+      </p>
+
+      <h3>1.1 Organización: guarda evidencia y estructura tu información</h3>
+      <div class="box">
+        <h4>Carpeta de trabajo recomendada (en tu máquina)</h4>
+        <pre><code>lab/
+ ├─ 00-notas/
+ ├─ 01-enumeracion/
+ │   ├─ ferox/
+ │   ├─ gobuster/
+ │   └─ capturas/
+ ├─ 02-analisis/
+ └─ 03-informe/</code></pre>
+        <p class="mini">
+          Idea: lo que encuentras debe acabar en un sitio. Si mañana repites, no partes de cero.
+        </p>
+      </div>
+
+      <h3>1.2 Prioriza rutas: “qué merece ir primero mañana”</h3>
+      <p>
+        De todo lo que salió (por ejemplo en <code>:9000</code>), prioriza con criterios claros:
+      </p>
+      <div class="grid two">
+        <div class="box">
+          <h4>Criterios de prioridad (rápidos)</h4>
+          <ul>
+            <li><strong>Sensibilidad del nombre:</strong> <code>/admin/</code>, <code>/passwords/</code>, <code>/soap/</code>, <code>/server-status</code>.</li>
+            <li><strong>Comportamiento raro:</strong> errores <code>500</code>, redirecciones extrañas, respuestas inconsistentes.</li>
+            <li><strong>Exposición de info:</strong> directory listing, backups <code>.bak</code>, PDFs internos.</li>
+            <li><strong>Acceso</strong>: público vs autenticado (qué cambia tras login).</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h4>Ejemplo de “lista de objetivos” (para mañana)</h4>
+          <ul>
+            <li><span class="pill">P1</span> <code>/admin/</code> (ver controles de acceso y rutas internas)</li>
+            <li><span class="pill">P1</span> <code>/passwords/</code> (posible material sensible)</li>
+            <li><span class="pill">P1</span> <code>/soap/</code> (zona inestable / 500 / endpoint específico)</li>
+            <li><span class="pill">P2</span> <code>/documents/</code> (si hay listing / PDFs)</li>
+            <li><span class="pill">P2</span> <code>/server-status</code> (misconfig A05)</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>1.3 Reproducibilidad: deja “comandos y resultados” listos</h3>
+      <p class="muted">
+        Sin entrar en comandos ofensivos, lo clave es que mañana puedas repetir el proceso exactamente igual y comparar.
+      </p>
+
+      <div class="callout">
+        <strong>Qué debes tener listo hoy:</strong>
+        <ul class="check">
+          <li>Outputs guardados (ferox/gobuster) con fecha y objetivo</li>
+          <li>Tabla de rutas priorizadas (P1/P2/P3) con status/tamaño/notas</li>
+          <li>Capturas de hallazgos relevantes (directory listing, backups, redirecciones)</li>
+          <li>Separación clara de “sin login” vs “con login” (aunque mañana lo amplíes)</li>
+        </ul>
+      </div>
+
+      <div class="callout ok">
+        <strong>Resultado ideal al final de hoy:</strong> un “mapa base” + una lista priorizada para profundizar.
+        Mañana no vas a buscar a ciegas: vas a ir directo a lo interesante.
+      </div>
+    </section>
+
+    <section id="manana">
+      <h2>2) Enfoque para mañana: enumeración dirigida + fuzzing</h2>
+
+      <h3>2.1 Enumeración dirigida (qué significa exactamente)</h3>
+      <p>
+        <strong>Enumeración dirigida</strong> es cuando ya tienes rutas y, en vez de lanzar listas enormes contra “/”,
+        haces “zoom” con intención sobre zonas concretas. Es la transición de “mapear superficie” a “entender funcionalidad”.
+      </p>
+
+      <div class="grid two">
+        <div class="box">
+          <h4>Objetivos típicos de enumeración dirigida</h4>
+          <ul>
+            <li>Descubrir sub-rutas internas en directorios sensibles (<code>/admin/...</code>, <code>/soap/...</code>).</li>
+            <li>Identificar endpoints, acciones y parámetros.</li>
+            <li>Distinguir “contenido real” vs “falsos positivos” por tamaños repetidos.</li>
+            <li>Separar “público” vs “autenticado” y documentar diferencias.</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h4>Qué se produce (artefactos)</h4>
+          <ul>
+            <li>Mapa de endpoints por módulo (admin, portal, soap, documents).</li>
+            <li>Notas de comportamiento (302/403/500, redirecciones, listing).</li>
+            <li>Hipótesis de riesgo (OWASP A05/A01, etc.) y qué habría que validar.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>2.2 Fuzzing (siguiente fase, a nivel conceptual)</h3>
+      <p>
+        <strong>Fuzzing</strong> en aplicaciones web, de forma conceptual, consiste en <strong>probar variaciones de entradas</strong>
+        (rutas, parámetros, cabeceras, valores) para descubrir comportamientos no previstos:
+        errores, rutas ocultas, validaciones débiles o respuestas inconsistentes.
+      </p>
+
+      <div class="callout warn">
+        <strong>Importante:</strong> fuzzing no es “tirar cosas al azar”.
+        Es sistemático, medible, y se hace con límites para no romper el entorno.
+      </div>
+
+      <h3>2.3 Qué diferencia “enumeración” vs “fuzzing” (para que lo tengas clarísimo)</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Concepto</th>
+            <th>Enumeración</th>
+            <th>Fuzzing</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Pregunta base</strong></td>
+            <td>“¿Qué existe?”</td>
+            <td>“¿Qué pasa si cambio entradas?”</td>
+          </tr>
+          <tr>
+            <td><strong>Entrada típica</strong></td>
+            <td>Listas de rutas/archivos</td>
+            <td>Variantes de parámetros/valores/cabeceras/rutas</td>
+          </tr>
+          <tr>
+            <td><strong>Resultado esperado</strong></td>
+            <td>Mapa de superficie</td>
+            <td>Comportamientos anómalos, errores, endpoints escondidos</td>
+          </tr>
+          <tr>
+            <td><strong>Cuándo toca</strong></td>
+            <td>Primero (base)</td>
+            <td>Después (cuando ya sabes dónde apuntar)</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>2.4 Cómo documentarlo mañana (para que cuente como “fase”)</h3>
+      <div class="box">
+        <h4>Estructura de documentación (mañana)</h4>
+        <ol>
+          <li><strong>Objetivo del día:</strong> “Enumeración dirigida + fuzzing inicial en módulos prioritarios”.</li>
+          <li><strong>Scope:</strong> qué rutas se atacan (admin/passwords/soap…) y cuáles se dejan fuera.</li>
+          <li><strong>Evidencias:</strong> capturas/logs de respuestas relevantes (cambios de status, errores, listados).</li>
+          <li><strong>Observaciones:</strong> qué endpoints parecen más prometedores y por qué.</li>
+          <li><strong>Hipótesis de riesgo:</strong> mapear a OWASP cuando aplique (A01/A05).</li>
+          <li><strong>Siguiente paso:</strong> validación controlada / evaluación de vulnerabilidades (sin saltar fases).</li>
+        </ol>
+      </div>
+
+      <div class="callout ok">
+        <strong>Mensaje clave:</strong> enumeración + fuzzing no son “dos cosas sueltas”.
+        Son una progresión natural: primero mapa, luego pruebas dirigidas sobre lo que realmente importa.
+      </div>
+    </section>
+
+    <section id="cierre">
+      <h2>Cierre (tu plan en 6 líneas)</h2>
+      <ul class="check">
+        <li><strong>Hoy</strong>: ordena outputs, guarda evidencias, prioriza rutas (P1/P2), deja tabla lista.</li>
+        <li><strong>Mañana</strong>: empieza por P1, haz enumeración dirigida y compara público vs autenticado.</li>
+        <li>Luego: fuzzing como fase siguiente para encontrar comportamientos anómalos en módulos concretos.</li>
+        <li>Documenta todo con evidencia, hipótesis y mitigaciones sugeridas.</li>
+      </ul>
+
+      <div class="callout ok">
+      
+        “Se deja la enumeración preparada mediante outputs guardados y priorización de rutas. La siguiente fase consistirá en
+        enumeración dirigida y fuzzing controlado sobre módulos críticos, con documentación de evidencias y análisis de riesgos.”
+      </div>
+    </section>
+               <p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+
+
+  </div>
+</body>
+</html>

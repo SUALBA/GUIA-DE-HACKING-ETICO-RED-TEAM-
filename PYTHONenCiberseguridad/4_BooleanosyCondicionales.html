@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Tema 4: Booleanos y Condicionales en Python</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; margin: 40px; background-color: #fdfdfd; color: #1a1a1a; line-height: 1.7; }
+        h1, h2 { color: #003153; }
+        code { background: #f0f0f0; padding: 2px 5px; border-radius: 4px; font-family: monospace; }
+        pre { background: #f0f0f0; padding: 15px; border-left: 4px solid #0077b6; border-radius: 4px; overflow-x: auto; }
+        section { margin-bottom: 40px; }
+        .cybersec { background-color: #e0f7fa; padding: 15px; border-left: 5px solid #0288d1; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <h1>Tema 4: Booleanos y Condicionales en Python</h1>
+
+    <section>
+        <h2>4.1 Tipos Booleanos</h2>
+        <p>Los valores booleanos en Python son <code>True</code> y <code>False</code>. Se utilizan para tomar decisiones lógicas y controlar el flujo del programa.</p>
+        <pre><code>
+activo = True
+baneado = False
+print(type(activo))  # &lt;class 'bool'&gt;
+        </code></pre>
+    </section>
+
+    <section>
+        <h2>4.2 Operadores Relacionales</h2>
+        <ul>
+            <li><code>==</code> Igualdad</li>
+            <li><code>!=</code> Distinto</li>
+            <li><code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code> Comparaciones numéricas</li>
+        </ul>
+        <pre><code>
+edad = 18
+print(edad == 18)   # True
+print(edad != 21)   # True
+print(edad &gt; 16)    # True
+        </code></pre>
+    </section>
+
+    <section>
+        <h2>4.3 Operadores Lógicos</h2>
+        <ul>
+            <li><code>and</code>: ambas condiciones deben ser verdaderas</li>
+            <li><code>or</code>: una o ambas condiciones verdaderas</li>
+            <li><code>not</code>: invierte el valor booleano</li>
+        </ul>
+        <pre><code>
+usuario = "admin"
+clave = "1234"
+print(usuario == "admin" and clave == "1234")  # True
+print(usuario == "root" or clave == "1234")     # True
+print(not usuario == "admin")                   # False
+        </code></pre>
+    </section>
+
+    <section>
+        <h2>4.4 Condicionales: if, elif, else</h2>
+        <pre><code>
+respuesta = "sí"
+
+if respuesta == "sí":
+    print("Acceso permitido")
+elif respuesta == "no":
+    print("Acceso denegado")
+else:
+    print("Respuesta inválida")
+        </code></pre>
+        <p>Las estructuras condicionales permiten controlar qué código se ejecuta dependiendo del valor de ciertas condiciones.</p>
+    </section>
+
+    <section class="cybersec">
+        <h2>🔐 Aplicación en Ciberseguridad</h2>
+        <ul>
+            <li>Validación de accesos y autenticaciones.</li>
+            <li>Creación de filtros en logs, IPs o eventos sospechosos.</li>
+            <li>Construcción de reglas en herramientas como firewalls, IDS, WAFs, etc.</li>
+            <li>Control de flujo en scripts de automatización ofensiva (red team) o defensiva (blue team).</li>
+        </ul>
+        <pre><code># Simulando detección simple de login incorrecto
+usuario = input("Usuario: ")
+if usuario != "admin":
+    print("Alerta: intento de acceso no autorizado")
+        </code></pre>
+    </section>
+ <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+</body>
+</html>

@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Windows DFIR Master Playbook</title>
+
+<style>
+
+body{
+background:#0b0f14;
+color:#c9d1d9;
+font-family:Segoe UI,Consolas;
+margin:0;
+}
+
+header{
+background:#111827;
+padding:40px;
+text-align:center;
+border-bottom:1px solid #30363d;
+}
+
+h1{color:#60a5fa}
+
+h2{
+color:#7dd3fc;
+margin-top:50px;
+}
+
+.container{
+max-width:1200px;
+margin:auto;
+padding:40px;
+}
+
+.card{
+background:#111827;
+padding:25px;
+border:1px solid #30363d;
+border-radius:8px;
+margin-bottom:30px;
+}
+
+code{
+display:block;
+background:#020617;
+padding:12px;
+margin-top:10px;
+border-radius:6px;
+color:#7ee787;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:20px;
+}
+
+th,td{
+border:1px solid #30363d;
+padding:10px;
+}
+
+th{background:#1f2937}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Windows DFIR Master Playbook</h1>
+<p>Advanced Digital Forensics & Incident Response</p>
+</header>
+
+<div class="container">
+
+<h2>1. System Reconnaissance</h2>
+
+<div class="card">
+
+Información completa del sistema.
+
+<code>
+Get-ComputerInfo
+</code>
+
+OS exacto:
+
+<code>
+Get-CimInstance Win32_OperatingSystem
+</code>
+
+Hotfixes instalados:
+
+<code>
+Get-HotFix
+</code>
+
+Esto permite detectar sistemas vulnerables.
+
+</div>
+
+
+<h2>2. Full Process Investigation</h2>
+
+<div class="card">
+
+Lista completa de procesos.
+
+<code>
+Get-CimInstance Win32_Process |
+Select Name,ProcessId,ParentProcessId,ExecutablePath
+</code>
+
+Detectar procesos desde AppData:
+
+<code>
+Get-CimInstance Win32_Process |
+Where {$_.ExecutablePath -like "*AppData*"}
+</code>
+
+Detectar procesos desde TEMP:
+
+<code>
+Where {$_.ExecutablePath -like "*Temp*"}
+</code>
+
+Mucho malware se ejecuta desde estas rutas.
+
+</div>
+
+
+<h2>3. Parent-Child Process Analysis</h2>
+
+<div class="card">
+
+Detectar cadenas sospechosas.
+
+Ejemplo:
+
+Word → PowerShell
+
+<code>
+Get-CimInstance Win32_Process |
+Where {$_.Name -eq "powershell.exe"}
+</code>
+
+Luego revisar ParentProcessId.
+
+Esto detecta **malware macros**.
+
+MITRE: T1059
+
+</div>
+
+
+<h2>4. Network Threat Hunting</h2>
+
+<div class="card">
+
+Conexiones activas.
+
+<code>
+Get-NetTCPConnection
+</code>
+
+Relacionar con proceso:
+
+<code>
+Get-NetTCPConnection |
+Select LocalAddress,RemoteAddress,OwningProcess
+</code>
+
+Resolver PID:
+
+<code>
+Get-Process -Id PID
+</code>
+
+Esto detecta **C2 activos**.
+
+</div>
+
+
+<h2>5. Autoruns & Persistence</h2>
+
+<div class="card">
+
+Run Keys.
+
+<code>
+Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run
+</code>
+
+<code>
+Get-ItemProperty HKLM:\Software\Microsoft\Windows\CurrentVersion\Run
+</code>
+
+Startup folder:
+
+<code>
+Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup"
+</code>
+
+</div>
+
+
+<h2>6. Scheduled Tasks</h2>
+
+<div class="card">
+
+<code>
+Get-ScheduledTask
+</code>
+
+Ver acción:
+
+<code>
+Get-ScheduledTask |
+Select TaskName,Actions
+</code>
+
+Técnica muy usada por malware.
+
+MITRE T1053
+
+</div>
+
+
+<h2>7. Windows Event Log Hunting</h2>
+
+<div class="card">
+
+Login events:
+
+<code>
+Get-WinEvent -FilterHashtable @{LogName="Security";ID=4624}
+</code>
+
+Failed logins:
+
+<code>
+Get-WinEvent -FilterHashtable @{LogName="Security";ID=4625}
+</code>
+
+Account creation:
+
+<code>
+ID 4720
+</code>
+
+Admin escalation:
+
+<code>
+ID 4732
+</code>
+
+</div>
+
+
+<h2>8. PowerShell Attack Detection</h2>
+
+<div class="card">
+
+Script block logging.
+
+<code>
+Get-WinEvent -LogName "Microsoft-Windows-PowerShell/Operational"
+</code>
+
+Filtrar ejecución de scripts:
+
+<code>
+Where {$_.Id -eq 4104}
+</code>
+
+Crítico para detectar:
+
+- download cradle
+- payload injection
+- encoded commands
+
+</div>
+
+
+<h2>9. Timeline Analysis</h2>
+
+<div class="card">
+
+Crear timeline de archivos.
+
+<code>
+Get-ChildItem C:\ -Recurse -Force |
+Sort LastWriteTime |
+Select FullName,LastWriteTime
+</code>
+
+Buscar archivos recientes:
+
+<code>
+Where {$_.CreationTime -gt (Get-Date).AddHours(-12)}
+</code>
+
+</div>
+
+
+<h2>10. Prefetch Analysis</h2>
+
+<div class="card">
+
+Prefetch indica programas ejecutados.
+
+<code>
+Get-ChildItem C:\Windows\Prefetch
+</code>
+
+Información útil:
+
+- ejecutables
+- última ejecución
+- frecuencia
+
+</div>
+
+
+<h2>11. Hash Analysis</h2>
+
+<div class="card">
+
+Calcular hash SHA256.
+
+<code>
+Get-FileHash suspicious.exe -Algorithm SHA256
+</code>
+
+Comparar con:
+
+- VirusTotal
+- MalwareBazaar
+- Threat Intel
+
+</div>
+
+
+<h2>12. Network Configuration</h2>
+
+<div class="card">
+
+Interfaces:
+
+<code>
+Get-NetIPAddress
+</code>
+
+Rutas:
+
+<code>
+Get-NetRoute
+</code>
+
+ARP:
+
+<code>
+arp -a
+</code>
+
+DNS cache:
+
+<code>
+ipconfig /displaydns
+</code>
+
+</div>
+
+
+<h2>13. Services Persistence</h2>
+
+<div class="card">
+
+<code>
+Get-CimInstance Win32_Service |
+Select Name,State,PathName
+</code>
+
+Servicios ejecutándose desde rutas sospechosas:
+
+- Temp
+- AppData
+- Public
+
+</div>
+
+
+<h2>14. Registry Persistence</h2>
+
+<div class="card">
+
+Examinar claves comunes:
+
+<code>
+HKCU\Software\Microsoft\Windows\CurrentVersion\Run
+</code>
+
+<code>
+HKLM\Software\Microsoft\Windows\CurrentVersion\RunOnce
+</code>
+
+</div>
+
+
+<h2>15. Critical Forensic Artefacts</h2>
+
+<table>
+
+<tr>
+<th>Artefacto</th>
+<th>Ubicación</th>
+<th>Uso</th>
+</tr>
+
+<tr>
+<td>Prefetch</td>
+<td>C:\Windows\Prefetch</td>
+<td>Ejecución de programas</td>
+</tr>
+
+<tr>
+<td>Amcache</td>
+<td>C:\Windows\AppCompat\Programs</td>
+<td>Historial ejecutables</td>
+</tr>
+
+<tr>
+<td>ShimCache</td>
+<td>Registry</td>
+<td>Ejecución previa</td>
+</tr>
+
+<tr>
+<td>Event Logs</td>
+<td>winevt\Logs</td>
+<td>Eventos seguridad</td>
+</tr>
+
+<tr>
+<td>SRUM</td>
+<td>Windows Energy DB</td>
+<td>Uso red y apps</td>
+</tr>
+
+</table>
+
+</div>
+
+</div>
+<p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+</body>
+</html>

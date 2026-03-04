@@ -1,0 +1,72 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Tema 2: Métodos de Strings en Python</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #f9f9f9; color: #333; }
+        h1, h2 { color: #003366; }
+        code { background: #eee; padding: 2px 4px; border-radius: 4px; }
+        pre { background: #eee; padding: 10px; border-radius: 4px; overflow-x: auto; }
+        section { margin-bottom: 30px; }
+    </style>
+</head>
+<body>
+    <h1>Tema 2: Métodos de Strings en Python</h1>
+
+    <section>
+        <h2>2.1 Métodos Básicos</h2>
+        <ul>
+            <li><code>.capitalize()</code>: Capitaliza la primera letra.</li>
+            <li><code>.lower()</code>: Convierte todo a minúsculas.</li>
+            <li><code>.upper()</code>: Convierte todo a mayúsculas.</li>
+            <li><code>.swapcase()</code>: Invierte mayúsculas y minúsculas.</li>
+            <li><code>.title()</code>: Capitaliza la primera letra de cada palabra.</li>
+            <li><code>.strip()</code>: Elimina espacios al inicio y final.</li>
+        </ul>
+
+        <pre><code>
+cadena = "  mi Cadena De Ejemplo  "
+print(cadena.capitalize())  # Mi cadena de ejemplo
+print(cadena.lower())       #   mi cadena de ejemplo  
+print(cadena.upper())       #   MI CADENA DE EJEMPLO  
+print(cadena.swapcase())    #   MI cADENA dE eJEMPLO  
+print(cadena.title())       #   Mi Cadena De Ejemplo  
+print(cadena.strip())       # mi Cadena De Ejemplo
+        </code></pre>
+    </section>
+
+    <section>
+        <h2>2.2 Comprobaciones con Strings</h2>
+        <ul>
+            <li><code>.isalpha()</code>: Verifica si todos los caracteres son letras.</li>
+            <li><code>.isalnum()</code>: Letras y números (sin espacios).</li>
+            <li><code>.isnumeric()</code>: Solo números.</li>
+            <li><code>.isascii()</code>: Si todos los caracteres son ASCII.</li>
+        </ul>
+
+        <pre><code>
+cadena = "Python3"
+print(cadena.isalpha())   # False
+print(cadena.isalnum())   # True
+print("1234".isnumeric()) # True
+print("ABC".isascii())    # True
+        </code></pre>
+    </section>
+
+    <section>
+        <h2>2.3 Aplicaciones a Ciberseguridad</h2>
+        <ul>
+            <li>Verificar si una cadena cumple requisitos de contraseña (<code>.isalpha()</code>, <code>.isalnum()</code>, etc).</li>
+            <li>Normalizar entradas para evitar bypasses en validaciones (<code>.strip()</code>, <code>.lower()</code>).</li>
+            <li>Comprobaciones previas antes de hash, cifrado o análisis forense.</li>
+        </ul>
+    </section>
+     <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+</body>
+</html>

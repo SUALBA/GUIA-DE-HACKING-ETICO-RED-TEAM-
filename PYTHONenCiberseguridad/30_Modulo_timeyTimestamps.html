@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Tema 6 - Módulo time en Python y Timestamps</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 40px;
+      background-color: #fcfcfc;
+      color: #222;
+      line-height: 1.6;
+    }
+    h1, h2, h3 {
+      color: #004080;
+    }
+    pre {
+      background-color: #eee;
+      padding: 10px;
+      border-left: 4px solid #004080;
+      overflow-x: auto;
+    }
+    code {
+      background-color: #e1e1e1;
+      padding: 2px 4px;
+    }
+    .concepto {
+      background-color: #f0f9ff;
+      padding: 10px;
+      border-left: 5px solid #3399cc;
+      margin: 20px 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>Tema 6: Módulo <code>time</code> en Python y uso de Timestamps</h1>
+
+  <p>El módulo <code>time</code> de Python proporciona funciones relacionadas con el tiempo del sistema. Es esencial en tareas como:</p>
+  <ul>
+    <li>Medir duración de procesos.</li>
+    <li>Generar timestamps para logs.</li>
+    <li>Convertir entre formatos legibles y el tiempo UNIX.</li>
+    <li>Sincronizar eventos o simulaciones en pruebas de ciberseguridad.</li>
+  </ul>
+
+  <h2>Importación básica</h2>
+  <pre><code>import time</code></pre>
+
+  <h2>Funciones clave</h2>
+
+  <h3><code>time.time()</code></h3>
+  <p>Devuelve el tiempo actual en segundos desde la época UNIX (timestamp).</p>
+  <pre><code>ts = time.time()
+print("Timestamp actual:", ts)</code></pre>
+
+  <h3><code>time.sleep(segundos)</code></h3>
+  <p>Detiene la ejecución del programa por el número de segundos indicados.</p>
+  <pre><code>print("Esperando...")
+time.sleep(2)
+print("¡Listo!")</code></pre>
+
+  <h3><code>time.gmtime()</code></h3>
+  <p>Convierte el tiempo actual en una estructura <code>struct_time</code> en formato UTC.</p>
+  <pre><code>gmt = time.gmtime()
+print(gmt)</code></pre>
+
+  <h3><code>time.localtime()</code></h3>
+  <p>Devuelve el tiempo local del sistema en forma de <code>struct_time</code>.</p>
+  <pre><code>ahora = time.localtime()
+print("Hora local:", ahora.tm_hour, ":", ahora.tm_min)</code></pre>
+
+  <h3><code>time.strftime()</code></h3>
+  <p>Formatea una estructura de tiempo en una cadena legible.</p>
+  <pre><code>fecha = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime())
+print("Fecha legible:", fecha)</code></pre>
+
+  <h2>Aplicaciones en ciberseguridad</h2>
+  <ul>
+    <li>Marcar eventos de log con timestamp UNIX o UTC.</li>
+    <li>Medir duración de ataques simulados o respuesta de sistemas.</li>
+    <li>Simular retardos en ataques automatizados (<code>sleep()</code>).</li>
+    <li>Registrar actividades sospechosas en formatos legibles.</li>
+  </ul>
+
+  <h3>Ejemplo: log de ejecución de comandos</h3>
+  <pre><code>import os, time
+
+inicio = time.time()
+os.system("ping -c 3 8.8.8.8")
+fin = time.time()
+
+duracion = fin - inicio
+print(f"Duración del comando: {duracion:.2f} segundos")</code></pre>
+
+  <h2>Resumen</h2>
+  <ul>
+    <li><code>time</code> proporciona funciones para obtener y manipular fechas.</li>
+    <li>El <strong>timestamp</strong> es una herramienta clave para rastrear eventos.</li>
+    <li>Ideal para automatización, análisis forense, logging y pruebas de tiempo.</li>
+  </ul>
+   <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+</body>
+</html>

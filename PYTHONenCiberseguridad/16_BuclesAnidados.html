@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Tema 3: Bucles For Anidados</title>
+  <style>
+    body { font-family: Arial, sans-serif; line-height: 1.6; padding: 20px; max-width: 900px; margin: auto; }
+    h1, h2, h3 { color: #1565c0; }
+    code { background: #e3f2fd; padding: 2px 6px; border-radius: 4px; font-family: monospace; }
+    pre { background: #e3f2fd; padding: 10px; border-left: 5px solid #1565c0; overflow-x: auto; }
+    .ejemplo { background-color: #e1f5fe; padding: 10px; border-left: 4px solid #0288d1; margin-bottom: 20px; }
+  </style>
+</head>
+<body>
+  <h1>Tema 3: Bucles For Anidados</h1>
+
+  <p>Un bucle <code>for</code> anidado es aquel que contiene otro bucle <code>for</code> dentro. Esta estructura permite recorrer combinaciones múltiples de elementos, útil especialmente en tareas como escaneos, comparaciones o generación de combinatorias.</p>
+
+  <h2>1. Sintaxis básica</h2>
+  <div class="ejemplo">
+    <pre><code>for x in lista1:
+    for y in lista2:
+        print(x, y)</code></pre>
+  </div>
+  <p>Esto recorrerá cada elemento de <code>lista2</code> para cada elemento de <code>lista1</code>.</p>
+
+  <h2>2. Ejemplo clásico: Producto cartesiano</h2>
+  <p>Combinaciones entre usuarios y contraseñas posibles:</p>
+  <div class="ejemplo">
+    <pre><code>usuarios = ["admin", "user"]
+claves = ["1234", "qwerty"]
+
+for u in usuarios:
+    for c in claves:
+        print(f"Probando login {u}:{c}")</code></pre>
+  </div>
+
+  <h2>3. Aplicación en Ciberseguridad: Escaneo de IPs y Puertos</h2>
+  <p>Un ejemplo clásico es recorrer combinaciones de IPs y puertos para escanear posibles servicios abiertos:</p>
+  <div class="ejemplo">
+    <pre><code>ips = ["192.168.1.1", "192.168.1.2"]
+puertos = [22, 80, 443]
+
+for ip in ips:
+    for puerto in puertos:
+        print(f"🚨 Escaneando {ip}:{puerto}")</code></pre>
+  </div>
+
+  <h2>4. Optimización: Agrupar resultados</h2>
+  <p>Guardar resultados en una estructura organizada:</p>
+  <div class="ejemplo">
+    <pre><code>resultados = {}
+
+for ip in ips:
+    resultados[ip] = []
+    for puerto in puertos:
+        resultados[ip].append(puerto)
+
+print(resultados)</code></pre>
+  </div>
+
+  <h2>5. Consejo</h2>
+  <p>Evita bucles anidados muy profundos (más de 2 o 3 niveles) ya que dificultan la lectura y eficiencia. Si necesitas más niveles, considera dividir en funciones.</p>
+ <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+</body>
+</html>

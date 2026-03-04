@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tema 12 - Integración de Fuzzing con Burp Suite y Pipelines</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f9f9f9; color: #222; padding: 2rem; max-width: 1000px; margin: auto; line-height: 1.6; }
+    h1, h2 { color: #2c3e50; }
+    code, pre { background-color: #eee; padding: 0.75rem; border-radius: 4px; display: block; overflow-x: auto; }
+    ul { margin-bottom: 1.5rem; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    th, td { border: 1px solid #ccc; padding: 0.75rem; text-align: left; }
+    th { background-color: #eee; }
+    .note { background: #fff3cd; padding: 1rem; border-left: 5px solid #ffeeba; margin: 1rem 0; }
+  </style>
+</head>
+<body>
+  <h1>🧪 Tema 12 - Integración de Fuzzing con Burp Suite y Pipelines de Escaneo</h1>
+
+  <h2>🔍 Burp Suite para Fuzzing y análisis profundo</h2>
+  <p><strong>Burp Suite</strong> es una de las herramientas más completas para análisis de aplicaciones web. Su módulo Intruder permite realizar fuzzing manual y automatizado con gran precisión.</p>
+
+  <h3>🎯 Casos típicos con Intruder</h3>
+  <ul>
+    <li>Fuzzing de parámetros GET/POST</li>
+    <li>Inyección SQL/XSS</li>
+    <li>Descubrimiento de archivos ocultos</li>
+  </ul>
+
+  <h3>📌 Ejemplo de configuración de Intruder</h3>
+  <ol>
+    <li>Carga la petición interceptada con Burp Proxy</li>
+    <li>Envíala a Intruder</li>
+    <li>Selecciona la posición del payload (ej. parámetro "id")</li>
+    <li>Selecciona lista de payloads (wordlists o manual)</li>
+    <li>Ejecuta y analiza respuestas HTTP (códigos 200, 403, 500...)</li>
+  </ol>
+
+  <h3>🧠 Consejo</h3>
+  <p>Combina Burp con <strong>SecLists</strong> para tener wordlists optimizadas.</p>
+
+  <h2>🔄 Integración con pipelines de escaneo (CI/CD)</h2>
+  <p>En entornos DevSecOps, puedes integrar herramientas de fuzzing y escaneo en tus pipelines de CI/CD.</p>
+
+  <h3>📦 Herramientas comunes:</h3>
+  <ul>
+    <li><strong>OWASP ZAP</strong>: integración con GitHub Actions, Jenkins o GitLab CI</li>
+    <li><strong>Nikto</strong>: usado en scripts de testeo de seguridad rápida</li>
+    <li><strong>Gobuster/Dirb</strong>: en scripts bash o contenedores personalizados</li>
+  </ul>
+
+  <h3>✅ Ejemplo de integración en GitHub Actions</h3>
+  <pre><code>name: Security Scan
+on: [push]
+jobs:
+  zap_scan:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v2
+    - name: Run ZAP scan
+      uses: zaproxy/action-full-scan@v0.4.0
+      with:
+        target: 'http://localhost:8080'</code></pre>
+
+  <h2>🔐 Ventajas de estas integraciones</h2>
+  <ul>
+    <li>Automatización de detección de errores y malas configuraciones</li>
+    <li>Alertas tempranas sin intervención humana</li>
+    <li>Mejor seguridad en ciclo de vida del software</li>
+  </ul>
+
+  <div class="note">
+    <strong>TIP:</strong> Asegúrate de tener entornos de staging donde correr los escaneos antes de producción.
+  </div>
+
+  <h2>📘 Recursos recomendados</h2>
+  <ul>
+    <li><a href="https://portswigger.net/burp" target="_blank">Burp Suite oficial</a></li>
+    <li><a href="https://www.zaproxy.org/docs/" target="_blank">OWASP ZAP Docs</a></li>
+    <li><a href="https://github.com/danielmiessler/SecLists" target="_blank">SecLists Wordlists</a></li>
+  </ul>
+
+  <p><em>La integración inteligente de herramientas es clave para un enfoque profesional y escalable del pentesting.</em></p>
+
+    <p> <strong>© 2025 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. </strong>
+</body>
+</html>

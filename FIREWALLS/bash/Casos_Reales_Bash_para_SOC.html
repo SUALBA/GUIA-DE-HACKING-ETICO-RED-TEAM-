@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Casos Reales Bash · SOC Reference</title>
+
+<style>
+:root {
+  --bg:#0b1020;
+  --card:#111827;
+  --accent:#00ff88;
+  --accent2:#38bdf8;
+  --text:#e5e7eb;
+  --soft:#9ca3af;
+  --border:#1f2937;
+}
+
+body {
+  margin:0;
+  font-family:"Fira Code", monospace;
+  background:var(--bg);
+  color:var(--text);
+  padding:40px;
+}
+
+h1 {
+  color:var(--accent);
+  font-size:1.8rem;
+}
+
+h2 {
+  color:var(--accent2);
+  margin-top:50px;
+}
+
+.card {
+  background:var(--card);
+  border:1px solid var(--border);
+  padding:20px;
+  border-radius:12px;
+  margin-top:15px;
+}
+
+pre {
+  background:#0f172a;
+  padding:15px;
+  border-radius:8px;
+  overflow-x:auto;
+  font-size:0.85rem;
+}
+
+.section-title {
+  font-weight:bold;
+  color:var(--accent);
+  margin-top:20px;
+}
+
+ul { line-height:1.6; }
+
+.footer {
+  margin-top:60px;
+  font-size:0.8rem;
+  color:var(--soft);
+}
+</style>
+</head>
+<body>
+
+<h1>📘 Casos Reales Bash · SOC Operational Reference</h1>
+<p>Guía práctica para recordar automatizaciones comunes en entornos reales de seguridad.</p>
+
+<!-- CASO 1 -->
+<h2>1️⃣ Detección de Fuerza Bruta SSH</h2>
+<div class="card">
+
+<div class="section-title">Contexto</div>
+<p>Alerta de múltiples intentos fallidos SSH en servidor Linux.</p>
+
+<div class="section-title">Objetivo</div>
+<p>Identificar IPs más activas y evaluar bloqueo.</p>
+
+<div class="section-title">Script</div>
+<pre><code>#!/usr/bin/env bash
+set -euo pipefail
+
+LOG="/var/log/auth.log"
+
+grep "Failed password" "$LOG" \
+ | awk '{print $(NF-3)}' \
+ | sort \
+ | uniq -c \
+ | sort -nr \
+ | head -n 10</code></pre>
+
+<div class="section-title">Qué hace técnicamente</div>
+<ul>
+<li>Filtra intentos fallidos</li>
+<li>Extrae IP atacante</li>
+<li>Cuenta repeticiones</li>
+<li>Ordena por frecuencia</li>
+</ul>
+
+<div class="section-title">Buenas prácticas</div>
+<ul>
+<li>No bloquear automáticamente sin revisión</li>
+<li>Documentar acciones</li>
+<li>Verificar si IP es interna antes de bloquear</li>
+</ul>
+
+</div>
+
+<!-- CASO 2 -->
+<h2>2️⃣ Health Check de Servicio Crítico</h2>
+<div class="card">
+
+<div class="section-title">Contexto</div>
+<p>Servicio API debe estar siempre disponible.</p>
+
+<div class="section-title">Script</div>
+<pre><code>#!/usr/bin/env bash
+set -euo pipefail
+
+URL="https://api.empresa.local/health"
+LOG="health.log"
+
+status=$(curl -s -o /dev/null -w "%{http_code}" "$URL")
+
+if [[ "$status" != "200" ]]; then
+  echo "[$(date)] ERROR API caída ($status)" >> "$LOG"
+  exit 1
+else
+  echo "[$(date)] OK" >> "$LOG"
+fi</code></pre>
+
+<div class="section-title">Qué hace</div>
+<ul>
+<li>Consulta endpoint</li>
+<li>Extrae código HTTP</li>
+<li>Registra estado</li>
+</ul>
+
+<div class="section-title">Evolución profesional</div>
+<ul>
+<li>Enviar alerta Slack</li>
+<li>Integrar con Prometheus</li>
+<li>Ejecutar vía cron</li>
+</ul>
+
+</div>
+
+<!-- CASO 3 -->
+<h2>3️⃣ Limpieza Automática de Logs Antiguos</h2>
+<div class="card">
+
+<div class="section-title">Contexto</div>
+<p>Disco casi lleno por logs acumulados.</p>
+
+<div class="section-title">Script Seguro</div>
+<pre><code>#!/usr/bin/env bash
+set -euo pipefail
+
+LOG_DIR="/var/log/app"
+
+find "$LOG_DIR" -type f -mtime +30 -print -delete</code></pre>
+
+<div class="section-title">Qué hace</div>
+<ul>
+<li>Busca archivos >30 días</li>
+<li>Imprime antes de borrar</li>
+<li>Elimina de forma controlada</li>
+</ul>
+
+<div class="section-title">Riesgos</div>
+<ul>
+<li>No validar LOG_DIR puede ser crítico</li>
+<li>Probar primero sin -delete</li>
+</ul>
+
+</div>
+
+<!-- CASO 4 -->
+<h2>4️⃣ Recon Interno Tras Incidente</h2>
+<div class="card">
+
+<div class="section-title">Contexto</div>
+<p>Sospecha de movimiento lateral en red interna.</p>
+
+<div class="section-title">Ping Sweep Controlado</div>
+<pre><code>#!/usr/bin/env bash
+set -euo pipefail
+
+SUBNET="192.168.1"
+
+for i in {1..254}; do
+  (
+    ping -c1 -W1 "$SUBNET.$i" &>/dev/null &&
+    echo "$SUBNET.$i activo"
+  ) &
+done
+
+wait</code></pre>
+
+<div class="section-title">Qué hace</div>
+<ul>
+<li>Escaneo rápido de red</li>
+<li>Uso de procesos en background</li>
+<li>Sin bloquear ejecución principal</li>
+</ul>
+
+<div class="section-title">Precaución</div>
+<ul>
+<li>No saturar red</li>
+<li>Solo en entornos autorizados</li>
+</ul>
+
+</div>
+
+<!-- CASO 5 -->
+<h2>5️⃣ Validación Previa a Despliegue</h2>
+<div class="card">
+
+<div class="section-title">Contexto</div>
+<p>Evitar despliegues fallidos por dependencias faltantes.</p>
+
+<div class="section-title">Script</div>
+<pre><code>#!/usr/bin/env bash
+set -euo pipefail
+
+command -v curl >/dev/null || { echo "curl no instalado"; exit 1; }
+command -v jq >/dev/null || { echo "jq no instalado"; exit 1; }
+
+if [[ -z "${API_KEY:-}" ]]; then
+  echo "API_KEY no definida"
+  exit 1
+fi
+
+echo "Entorno validado correctamente."</code></pre>
+
+<div class="section-title">Qué valida</div>
+<ul>
+<li>Dependencias instaladas</li>
+<li>Variables de entorno</li>
+<li>Entorno consistente</li>
+</ul>
+
+<div class="section-title">Nivel Senior</div>
+<ul>
+<li>Integrar en pipeline CI</li>
+<li>Abortar automáticamente si falla</li>
+<li>Registrar auditoría de validación</li>
+</ul>
+
+</div>
+
+<div class="footer">
+SOC Operational Reference · Mantener actualizado según entorno real.
+<p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+</div>
+
+</body>
+</html>

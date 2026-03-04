@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Cheat Sheet de Comandos Linux para Auditoría de Empresas</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <style>
+    :root {
+      --bg: #020617;
+      --panel: #020617;
+      --card: #020617;
+      --card-border: #1f2937;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.12);
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+      --danger: #f97373;
+      --danger-soft: rgba(248, 113, 113, 0.12);
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at top, #0b1120 0, #020617 50%, #000 100%);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .page {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 3rem;
+    }
+
+    h1, h2, h3 {
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    h1 {
+      font-size: 2.1rem;
+      margin-bottom: 0.4rem;
+    }
+
+    h2 {
+      font-size: 1.35rem;
+      margin: 2.2rem 0 0.75rem;
+    }
+
+    h3 {
+      font-size: 1rem;
+      margin: 1.4rem 0 0.4rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    p {
+      margin: 0.4rem 0 0.6rem;
+      font-size: 0.95rem;
+    }
+
+    .tagline {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-bottom: 1.2rem;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 1.4rem;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      padding: 0.12rem 0.8rem;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(10px);
+    }
+
+    .index {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 2rem;
+      font-size: 0.9rem;
+    }
+
+    .index a {
+      text-decoration: none;
+      color: var(--accent);
+      border-radius: 9999px;
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      padding: 0.18rem 0.8rem;
+      background: rgba(15, 23, 42, 0.85);
+    }
+
+    .index a:hover {
+      background: var(--accent-soft);
+    }
+
+    .alert {
+      margin: 1rem 0 2rem;
+      padding: 0.85rem 1rem;
+      border-radius: 0.85rem;
+      font-size: 0.88rem;
+      background: var(--danger-soft);
+      border-left: 4px solid var(--danger);
+      color: #fee2e2;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.1fr);
+      gap: 1.4rem;
+    }
+    @media (max-width: 900px) {
+      .grid-2 {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .card {
+      border-radius: 1rem;
+      border: 1px solid var(--card-border);
+      padding: 1.2rem 1.15rem 1rem;
+      background: radial-gradient(circle at top left, #0f172a 0, #020617 55%);
+      box-shadow: 0 18px 36px rgba(15, 23, 42, 0.85);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.4rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .card-title {
+      font-size: 1.02rem;
+      font-weight: 600;
+    }
+
+    .card-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-size: 0.72rem;
+      border-radius: 9999px;
+      padding: 0.12rem 0.6rem;
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      background: rgba(15, 23, 42, 0.9);
+      color: #bae6fd;
+      white-space: nowrap;
+    }
+
+    .table-commands {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      margin: 0.3rem 0 0.5rem;
+    }
+
+    .table-commands th,
+    .table-commands td {
+      border-bottom: 1px solid rgba(30, 64, 175, 0.4);
+      padding: 0.3rem 0.35rem;
+      vertical-align: top;
+    }
+
+    .table-commands th {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .table-commands td:nth-child(1) {
+      width: 35%;
+      white-space: nowrap;
+    }
+
+    code {
+      font-family: "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--accent);
+      padding: 0.08rem 0.3rem;
+      border-radius: 4px;
+    }
+
+    pre {
+      background: rgba(15, 23, 42, 0.95);
+      border-radius: 0.7rem;
+      padding: 0.65rem 0.8rem;
+      font-size: 0.83rem;
+      overflow-x: auto;
+      border: 1px solid rgba(30, 64, 175, 0.7);
+      margin: 0.5rem 0 0.8rem;
+    }
+
+    pre code {
+      background: transparent;
+      padding: 0;
+      color: #e5e7eb;
+    }
+
+    .footer-note {
+      margin-top: 2.4rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      border-top: 1px solid rgba(30, 64, 175, 0.7);
+      padding-top: 1rem;
+    }
+
+    .print-hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.3rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <h1>Comandos Linux para Auditoría de Empresas</h1>
+      <p class="tagline">
+        Hoja de referencia rápida para revisar <strong>permisos</strong>,
+        <strong>usuarios</strong>, <strong>red</strong>, <strong>firewall</strong>,
+        <strong>logs</strong>, <strong>integridad</strong> y <strong>configuración</strong>
+        en entornos corporativos.
+      </p>
+
+      <div class="pill-row">
+        <span class="pill">🛡️ Auditoría técnica / Hardening</span>
+        <span class="pill">🏢 Entornos corporativos</span>
+        <span class="pill">🔍 Evidencias e informes</span>
+      </div>
+
+      <nav class="index">
+        <a href="#permisos">Permisos y accesos</a>
+        <a href="#usuarios">Usuarios y grupos</a>
+        <a href="#red">Configuración de red</a>
+        <a href="#firewall">Firewall y puertos</a>
+        <a href="#logs">Logs de seguridad</a>
+        <a href="#inventario">Inventario y sistema</a>
+        <a href="#integridad">Integridad (hashes)</a>
+        <a href="#politicas">Políticas y configuración</a>
+      </nav>
+
+      <div class="alert">
+        ⚠️ <strong>Recuerda:</strong> estos comandos deben usarse en sistemas
+        donde tengas autorización (auditoría interna, pentest contratado, etc.).
+        La información que se obtiene puede ser muy sensible.
+      </div>
+    </header>
+
+    <!-- PERMISOS -->
+    <section id="permisos">
+      <h2>1. Auditoría de permisos y accesos</h2>
+      <p>
+        El objetivo aquí es detectar <strong>permisos excesivos</strong>, binarios
+        sensibles (SUID) y posibles vías de escalado de privilegios.
+      </p>
+
+      <div class="grid-2">
+        <article class="card">
+          <div class="card-header">
+            <div class="card-title">Permisos de archivos y carpetas</div>
+            <span class="badge">ls · find</span>
+          </div>
+          <p class="card-sub">
+            Para localizar archivos con permisos peligrosos o poco justificados.
+          </p>
+
+          <table class="table-commands">
+            <thead>
+              <tr>
+                <th>Comando</th>
+                <th>Qué revisa</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>ls -l /ruta</code></td>
+                <td>Permisos, dueño y grupo de archivos/directorios.</td>
+              </tr>
+              <tr>
+                <td><code>find / -type f -perm 0777 2&gt;/dev/null</code></td>
+                <td>Archivos con permisos 777 (lectura/escritura/ejecución para todos).</td>
+              </tr>
+              <tr>
+                <td><code>find / -type d -perm 0777 2&gt;/dev/null</code></td>
+                <td>Directorios mundialmente accesibles.</td>
+              </tr>
+              <tr>
+                <td><code>find /var/www -type f -perm -o+w</code></td>
+                <td>Archivos web escribibles por “otros”.</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <pre><code># Rápido listado de permisos en un directorio crítico
+ls -l /etc</code></pre>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div class="card-title">Binarios SUID / SGID</div>
+            <span class="badge">SUID · privesc</span>
+          </div>
+          <p class="card-sub">
+            En auditoría, los SUID/SGID son clave: permiten ejecutar con permisos
+            de otro usuario (normalmente root).
+          </p>
+
+          <table class="table-commands">
+            <thead>
+              <tr>
+                <th>Comando</th>
+                <th>Uso en auditoría</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>find / -perm -4000 -type f 2&gt;/dev/null</code></td>
+                <td>Lista de binarios con bit SUID.</td>
+              </tr>
+              <tr>
+                <td><code>find / -perm -2000 -type f 2&gt;/dev/null</code></td>
+                <td>Lista de binarios con bit SGID.</td>
+              </tr>
+              <tr>
+                <td><code>stat /bin/su</code></td>
+                <td>Detalle de permisos y fechas de un binario concreto.</td>
+              </tr>
+            </tbody>
+          </table>
+        </article>
+      </div>
+    </section>
+
+    <!-- USUARIOS -->
+    <section id="usuarios">
+      <h2>2. Auditoría de cuentas de usuario y grupos</h2>
+      <p>
+        Revisar quién existe en el sistema, a qué grupos pertenece y cómo se
+        autentica es básico en cualquier auditoría de empresa.
+      </p>
+
+      <div class="grid-2">
+        <article class="card">
+          <div class="card-header">
+            <div class="card-title">Usuarios y grupos</div>
+            <span class="badge">/etc/passwd · /etc/group</span>
+          </div>
+          <p class="card-sub">
+            Puntos clave: cuentas sin usar, cuentas de sistema con login, grupos
+            con demasiados miembros, etc.
+          </p>
+
+          <table class="table-commands">
+            <thead>
+              <tr>
+                <th>Comando</th>
+                <th>Qué ves</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>cat /etc/passwd</code></td>
+                <td>Listado de cuentas de usuario.</td>
+              </tr>
+              <tr>
+                <td><code>cat /etc/group</code></td>
+                <td>Listado de grupos y sus miembros.</td>
+              </tr>
+              <tr>
+                <td><code>id usuario</code></td>
+                <td>UID, GID y grupos de un usuario concreto.</td>
+              </tr>
+              <tr>
+                <td><code>who</code></td>
+                <td>Usuarios conectados actualmente.</td>
+              </tr>
+              <tr>
+                <td><code>w</code></td>
+                <td>Usuarios conectados y qué están haciendo.</td>
+              </tr>
+              <tr>
+                <td><code>last</code></td>
+                <td>Historial de inicios de sesión.</td>
+              </tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div class="card-title">Sudo y privilegios elevados</div>
+            <span class="badge">sudoers</span>
+          </div>
+          <p class="card-sub">
+            Cuentas con sudo sin justificar son un hallazgo importante de auditoría.
+          </p>
+
+          <table class="table-commands">
+            <thead>
+              <tr>
+                <th>Comando</th>
+                <th>Qué revisa</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>sudo -l</code></td>
+                <td>Qué puede ejecutar el usuario actual con sudo.</td>
+              </tr>
+              <tr>
+                <td><code>grep -R "sudo" /etc/group</code></td>
+                <td>Miembros del grupo sudo/wheel.</td>
+              </tr>
+              <tr>
+                <td><code>sudo visudo -c</code></td>
+                <td>Comprueba sintaxis de <code>/etc/sudoers</code>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </article>
+      </div>
+    </section>
+
+    <!-- RED -->
+    <section id="red">
+      <h2>3. Configuración y estado de red</h2>
+      <p>
+        La auditoría de red interna empieza por saber qué interfaces, IPs y rutas
+        existen, y qué puertos están abiertos.
+      </p>
+
+      <div class="grid-2">
+        <article class="card">
+          <div class="card-header">
+            <div class="card-title">Interfaces, IPs y rutas</div>
+            <span class="badge">ip · ip route</span>
+          </div>
+          <p class="card-sub">
+            Útil para documentar topología interna y detectar configuraciones raras.
+          </p>
+
+          <table class="table-commands">
+            <thead>
+              <tr>
+                <th>Comando</th>
+                <th>Información</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>ip a</code></td>
+                <td>Interfaces y direcciones IP configuradas.</td>
+              </tr>
+              <tr>
+                <td><code>ip r</code></td>
+                <td>Tabla de rutas del sistema.</td>
+              </tr>
+              <tr>
+                <td><code>ping 8.8.8.8</code></td>
+                <td>Conectividad básica hacia Internet (ICMP).</td>
+              </tr>
+              <tr>
+                <td><code>traceroute dominio.com</code></td>
+                <td>Ruta seguida por los paquetes.</td>
+              </tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div class="card-title">Puertos y conexiones activas</div>
+            <span class="badge">ss</span>
+          </div>
+          <p class="card-sub">
+            Muy útil para ver servicios expuestos y conexiones inesperadas.
+          </p>
+
+          <table class="table-commands">
+            <thead>
+              <tr>
+                <th>Comando</th>
+                <th>Visibilidad</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>ss -tulpn</code></td>
+                <td>Puertos en escucha (TCP/UDP) con proceso asociado.</td>
+              </tr>
+              <tr>
+                <td><code>ss -tnp</code></td>
+                <td>Conexiones TCP activas y sus procesos.</td>
+              </tr>
+              <tr>
+                <td><code>ss -uan</code></td>
+                <td>Conexiones UDP.</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <pre><code># Filtrar conexiones hacia una IP concreta
+ss -tnp | grep 203.0.113.10</code></pre>
+        </article>
+      </div>
+    </section>
+
+    <!-- FIREWALL -->
+    <section id="firewall">
+      <h2>4. Firewall y exposición de servicios</h2>
+      <p>
+        Revisar las reglas efectivas de firewall ayuda a entender qué está realmente
+        expuesto dentro y fuera de la red corporativa.
+      </p>
+
+      <div class="grid-2">
+        <article class="card">
+          <div class="card-header">
+            <div class="card-title">iptables / nftables</div>
+            <span class="badge">nivel bajo</span>
+          </div>
+          <p class="card-sub">
+            Todavía muy presentes en servidores Linux, aunque muchas distros ya montan
+            <code>nftables</code> por debajo.
+          </p>
+
+          <table class="table-commands">
+            <thead>
+              <tr>
+                <th>Comando</th>
+                <th>Qué revisa</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>sudo iptables -L -n -v</code></td>
+                <td>Reglas actuales de iptables (INPUT, OUTPUT, FORWARD).</td>
+              </tr>
+              <tr>
+                <td><code>sudo iptables -S</code></td>
+                <td>Reglas en formato “línea de comandos”.</td>
+              </tr>
+              <tr>
+                <td><code>sudo nft list ruleset</code></td>
+                <td>Reglas completas de nftables, si se usa.</td>
+              </tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div class="card-title">UFW (entornos Ubuntu)</div>
+            <span class="badge">capa amigable</span>
+          </div>
+          <p class="card-sub">
+            Muy frecuente en servidores corporativos basados en Ubuntu.
+          </p>
+
+          <table class="table-commands">
+            <thead>
+              <tr>
+                <th>Comando</th>
+                <th>Uso en auditoría</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>sudo ufw status verbose</code></td>
+                <td>Estado del firewall y reglas activas.</td>
+              </tr>
+              <tr>
+                <td><code>sudo ufw show added</code></td>
+                <td>Reglas añadidas por el administrador.</td>
+              </tr>
+              <tr>
+                <td><code>sudo ufw status numbered</code></td>
+                <td>Reglas numeradas (fácil de referenciar en informe).</td>
+              </tr>
+            </tbody>
+          </table>
+        </article>
+      </div>
+    </section>
+
+    <!-- LOGS -->
+    <section id="logs">
+      <h2>5. Logs de seguridad y actividad</h2>
+      <p>
+        En auditoría, los logs aportan contexto: intentos de login, uso de sudo,
+        cambios de configuración, etc.
+      </p>
+
+      <div class="grid-2">
+        <article class="card">
+          <div class="card-header">
+            <div class="card-title">journalctl (systemd)</div>
+            <span class="badge">eventos del sistema</span>
+          </div>
+          <p class="card-sub">
+            Ideal para revisar servicios concretos o el sistema desde el último arranque.
+          </p>
+
+          <table class="table-commands">
+            <thead>
+              <tr>
+                <th>Comando</th>
+                <th>Qué muestra</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>journalctl -b</code></td>
+                <td>Eventos desde el último arranque.</td>
+              </tr>
+              <tr>
+                <td><code>journalctl -u ssh</code></td>
+                <td>Logs del servicio SSH.</td>
+              </tr>
+              <tr>
+                <td><code>journalctl -fu ssh</code></td>
+                <td>Logs de SSH en tiempo real.</td>
+              </tr>
+              <tr>
+                <td><code>journalctl --since "2025-01-01"</code></td>
+                <td>Eventos desde una fecha concreta.</td>
+              </tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div class="card-title">/var/log/auth.log y filtrado</div>
+            <span class="badge">tail · grep · awk</span>
+          </div>
+          <p class="card-sub">
+            Aquí verás intentos de login, sudo y otros eventos de autenticación.
+          </p>
+
+          <table class="table-commands">
+            <thead>
+              <tr>
+                <th>Comando</th>
+                <th>Qué buscas</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>tail -n 200 /var/log/auth.log</code></td>
+                <td>Últimos eventos de autenticación.</td>
+              </tr>
+              <tr>
+                <td><code>tail -f /var/log/auth.log</code></td>
+                <td>Ver intentos de login en tiempo real.</td>
+              </tr>
+              <tr>
+                <td><code>grep "Failed password" /var/log/auth.log</code></td>
+                <td>Intentos de login fallidos.</td>
+              </tr>
+              <tr>
+                <td><code>grep "sudo" /var/log/auth.log</code></td>
+                <td>Uso de sudo (elevación de privilegios).</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <pre><code># IPs con más intentos fallidos (muy útil en informes)
+grep "Failed password" /var/log/auth.log \
+  | awk '{print $11}' \
+  | sort | uniq -c | sort -nr | head</code></pre>
+        </article>
+      </div>
+    </section>
+
+    <!-- INVENTARIO -->
+    <section id="inventario">
+      <h2>6. Inventario, recursos y versión de sistema</h2>
+      <p>
+        Estos comandos te ayudan a documentar el estado de la máquina: SO, kernel,
+        espacio en disco y consumo de recursos.
+      </p>
+
+      <div class="grid-2">
+        <article class="card">
+          <div class="card-header">
+            <div class="card-title">Sistema operativo y kernel</div>
+            <span class="badge">inventario básico</span>
+          </div>
+          <p class="card-sub">
+            Información que suele aparecer en el “scope” técnico del informe.
+          </p>
+
+          <table class="table-commands">
+            <thead>
+              <tr>
+                <th>Comando</th>
+                <th>Información</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>uname -a</code></td>
+                <td>Versión de kernel y arquitectura.</td>
+              </tr>
+              <tr>
+                <td><code>hostnamectl</code></td>
+                <td>Hostname, SO, kernel y más detalles.</td>
+              </tr>
+              <tr>
+                <td><code>cat /etc/os-release</code></td>
+                <td>Nombre y versión de la distribución.</td>
+              </tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div class="card-title">Disco, memoria y espacio</div>
+            <span class="badge">df · du · free</span>
+          </div>
+          <p class="card-sub">
+            Importante para revisar buenas prácticas de housekeeping y capacidad.
+          </p>
+
+          <table class="table-commands">
+            <thead>
+              <tr>
+                <th>Comando</th>
+                <th>Qué revisa</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>df -h</code></td>
+                <td>Uso de disco por partición (en GB/MB).</td>
+              </tr>
+              <tr>
+                <td><code>du -sh *</code></td>
+                <td>Qué subdirectorios ocupan más espacio.</td>
+              </tr>
+              <tr>
+                <td><code>free -h</code></td>
+                <td>Uso de RAM y swap.</td>
+              </tr>
+            </tbody>
+          </table>
+        </article>
+      </div>
+    </section>
+
+    <!-- INTEGRIDAD -->
+    <section id="integridad">
+      <h2>7. Integridad de archivos y evidencias (hashes)</h2>
+      <p>
+        Calcular y registrar hashes es fundamental en auditoría y DFIR para
+        demostrar integridad de evidencias o archivos críticos.
+      </p>
+
+      <article class="card">
+        <div class="card-header">
+          <div class="card-title">Hashes de integridad</div>
+          <span class="badge">sha256sum · md5sum</span>
+        </div>
+        <p class="card-sub">
+          Guarda los hashes en el informe o en un fichero separado para futura
+          verificación.
+        </p>
+
+        <table class="table-commands">
+          <thead>
+            <tr>
+              <th>Comando</th>
+              <th>Qué haces</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>sha256sum archivo.iso</code></td>
+              <td>Calcula el hash SHA-256 de un archivo.</td>
+            </tr>
+            <tr>
+              <td><code>md5sum archivo.iso</code></td>
+              <td>Calcula el hash MD5 (todavía muy usado para referencia rápida).</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <pre><code># Guardar hashes en un fichero de evidencias
+sha256sum backup.tar.gz &gt;&gt; hashes_evidencias.txt</code></pre>
+      </article>
+    </section>
+
+    <!-- POLITICAS -->
+    <section id="politicas">
+      <h2>8. Políticas y configuración de seguridad</h2>
+      <p>
+        Para auditorías más formales (ISO 27001, ENS, PCI, etc.), es clave revisar
+        políticas de contraseñas, PAM y servicios habilitados.
+      </p>
+
+      <div class="grid-2">
+        <article class="card">
+          <div class="card-header">
+            <div class="card-title">Política de contraseñas</div>
+            <span class="badge">login.defs · PAM</span>
+          </div>
+          <p class="card-sub">
+            Aquí se regulan caducidad, longitud y otros parámetros de contraseñas.
+          </p>
+
+          <table class="table-commands">
+            <thead>
+              <tr>
+                <th>Comando</th>
+                <th>Revisión</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>grep "PASS_MAX_DAYS" /etc/login.defs</code></td>
+                <td>Días máximos antes de cambiar contraseña.</td>
+              </tr>
+              <tr>
+                <td><code>grep "PASS_MIN_DAYS" /etc/login.defs</code></td>
+                <td>Días mínimos entre cambios.</td>
+              </tr>
+              <tr>
+                <td><code>grep "PASS_WARN_AGE" /etc/login.defs</code></td>
+                <td>Antelación de aviso de caducidad.</td>
+              </tr>
+              <tr>
+                <td><code>grep -R "password" /etc/pam.d/ 2&gt;/dev/null</code></td>
+                <td>Revisión de módulos PAM de contraseña y bloqueo.</td>
+              </tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div class="card-title">Servicios habilitados</div>
+            <span class="badge">systemctl</span>
+          </div>
+          <p class="card-sub">
+            Detectar servicios innecesarios o inseguros es parte del hardening.
+          </p>
+
+          <table class="table-commands">
+            <thead>
+              <tr>
+                <th>Comando</th>
+                <th>Qué aporta</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>systemctl list-unit-files --type=service</code></td>
+                <td>Listado completo de servicios y su estado (enabled/disabled).</td>
+              </tr>
+              <tr>
+                <td><code>systemctl list-unit-files --type=service | grep enabled</code></td>
+                <td>Servicios habilitados (se inician al arrancar).</td>
+              </tr>
+              <tr>
+                <td><code>systemctl status nombre_servicio</code></td>
+                <td>Estado y logs recientes de un servicio concreto.</td>
+              </tr>
+            </tbody>
+          </table>
+        </article>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      <strong>Cómo usar este cheat sheet en tus auditorías:</strong><br />
+      Ten esta página abierta mientras trabajas o imprímela / guárdala como PDF
+      desde el navegador. Marca los comandos que usas en cada proyecto y añade
+      notas propias (hallazgos, desviaciones, riesgos) para convertirlo en tu
+      plantilla personal de auditoría técnica.
+      <p class="print-hint">
+        Sugerencia: en el navegador → <em>Imprimir</em> → “Guardar como PDF” para
+        compartirlo con tu equipo o clientes.
+         </p>
+         <p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+    </footer>
+  </main>
+</body>
+</html>

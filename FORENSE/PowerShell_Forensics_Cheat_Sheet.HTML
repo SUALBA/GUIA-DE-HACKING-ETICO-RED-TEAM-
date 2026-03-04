@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>PowerShell Forensics Cheat Sheet | Cybersecurity</title>
+
+<style>
+
+body{
+background:#0d1117;
+color:#c9d1d9;
+font-family:Segoe UI,Arial;
+margin:0;
+padding:0;
+}
+
+header{
+background:#161b22;
+padding:30px;
+text-align:center;
+border-bottom:1px solid #30363d;
+}
+
+h1{
+color:#58a6ff;
+margin:0;
+}
+
+h2{
+color:#79c0ff;
+margin-top:40px;
+}
+
+.container{
+max-width:1100px;
+margin:auto;
+padding:40px;
+}
+
+.card{
+background:#161b22;
+padding:25px;
+margin-bottom:25px;
+border-radius:8px;
+border:1px solid #30363d;
+}
+
+code{
+background:#0d1117;
+padding:10px;
+display:block;
+border-radius:6px;
+margin-top:10px;
+color:#7ee787;
+}
+
+.example{
+background:#161b22;
+padding:10px;
+margin-top:10px;
+border-left:4px solid #58a6ff;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:20px;
+}
+
+th,td{
+padding:12px;
+border:1px solid #30363d;
+text-align:left;
+}
+
+th{
+background:#21262d;
+}
+
+footer{
+text-align:center;
+padding:30px;
+color:#8b949e;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>PowerShell para Ciberseguridad</h1>
+<p>Guía práctica para análisis forense, SOC y Blue Team</p>
+</header>
+
+<div class="container">
+
+<h2>Introducción</h2>
+
+<div class="card">
+PowerShell es una de las herramientas más poderosas para el análisis de sistemas Windows.
+Permite investigar:
+
+<ul>
+<li>Archivos sospechosos</li>
+<li>Usuarios del sistema</li>
+<li>Procesos activos</li>
+<li>Conexiones de red</li>
+<li>Persistencia malware</li>
+<li>Artefactos forenses</li>
+</ul>
+
+Muchos analistas SOC utilizan PowerShell para investigar incidentes sin instalar herramientas externas.
+</div>
+
+<h2>1. Enumerar archivos y carpetas</h2>
+
+<div class="card">
+
+<b>Comando</b>
+
+<code>
+Get-ChildItem
+</code>
+
+Sirve para listar archivos y carpetas.
+
+<b>Ejemplo</b>
+
+<code>
+Get-ChildItem C:\Users
+</code>
+
+<div class="example">
+Lista todos los directorios dentro de la carpeta Users.
+</div>
+
+</div>
+
+<h2>2. Buscar archivos recursivamente</h2>
+
+<div class="card">
+
+<code>
+Get-ChildItem -Recurse
+</code>
+
+Busca archivos dentro de todas las subcarpetas.
+
+<code>
+Get-ChildItem C:\ -Recurse -Filter *.exe
+</code>
+
+<div class="example">
+Encuentra todos los ejecutables dentro del disco C.
+</div>
+
+Esto se usa para encontrar malware o binarios sospechosos.
+
+</div>
+
+<h2>3. Mostrar archivos ocultos</h2>
+
+<div class="card">
+
+<code>
+Get-ChildItem -Force
+</code>
+
+Muestra archivos ocultos y del sistema.
+
+<code>
+Get-ChildItem C:\Users -Force
+</code>
+
+<div class="example">
+Permite ver artefactos ocultos como:
+<ul>
+<li>.git</li>
+<li>.ssh</li>
+<li>.bash_history</li>
+</ul>
+</div>
+
+</div>
+
+<h2>4. Buscar archivos específicos</h2>
+
+<div class="card">
+
+<code>
+Get-ChildItem -Recurse -Filter "*.ps1"
+</code>
+
+Busca scripts PowerShell.
+
+<div class="example">
+Muy útil para detectar scripts maliciosos.
+</div>
+
+También se puede buscar:
+
+<code>
+Get-ChildItem -Recurse -Filter "*.log"
+</code>
+
+para analizar logs.
+
+</div>
+
+<h2>5. Buscar repositorios Git expuestos</h2>
+
+<div class="card">
+
+<code>
+Get-ChildItem -Recurse -Force -Directory -Filter ".git"
+</code>
+
+<div class="example">
+Encuentra repositorios Git en el sistema.
+
+Muchos servidores web exponen accidentalmente la carpeta .git,
+lo que permite descargar el código completo de la aplicación.
+</div>
+
+</div>
+
+<h2>6. Ver procesos activos</h2>
+
+<div class="card">
+
+<code>
+Get-Process
+</code>
+
+Muestra todos los procesos activos.
+
+Ejemplo:
+
+<code>
+Get-Process chrome
+</code>
+
+<div class="example">
+Lista procesos de Chrome en ejecución.
+</div>
+
+</div>
+
+<h2>7. Ver conexiones de red activas</h2>
+
+<div class="card">
+
+<code>
+Get-NetTCPConnection
+</code>
+
+<div class="example">
+Muestra conexiones TCP activas.
+
+Útil para detectar comunicación con servidores externos.
+</div>
+
+Ejemplo:
+
+<code>
+Get-NetTCPConnection | Where-Object {$_.State -eq "Established"}
+</code>
+
+</div>
+
+<h2>8. Ver usuarios del sistema</h2>
+
+<div class="card">
+
+<code>
+Get-LocalUser
+</code>
+
+<div class="example">
+Muestra todos los usuarios locales del sistema.
+</div>
+
+Ejemplo:
+
+<code>
+Get-LocalUser | Where-Object {$_.Enabled -eq $true}
+</code>
+
+</div>
+
+<h2>9. Ver servicios activos</h2>
+
+<div class="card">
+
+<code>
+Get-Service
+</code>
+
+<div class="example">
+Lista todos los servicios del sistema.
+</div>
+
+Ejemplo:
+
+<code>
+Get-Service | Where-Object {$_.Status -eq "Running"}
+</code>
+
+Muy útil para detectar persistencia malware.
+
+</div>
+
+<h2>10. Analizar historial de comandos</h2>
+
+<div class="card">
+
+<code>
+Get-History
+</code>
+
+<div class="example">
+Muestra los comandos ejecutados en la sesión actual.
+</div>
+
+También se puede revisar:
+
+<code>
+type (Get-PSReadlineOption).HistorySavePath
+</code>
+
+para ver el historial completo.
+
+</div>
+
+<h2>11. Ver eventos del sistema</h2>
+
+<div class="card">
+
+<code>
+Get-EventLog -LogName Security
+</code>
+
+<div class="example">
+Permite analizar eventos de seguridad.
+</div>
+
+Ejemplo:
+
+<code>
+Get-EventLog -LogName Security -Newest 20
+</code>
+
+</div>
+
+<h2>12. Buscar archivos modificados recientemente</h2>
+
+<div class="card">
+
+<code>
+Get-ChildItem -Recurse | Sort LastWriteTime
+</code>
+
+<div class="example">
+Permite encontrar archivos modificados durante un ataque.
+</div>
+
+</div>
+
+<h2>Resumen rápido</h2>
+
+<table>
+
+<tr>
+<th>Comando</th>
+<th>Uso</th>
+</tr>
+
+<tr>
+<td>Get-ChildItem</td>
+<td>Listar archivos</td>
+</tr>
+
+<tr>
+<td>Get-Process</td>
+<td>Procesos activos</td>
+</tr>
+
+<tr>
+<td>Get-Service</td>
+<td>Servicios del sistema</td>
+</tr>
+
+<tr>
+<td>Get-NetTCPConnection</td>
+<td>Conexiones de red</td>
+</tr>
+
+<tr>
+<td>Get-EventLog</td>
+<td>Eventos de seguridad</td>
+</tr>
+
+<tr>
+<td>Get-LocalUser</td>
+<td>Usuarios del sistema</td>
+</tr>
+
+</table>
+
+</div>
+
+<footer>
+Cybersecurity PowerShell Cheat Sheet | Forensics & SOC Analysis
+ <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+</footer>
+
+</body>
+</html>

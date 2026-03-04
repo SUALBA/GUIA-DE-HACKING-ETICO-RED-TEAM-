@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Tema 9: Conversión entre Sets y Listas en Python</title>
+  <style>
+    body { font-family: Arial, sans-serif; line-height: 1.6; padding: 20px; max-width: 900px; margin: auto; }
+    h1, h2, h3 { color: #37474f; }
+    code { background: #eceff1; padding: 2px 6px; border-radius: 4px; font-family: monospace; }
+    pre { background: #eceff1; padding: 10px; border-left: 5px solid #37474f; overflow-x: auto; }
+    .ejemplo { background-color: #cfd8dc; padding: 10px; border-left: 4px solid #455a64; margin-bottom: 20px; }
+  </style>
+</head>
+<body>
+  <h1>Tema 9: Conversión entre Sets y Listas en Python</h1>
+
+  <p>Python permite convertir fácilmente entre <strong>sets</strong> y <strong>listas</strong>, lo que permite aprovechar las ventajas de ambas estructuras: sets para eliminación de duplicados y operaciones, listas para orden y acceso por índice.</p>
+
+  <h2>1. De lista a set</h2>
+  <p>Ideal para eliminar duplicados rápidamente:</p>
+  <div class="ejemplo">
+    <pre><code>ips = ["192.168.1.1", "192.168.1.1", "10.0.0.1"]
+unicas = set(ips)
+print(unicas)  # {'192.168.1.1', '10.0.0.1'}</code></pre>
+  </div>
+
+  <h2>2. De set a lista</h2>
+  <p>Útil si necesitas ordenar, acceder por índice o guardar:</p>
+  <div class="ejemplo">
+    <pre><code>puertos = {443, 80, 22}
+ordenados = list(puertos)
+ordenados.sort()
+print(ordenados)  # [22, 80, 443]</code></pre>
+  </div>
+
+  <h2>3. Conversión dentro de funciones</h2>
+  <p>Muy común para preparar datos antes de operaciones:</p>
+  <div class="ejemplo">
+    <pre><code>def escanear(lista_puertos):
+    puertos = set(lista_puertos)
+    for p in puertos:
+        print(f"Escaneando puerto: {p}")</code></pre>
+  </div>
+
+  <h2>4. Aplicación en Ciberseguridad</h2>
+
+  <h3>✔ Limpieza de resultados antes de reporte:</h3>
+  <pre><code>resultados = [22, 80, 80, 22, 443]
+limpio = sorted(list(set(resultados)))
+print("Reporte final:", limpio)</code></pre>
+
+  <h3>✔ Verificación de existencia ordenada:</h3>
+  <pre><code>prohibidos = set([23, 25, 69])
+puertos = list(prohibidos)
+puertos.sort()
+for p in puertos:
+    print(f"⚠ Revisar puerto sospechoso: {p}")</code></pre>
+
+  <h2>5. Recomendaciones</h2>
+  <ul>
+    <li>Convierte a <code>set()</code> para eliminar duplicados rápidamente</li>
+    <li>Convierte a <code>list()</code> cuando necesites ordenar o acceder por índice</li>
+    <li>Evita mezclar sets con tipos no hashables (como listas)</li>
+  </ul>
+   <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+
+</body>
+</html>

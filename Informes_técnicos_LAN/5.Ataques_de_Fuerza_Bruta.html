@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ataques de Fuerza Bruta: Guía Completa</title>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; margin: 40px; max-width: 900px; margin: auto; color: #333; }
+        h1 { color: #2c3e50; text-align: center; }
+        h2 { color: #34495e; border-bottom: 2px solid #3498db; padding-bottom: 10px; }
+        h3 { color: #2980b9; }
+        ul { padding-left: 20px; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #3498db; color: white; }
+        .warning { background-color: #fff3cd; padding: 15px; border-left: 5px solid #ffc107; margin: 20px 0; }
+        .citation { font-size: 0.8em; color: #666; vertical-align: super; }
+    </style>
+</head>
+<body>
+
+<h1>🔐 Ataques de Fuerza Bruta: Explicación Completa</h1>
+
+<p>Un <strong>ataque de fuerza bruta</strong> es una técnica donde un atacante prueba sistemáticamente todas las combinaciones posibles de contraseñas o claves hasta encontrar la correcta.<span class="citation">[web:1][web:3]</span> Es simple pero efectivo si hay tiempo y potencia computacional.</p>
+
+<h2>Tipos de Ataques de Fuerza Bruta</h2>
+<p>Existen variantes más sofisticadas que optimizan la "fuerza bruta" tradicional:</p>
+<ul>
+    <li><strong>Fuerza Bruta Pura:</strong> Prueba <em>todas</em> las combinaciones posibles (ej: de "a" a "zzzzzz..."). Lenta para contraseñas largas.<span class="citation">[web:1][web:11]</span></li>
+    <li><strong>Credential Stuffing:</strong> Usa credenciales robadas de brechas previas (usuario + contraseña) para probar en otros sitios, explotando la reutilización de passwords.<span class="citation">[web:12][web:15][web:17]</span></li>
+    <li><strong>Password Spraying (Rociado de Contraseñas):</strong> Prueba pocas contraseñas comunes (ej: "123456", "password") contra <em>muchas</em> cuentas. Evita bloqueos por intentos fallidos en una sola cuenta.<span class="citation">[web:11][web:12][web:14][web:15]</span></li>
+    <li><strong>Ataques Híbridos:</strong> Combinan diccionarios con variaciones (ej: "password1!", "admin2026").<span class="citation">[web:11]</span></li>
+</ul>
+
+<h2>Cómo Prevenir Ataques de Fuerza Bruta en Cuentas Online</h2>
+<div class="warning">
+    <strong>¡Prioridad máxima!</strong> La mayoría de brechas inician con contraseñas débiles.
+</div>
+<ul>
+    <li>Usa <strong>contraseñas fuertes</strong>: Mínimo 12-16 caracteres, con mayúsculas, números, símbolos. Únicas por sitio.<span class="citation">[web:1][web:2]</span></li>
+    <li>Activa <strong>2FA/MFA</strong> (autenticación de dos factores): Un código SMS/app hace inútil la contraseña robada.<span class="citation">[web:1][web:7]</span></li>
+    <li><strong>Gestor de contraseñas</strong> (ej: Bitwarden, LastPass): Genera y guarda únicas sin memorizar.<span class="citation">[web:4][web:8]</span></li>
+    <li>En servicios: <strong>Rate limiting</strong> (bloqueo tras 5-10 intentos), CAPTCHAs, alertas por IP inusual.<span class="citation">[web:9]</span></li>
+    <li>Monitorea brechas con <strong>Have I Been Pwned</strong> y cambia passwords expuestos.<span class="citation">[web:15]</span></li>
+</ul>
+
+<h2>Ejemplos Reales de Ataques Famosos</h2>
+<table>
+    <tr>
+        <th>Ataque</th>
+        <th>Detalles</th>
+        <th>Impacto</th>
+    </tr>
+    <tr>
+        <td>LinkedIn 2012</td>
+        <td>Credential stuffing con 117M credenciales robadas; reutilizadas en otros sitios.</td>
+        <td>Millones de cuentas comprometidas; ventas en dark web.<span class="citation">[web:15][web:17]</span></td>
+    </tr>
+    <tr>
+        <td>Microsoft 2020 (SolarWinds)</td>
+        <td>Password spraying contra cuentas Azure AD con contraseñas débiles como "Summer20!".</td>
+        <td>Acceso a emails de agencias gov + empresas.<span class="citation">[web:11][web:14]</span></td>
+    </tr>
+    <tr>
+        <td>Twitter 2022</td>
+        <td>Fuerza bruta + credential stuffing en herramientas internas; robo de cuentas VIP.</td>
+        <td>Hacks a celebs (Elon Musk, Barack Obama); Bitcoin scams.<span class="citation">[web:12]</span></td>
+    </tr>
+</table>
+
+<h2>Diferencia: Fuerza Bruta vs. Ataque de Diccionario</h2>
+<table>
+    <tr>
+        <th>Aspecto</th>
+        <th>Fuerza Bruta</th>
+        <th>Diccionario</th>
+    </tr>
+    <tr>
+        <td>Método</td>
+        <td>Todas las combinaciones posibles (a-z, 0-9, etc.).</td>
+        <td>Lista predefinida de palabras comunes ("password", "qwerty", nombres).<span class="citation">[web:1][web:3]</span></td>
+    </tr>
+    <tr>
+        <td>Velocidad</td>
+        <td>Muy lenta (ej: 8 chars = billones de intentos).</td>
+        <td>Rápida (miles de palabras).</td>
+    </tr>
+    <tr>
+        <td>Eficacia</td>
+        <td>100% si hay tiempo infinito.</td>
+        <td>Alta contra humanos (80% passwords en top 1000 palabras).</td>
+    </tr>
+    <tr>
+        <td>Ejemplo</td>
+        <td>Probar aaa, aab, aac... hasta zzz.</td>
+        <td>Probar "admin", "123456", "letmein".</td>
+    </tr>
+</table>
+
+<h2>¿Cuánto Tiempo Tarda Romper una Contraseña?</h2>
+<p>Depende de longitud, complejidad y hardware del atacante (ej: GPU cluster). Asumiendo 100 mil millones intentos/segundo (riguroso):</p>
+<table>
+    <tr>
+        <th>Contraseña</th>
+        <th>Caracteres</th>
+        <th>Tiempo Aproximado</th>
+    </tr>
+    <tr>
+        <td>123456</td>
+        <td>6 dígitos</td>
+        <td>Segundos<span class="citation">[web:3]</span></td>
+    </tr>
+    <tr>
+        <td>Password1</td>
+        <td>9 mixtos</td>
+        <td>Minutos a horas</td>
+    </tr>
+    <tr>
+        <td>UnBuenPassw0rd2026!</td>
+        <td>18 mixtos</td>
+        <td>Billones de años (impracticable)<span class="citation">[web:1][web:4]</span></td>
+    </tr>
+</table>
+<p><em>Regla: +1 char = x95 tiempo. Usa passphrase como "Manzana-Verde-2026-Casa!" (más fácil de recordar).</em></p>
+
+<div class="warning">
+    <strong>Acción inmediata:</strong> Cambia passwords débiles, activa 2FA everywhere. ¡En 2026, credential stuffing sigue siendo top amenaza!<span class="citation">[web:5][web:11]</span>
+</div>
+
+<p><small>Fuentes: CheckPoint, Kaspersky, ESET, Wikipedia et al. [web:1-20]</small></p>
+<p>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</p>
+
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Tema 4: Conjuntos (sets) en Python</title>
+  <style>
+    body { font-family: Arial, sans-serif; line-height: 1.6; padding: 20px; max-width: 900px; margin: auto; }
+    h1, h2, h3 { color: #2e7d32; }
+    code { background: #e8f5e9; padding: 2px 6px; border-radius: 4px; font-family: monospace; }
+    pre { background: #e8f5e9; padding: 10px; border-left: 5px solid #2e7d32; overflow-x: auto; }
+    .ejemplo { background-color: #f1f8e9; padding: 10px; border-left: 4px solid #66bb6a; margin-bottom: 20px; }
+  </style>
+</head>
+<body>
+  <h1>Tema 4: Conjuntos (sets) en Python</h1>
+
+  <p>Un <strong>set</strong> es una colección no ordenada de elementos <strong>únicos</strong> y <strong>mutables</strong> (modificables), pero sus elementos deben ser inmutables. Son muy útiles cuando se necesita eliminar duplicados o realizar operaciones matemáticas de conjuntos.</p>
+
+  <h2>1. Creación de sets</h2>
+  <div class="ejemplo">
+    <pre><code>puertos = {22, 80, 443, 80}  # El 80 duplicado se elimina
+print(puertos)  # {80, 22, 443}</code></pre>
+  </div>
+
+  <h2>2. Características</h2>
+  <ul>
+    <li>No se puede acceder por índice (no ordenados)</li>
+    <li>Son mutables: puedes añadir o eliminar elementos</li>
+    <li>No permiten elementos duplicados</li>
+  </ul>
+
+  <h2>3. Convertir a set para eliminar duplicados</h2>
+  <div class="ejemplo">
+    <pre><code>ips_repetidas = ["10.0.0.1", "10.0.0.1", "192.168.1.1"]
+ips_unicas = set(ips_repetidas)
+print(ips_unicas)  # {'192.168.1.1', '10.0.0.1'}</code></pre>
+  </div>
+
+  <h2>4. Iterar sobre un set</h2>
+  <div class="ejemplo">
+    <pre><code>for puerto in puertos:
+    print(f"Escaneando puerto {puerto}")</code></pre>
+  </div>
+
+  <h2>5. Uso en ciberseguridad</h2>
+  <p>Los sets son ideales para filtrar resultados duplicados, como listas de IPs detectadas o puertos abiertos desde diferentes herramientas.</p>
+  <div class="ejemplo">
+    <pre><code>nmap = {22, 80, 443}
+masscan = {22, 8080, 443}
+
+puertos_detectados = nmap | masscan  # Unión de puertos
+print(puertos_detectados)  # {80, 8080, 443, 22}</code></pre>
+  </div>
+
+  <p>Además, puedes comparar qué puertos están sólo en una de las herramientas con diferencia:</p>
+  <pre><code>solo_nmap = nmap - masscan
+solo_masscan = masscan - nmap</code></pre>
+
+  <h2>6. Validación rápida</h2>
+  <p>Para verificar si una IP o puerto fue detectado:</p>
+  <div class="ejemplo">
+    <pre><code>if 22 in nmap:
+    print("✅ Puerto 22 encontrado por Nmap")</code></pre>
+  </div>
+ <p><strong>
+© 2026 [sualba.dev] Todos los derechos reservados
+
+Este material forma parte de mi portfolio profesional y ha sido desarrollado como parte de mi formación en ciberseguridad. 
+</strong></p>
+</body>
+</html>
